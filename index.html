@@ -599,6 +599,9 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 .step.rc .rc-img{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;transform:scale(1.02);transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .5s;filter:saturate(1.05)}
 .step.rc-idea .rc-img{background-position:center 38%}
 .step.rc-awareness .rc-img{background-position:center 62%}
+.step.rc-garden .rc-img{background-size:230% auto;background-position:50% 100%}
+.stair-row:has(.rc){grid-template-columns:repeat(6,1fr)}
+.hotspot.garden-spot span{bottom:auto;top:4px}
 .step.rc .rc-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0e241b00 30%,#0e241b66 55%,#0b1d15f0 100%)}
 .step.rc .rc-txt{position:absolute;left:0;right:0;bottom:0;padding:14px 14px 15px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .step.rc .rc-floor{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#0e241b;background:color-mix(in srgb,var(--c) 55%,#fff3d6);border-radius:999px;padding:2px 8px}
@@ -611,7 +614,6 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 @media (max-width:760px){
   .stair-row:has(.rc){grid-template-columns:1fr 1fr!important;gap:12px!important}
   .stair-row .step.rc{grid-column:auto!important;aspect-ratio:4/5}
-  .stair-row .step.rc:nth-child(5){grid-column:1 / -1!important;aspect-ratio:16/9}
   .step.rc h3{font-size:18px}
   .step.rc p{font-size:12px}
 }
@@ -6754,10 +6756,10 @@ applyTimeWeather();
 </script>
 
 
-<script src="assets/house.js?v=1224a"></script>
+<script src="assets/house.js?v=1224b"></script>
 <script src="assets/playfx.js?v=1224a"></script>
 <script src="assets/garden.js?v=1223e"></script>
-<script src="assets/phone.js?v=1224a"></script>
+<script src="assets/phone.js?v=1224b"></script>
 <script>(() => {
   addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 ||

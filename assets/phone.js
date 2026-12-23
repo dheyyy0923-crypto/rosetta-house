@@ -15,6 +15,9 @@ document.addEventListener('selectstart',function(e){ if(!typing(e.target)) e.pre
 document.addEventListener('contextmenu',function(e){ if(!typing(e.target)) e.preventDefault(); });
 ['gesturestart','gesturechange','gestureend'].forEach(function(n){ document.addEventListener(n,function(e){ e.preventDefault(); },{passive:false}); });
 document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
+/* 그림판·집 화면에서 길게 눌러도 아이폰이 선택이나 메뉴를 띄우지 않게(누르기·끌기는 그대로) */
+document.addEventListener('touchstart',function(e){ var t=e.target; if(!t||!t.closest||typing(t)) return; if(t.closest('button,a,input,label,select,textarea,.drawer,.play-controls,.sand-tools,.bgm-player,.bgm-list,.mirror-photo')) return;
+  if(t.tagName==='CANVAS'||(t.classList&&(t.classList.contains('stage')||t.classList.contains('play-stage')))) { if(e.cancelable) e.preventDefault(); } },{passive:false});
 /* 혹시 남은 선택이 있으면 지운다 */
 document.addEventListener('pointerup',function(e){ if(typing(e.target)) return; var s=window.getSelection&&window.getSelection(); if(s&&s.rangeCount&&!s.isCollapsed){ var a=document.activeElement; if(!typing(a)) s.removeAllRanges(); } },{passive:true});
 
@@ -38,53 +41,97 @@ window.openGarden=openGarden;
 var hh=document.getElementById('heroHouse'), hg=document.getElementById('heroGarden');
 if(hh) hh.onclick=function(){ openRoom(roomIdx('understand'),hh); };
 if(hg) hg.onclick=function(){ openGarden(hg); };
+/* 다섯 방 카드 곁에 정원 입구 카드 */
+var row=document.getElementById('stairRow');
+if(row&&!row.querySelector('.rc-garden')){
+  var gc=document.createElement('button'); gc.type='button'; gc.className='step rc rc-garden'; gc.style.setProperty('--c','#5f9a5a'); gc.setAttribute('aria-label','정원으로 나가기. 산책길과 꽃밭, 새와 하늘이 있는 집 밖의 방');
+  gc.innerHTML='<span class="rc-img" aria-hidden="true" style="background-image:url(assets/mansion.webp)"></span><span class="rc-shade" aria-hidden="true"></span>'+
+    '<span class="rc-txt"><span class="rc-floor">집 밖</span><h3>정원</h3><p>산책길과 꽃밭, 새와 하늘</p><span class="go">정원으로 나가기 →</span></span>';
+  gc.onclick=function(){ openGarden(gc); }; row.appendChild(gc);
+}
+/* 첫 화면 집 그림의 꽃밭 자리도 정원 입구 */
+var mz=document.getElementById('mansion');
+if(mz&&!mz.querySelector('.garden-spot')){
+  var gs=document.createElement('button'); gs.type='button'; gs.className='hotspot garden-spot'; gs.setAttribute('aria-label','정원으로 나가기');
+  gs.style.left='22%'; gs.style.top='79%'; gs.style.width='56%'; gs.style.height='13%'; gs.innerHTML='<span>정원</span>';
+  gs.onclick=function(){ openGarden(gs); }; mz.appendChild(gs);
+}
 
 /* ---------- 4. 두 손가락으로 다가갈 때 벽 앞에서 멈춘다 ---------- */
 window.dollyMove=function(dx,dz){
   if(!H||!H.pos) return;
   var d=Math.hypot(dx,dz); if(d<1e-6) return;
   var ux=dx/d,uz=dz/d,x=H.pos.x,z=H.pos.z;
-  /* 가는 쪽으로 0.55m 앞이 벽에 닿으면(벽까지 약 0.9m) 더 다가가지 않는다 */
-  if(typeof collides==='function'&&collides(x+ux*0.55,z+uz*0.55)&&!collides(x,z)){ H.dollyVel=0; return; }
+  /* 가는 쪽으로 0.38m 앞이 벽에 닿으면(벽까지 약 0.7m) 더 다가가지 않는다 */
+  if(typeof collides==='function'&&collides(x+ux*0.38,z+uz*0.38)&&!collides(x,z)){ H.dollyVel=0; return; }
   tryMove(dx,dz);
 };
 
-/* ---------- 5. 창문 밖에 정원이 보인다 ---------- */
+/* ---------- 5. 창문 밖에 정원이 보인다 ----------
+   창 바깥 판을 '뚫린 창'처럼 만든다. 지금 내 눈(카메라)을 집 서쪽 바깥벽으로 옮겨 그 자리에서 본 정원을
+   그대로 그려 창 모양에만 비춘다. 그래서 창 앞에 다가가 고개를 돌리면 밖이 진짜처럼 따라 움직인다 */
+var EDGE=-13.2;
 function winPlane(w){
   if(w._outPlane!==undefined) return w._outPlane; w._outPlane=null;
   if(!w.g) return null;
-  w.g.children.forEach(function(m){ if(!w._outPlane&&m.isMesh&&m.material===H.outMat&&m.geometry&&m.geometry.parameters&&Math.abs(m.geometry.parameters.width-1.78)<0.01) w._outPlane=m; });
+  w.g.children.forEach(function(m){ if(!w._outPlane&&m.isMesh&&m.geometry&&m.geometry.parameters&&Math.abs(m.geometry.parameters.width-1.78)<0.01&&Math.abs(m.geometry.parameters.height-2.3)<0.01) w._outPlane=m; });
   return w._outPlane;
 }
-var GV={t:0,room:'',fail:false};
-function gardenView(id,force){
-  var w=H.windows&&H.windows[id], G=H.garden; if(!w||!G||!G.g||GV.fail) return;
+function portal(){
+  if(H.winMat) return H.winMat;
+  H.winRT=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType});
+  H.winMat=new THREE.ShaderMaterial({uniforms:{t:{value:H.winRT.texture},res:{value:new THREE.Vector2(2,2)}},
+    vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform sampler2D t;uniform vec2 res;void main(){gl_FragColor=vec4(texture2D(t,gl_FragCoord.xy/res).rgb,1.);}',
+    toneMapped:false,fog:false});
+  H.winCam=new THREE.PerspectiveCamera(62,1,0.05,140);
+  H.winClip=[new THREE.Plane(new THREE.Vector3(-1,0,0),EDGE-0.05)];
+  return H.winMat;
+}
+var GV={t:0,fail:false,room:''};
+function gardenView(id){
+  var w=H.windows&&H.windows[id], G=H.garden; if(!w||!G||!G.g||GV.fail||!H.paintMat) return;
   var pl=winPlane(w); if(!pl) return;
   try{
-    var R=H.renderer;
-    if(!H.winRT){ H.winRT=new THREE.WebGLRenderTarget(540,700,{type:THREE.HalfFloatType}); H.winCam=new THREE.PerspectiveCamera(60,1.78/2.3,0.3,140); H.winMat=new THREE.MeshBasicMaterial({map:H.winRT.texture}); }
-    if(pl.material!==H.winMat) pl.material=H.winMat;
-    var p=PLAN[id], fy=FLOOR_Y[p.floor], C=H.winCam;
-    C.position.set(-13.55,fy+1.75,7.4); C.lookAt(-27.5,Math.max(0.6,fy*0.42+0.9),3.2); C.updateMatrixWorld();
-    var vis=G.g.visible, hemi=H.lights&&H.lights.hemi, hi=hemi?hemi.intensity:0, guide=H.guide&&H.guide.visible, mk=H.marker&&H.marker.visible;
-    G.g.visible=true; if(hemi) hemi.intensity=hi*1.45; if(H.guide) H.guide.visible=false; if(H.marker) H.marker.visible=false;
-    var prev=R.getRenderTarget(); R.setRenderTarget(H.winRT); R.render(H.scene,C); R.setRenderTarget(prev);
-    G.g.visible=vis; if(hemi) hemi.intensity=hi; if(H.guide) H.guide.visible=guide; if(H.marker) H.marker.visible=mk;
-  }catch(e){ GV.fail=true; if(pl&&H.outMat) pl.material=H.outMat; }
+    var R=H.renderer, M=portal(), res=H.paintMat.uniforms.resolution.value;
+    var rw=Math.max(2,Math.round(res.x*0.6)), rh=Math.max(2,Math.round(res.y*0.6));
+    if(H.winRT.width!==rw||H.winRT.height!==rh) H.winRT.setSize(rw,rh);
+    M.uniforms.res.value.copy(res);
+    if(pl.material!==M){ pl.userData.paint=pl.material; pl.material=M; }
+    var p=PLAN[id], wallX=p.cx-p.half, P=H.winCam, C=H.camera;
+    P.fov=C.fov; P.aspect=C.aspect; P.near=0.05; P.far=140; P.updateProjectionMatrix();
+    P.position.copy(C.position); P.position.x+=EDGE-wallX; P.quaternion.copy(C.quaternion); P.updateMatrixWorld(true);
+    var vis=G.g.visible, L=H.lights||{}, hemi=L.hemi, amb=L.amb, hi=hemi?hemi.intensity:0, ai=amb?amb.intensity:0, gd=H.guide&&H.guide.visible, mk=H.marker&&H.marker.visible, cp=R.clippingPlanes;
+    G.g.visible=true; if(hemi) hemi.intensity=Math.max(hi*1.6,0.95); if(amb) amb.intensity=Math.max(ai,0.35); if(H.guide) H.guide.visible=false; if(H.marker) H.marker.visible=false;
+    R.clippingPlanes=H.winClip;
+    var prev=R.getRenderTarget(); R.setRenderTarget(H.winRT); R.render(H.scene,P); R.setRenderTarget(prev);
+    R.clippingPlanes=cp||[];
+    G.g.visible=vis; if(hemi) hemi.intensity=hi; if(amb) amb.intensity=ai; if(H.guide) H.guide.visible=gd; if(H.marker) H.marker.visible=mk;
+  }catch(e){ GV.fail=true; if(pl&&pl.userData.paint) pl.material=pl.userData.paint; }
 }
-if(typeof disposeGL==='function'){ var _dg=disposeGL; disposeGL=function(){ if(H.winRT){ try{ H.winRT.dispose(); }catch(e){} H.winRT=null; H.winMat=null; } GV.room=''; return _dg.apply(this,arguments); }; }
+if(typeof disposeGL==='function'){ var _dg=disposeGL; disposeGL=function(){ if(H.winRT){ try{ H.winRT.dispose(); if(H.winMat) H.winMat.dispose(); }catch(e){} } H.winRT=null; H.winMat=null; GV.room=''; return _dg.apply(this,arguments); }; }
 if(typeof updateWindows==='function'){
   var _uw=updateWindows;
   updateWindows=function(dt,t){
     _uw(dt,t);
     if(!H.gl||!H.windows) return;
-    var id=H.zone, w=H.windows[id];
-    if(!w){ GV.room=''; return; }
-    /* 방에 들어오면 한 번, 창 가까이 있거나 창이 열려 있으면 자주 다시 그린다 */
-    var p=PLAN[id], near=Math.hypot(H.pos.x-(p.cx-p.half),H.pos.z-7.9)<4.2;
-    GV.t-=dt;
-    if(GV.room!==id){ GV.room=id; GV.t=0; }
-    if(GV.t<=0){ gardenView(id); GV.t=(near||w.state>0)?0.45:3; }
+    var id=H.zone, w=H.windows[id]; if(!w){ GV.room=''; return; }
+    var p=PLAN[id], d=Math.hypot(H.pos.x-(p.cx-p.half),H.pos.z-7.9), west=Math.sin(H.yaw)<0.15;
+    GV.t-=dt; if(GV.room!==id){ GV.room=id; GV.t=0; }
+    /* 창을 바라볼 때는 매 장면, 아니면 가끔 */
+    if((west&&d<7)||GV.t<=0){ gardenView(id); GV.t=1.2; }
+  };
+}
+/* 창문을 활짝 열면 창 앞으로 걸어가 밖을 바라본다 */
+if(typeof toggleWindow==='function'){
+  var _tw=toggleWindow;
+  toggleWindow=function(id){
+    var r=_tw.apply(this,arguments), w=H.windows&&H.windows[id];
+    if(H.gl&&w&&w.state===2&&PLAN[id]&&typeof setPath==='function'){
+      var p=PLAN[id]; setPath([{x:p.cx-p.half+0.72,z:7.9}],-Math.PI/2,-0.06);
+      var cue=document.getElementById('sceneCue'); if(cue) cue.textContent='창가에 섰어요. 밖에 정원이 보여요. 화면을 밀어 둘러보세요';
+    }
+    return r;
   };
 }
 
