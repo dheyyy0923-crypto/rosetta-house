@@ -6280,7 +6280,7 @@ applyTimeWeather();
   var list=document.getElementById('bgmList');
   var listOl=document.getElementById('bgmTracks');
   var ctx=null, master=null, bus=null;
-  var BGM_VOL=0.2; /* 은은하게 깔리도록 예전(0.41)의 절반 */
+  var BGM_VOL=0.35; /* 압축기 뒤 음량: 처음 소리의 약 3분의 1, 은은하게 깔리도록 */
   var playing=false, userOff=false;
   var sounding=false; /* 실제로 소리가 나가고 있는지 — playing은 '켜려는 의도' */
   var ctxBornInGesture=false; /* 터치·클릭 안에서 만든 컨텍스트인지 */
@@ -6352,11 +6352,13 @@ applyTimeWeather();
       if(ctx.state!=='running') sounding=false;
       ensureSounding();
     };
-    master=ctx.createGain(); master.gain.value=0;
+    /* 압축기는 줄인 소리를 다시 키워 버리므로, 음량은 압축기 '뒤'에서 줄인다 */
+    var pre=ctx.createGain(); pre.gain.value=0.41;
     var comp=ctx.createDynamicsCompressor();
     comp.threshold.value=-24; comp.ratio.value=4;
-    master.connect(comp); comp.connect(ctx.destination);
-    bus=ctx.createGain(); bus.gain.value=1; bus.connect(master);
+    master=ctx.createGain(); master.gain.value=0;
+    pre.connect(comp); comp.connect(master); master.connect(ctx.destination);
+    bus=ctx.createGain(); bus.gain.value=1; bus.connect(pre);
     /* 넓은 방에 울리는 듯한 잔향 */
     var verb=ctx.createConvolver();
     var len=Math.floor(ctx.sampleRate*3.8);
@@ -6367,7 +6369,7 @@ applyTimeWeather();
     }
     verb.buffer=buf;
     var verbGain=ctx.createGain(); verbGain.gain.value=0.6;
-    verb.connect(verbGain); verbGain.connect(master);
+    verb.connect(verbGain); verbGain.connect(pre);
     bus.connect(verb);
     return true;
   }
