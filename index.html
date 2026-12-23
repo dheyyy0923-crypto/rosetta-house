@@ -282,6 +282,16 @@ body.sanding .bgm-player,body.sanding .bgm-hint,body.sanding .bgm-list{display:n
 .play-controls{display:flex;flex-direction:column;gap:8px;max-height:48%;overflow-y:auto;overscroll-behavior:contain;padding:11px 14px calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,#00000030,#00000066);border-top:1px solid #e9b45f44}
 .play-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .play-row[hidden]{display:none}
+.mirror-cam{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;min-height:46px;padding:9px 18px 9px 13px;border-radius:999px;border:1.5px solid #e9b45f;background:#1c1206e6;color:#ffe9c4;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 8px 22px #0008}
+.mirror-cam.on{background:var(--amber);color:#2a1d08}
+.mirror-cam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.cam-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:min(330px,calc(100% - 28px));max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box;background:#fbf5e6;color:#33271a;border:2px solid #d9ab58;border-radius:20px;padding:18px 18px 16px;box-shadow:0 18px 50px #000a;text-align:center;word-break:keep-all}
+.cam-card[hidden]{display:none}
+.cam-card h5{margin:0 0 7px;font-family:var(--serif);font-weight:900;font-size:18px;line-height:1.35;color:#33271a}
+.cam-card p{margin:0 0 13px;font-size:13.5px;line-height:1.55}
+.cam-card div{display:flex;flex-direction:column;gap:7px}
+.cam-card button{min-height:44px;border-radius:999px;border:1.5px solid #b98a3c;background:transparent;color:#4a3518;font-weight:800;font-size:14px;cursor:pointer}
+.cam-card button.main{background:#2f6146;border-color:#2f6146;color:#fff}
 .play-hint{font-family:var(--serif);font-weight:700;font-size:14.5px;color:#ffe9c4;word-break:keep-all}
 .play-controls button{border:1.5px solid #e9b45f66;background:#0e241bd9;color:#ffe9c4;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;min-height:42px}
 .play-controls button.on{background:var(--amber);color:#2a1d08;border-color:#e9b45f}
@@ -6561,9 +6571,9 @@ applyTimeWeather();
 </script>
 
 
-<script src="assets/house.js?v=1223d"></script>
-<script src="assets/playfx.js?v=1223d"></script>
-<script src="assets/garden.js?v=1223d"></script>
+<script src="assets/house.js?v=1223e"></script>
+<script src="assets/playfx.js?v=1223e"></script>
+<script src="assets/garden.js?v=1223e"></script>
 <script>(() => {
   addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 ||
