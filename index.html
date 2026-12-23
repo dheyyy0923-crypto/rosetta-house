@@ -1913,6 +1913,41 @@ function syncOn(selector,attr,value){
 
 /* ----- 감정 그림일기 ----- */
 var DIARY={emotion:'',color:'#c96f5e',tool:'draw',strokes:[],stamps:[],line:'',drawing:null};
+/* 내 폰(이 브라우저)에만 그림일기 남기기: 로그인 없이 localStorage에 저장 */
+var DIARY_KEY='rosetta-house:emotion-diary:v1';
+function r3(v){ return Math.round(v*1000)/1000; }
+function saveDiary(trace){
+  try{
+    var budget=8000;
+    var strokes=[];
+    DIARY.strokes.forEach(function(st){
+      if(budget<=0||!st.pts||st.pts.length<2) return;
+      var pts=st.pts.slice(0,budget).map(function(pt){ return [r3(pt[0]),r3(pt[1])]; });
+      budget-=pts.length;
+      strokes.push({color:st.color,width:st.width,pts:pts});
+    });
+    var data={v:1,emotion:DIARY.emotion,color:DIARY.color,line:DIARY.line,date:DIARY.date||Date.now(),
+      trace:trace,strokes:strokes,
+      stamps:DIARY.stamps.slice(0,300).map(function(st){ return {kind:st.kind,x:r3(st.x),y:r3(st.y),color:st.color}; })};
+    localStorage.setItem(DIARY_KEY,JSON.stringify(data));
+    return true;
+  }catch(e){ return false; }
+}
+function loadDiary(){
+  try{
+    var raw=localStorage.getItem(DIARY_KEY); if(!raw) return;
+    var d=JSON.parse(raw); if(!d||d.v!==1) return;
+    DIARY.emotion=typeof d.emotion==='string'?d.emotion:'';
+    if(typeof d.color==='string') DIARY.color=d.color;
+    DIARY.line=typeof d.line==='string'?d.line.slice(0,40):'';
+    DIARY.strokes=Array.isArray(d.strokes)?d.strokes:[];
+    DIARY.stamps=Array.isArray(d.stamps)?d.stamps:[];
+    DIARY.date=typeof d.date==='number'?d.date:null;
+    if(typeof d.trace==='string'&&d.trace) PLAY_TRACE.emotion=d.trace;
+  }catch(e){}
+}
+function forgetDiary(){ try{ localStorage.removeItem(DIARY_KEY); }catch(e){} }
+loadDiary();
 function drawDiary(){
   var c=document.getElementById('diaryCanvas'); if(!c) return;
   var sz=playSize(c), g=c.getContext('2d'), w=sz.w, h=sz.h, u=Math.min(w,h);
@@ -1932,7 +1967,7 @@ function drawDiary(){
   g.fillStyle=paper; roundRectPath(g,px,py,pw,ph,14*sz.dpr); g.fill();
   g.strokeStyle='rgba(160,120,70,.5)'; g.lineWidth=2*sz.dpr;
   roundRectPath(g,px+10*sz.dpr,py+10*sz.dpr,pw-20*sz.dpr,ph-20*sz.dpr,10*sz.dpr); g.stroke();
-  var now=new Date();
+  var now=DIARY.date?new Date(DIARY.date):new Date();
   g.fillStyle='#8a6a4a'; g.textAlign='left'; g.textBaseline='middle';
   g.font='700 '+(15*sz.dpr)+'px "Noto Sans KR",sans-serif';
   g.fillText((now.getMonth()+1)+'월 '+now.getDate()+'일, 오늘의 마음',px+26*sz.dpr,py+34*sz.dpr);
@@ -2439,7 +2474,7 @@ function bindPlayPanels(){
   diaryLine.value=DIARY.line;
   diaryLine.addEventListener('input',function(){ DIARY.line=diaryLine.value.trim(); drawDiary(); });
   document.getElementById('diaryClear').onclick=function(){
-    DIARY.emotion=''; DIARY.strokes=[]; DIARY.stamps=[]; DIARY.line=''; diaryLine.value='';
+    DIARY.emotion=''; DIARY.strokes=[]; DIARY.stamps=[]; DIARY.line=''; DIARY.date=null; diaryLine.value='';
     syncOn('[data-diary-emotion]','data-diary-emotion','');
     document.getElementById('diaryHint').textContent='새 쪽을 펼쳤어요. 오늘 마음과 닮은 말을 골라 보세요';
     drawDiary();
@@ -2450,7 +2485,10 @@ function bindPlayPanels(){
       return;
     }
     var trace='오늘의 감정'+(DIARY.emotion?' · '+DIARY.emotion:'')+(DIARY.line?' — '+DIARY.line:'');
-    finishPlay('emotion',trace,'감정 그림일기를 탁자 위에 걸어 두었어요. 마음이 이름 붙여졌네요');
+    DIARY.date=Date.now();
+    var kept=saveDiary(trace);
+    finishPlay('emotion',trace,'감정 그림일기를 탁자 위에 걸어 두었어요. 마음이 이름 붙여졌네요'+
+      (kept?' (이 폰에 남겨 두었어요)':''));
   };
   bindPlayCanvas(document.getElementById('diaryCanvas'),
     function(pos){
