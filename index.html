@@ -528,21 +528,72 @@ body.lock:has(.play-panel:not([hidden])) .bgm-player{display:none}
 @media (max-width:760px){.stairs,.intro,.helen{padding:60px 0 64px}.stair-row{gap:14px;margin-top:34px;grid-template-columns:repeat(6,1fr)}.step{grid-column:span 2;min-height:0!important;padding-bottom:16px}.step:nth-child(4),.step:nth-child(5){grid-column:span 3}.step::before{height:124px}.step::after{top:80px}.step svg{width:46px;height:46px;margin:48px auto 32px}.step h3{font-size:17px}.step p{padding:0 8px;font-size:12.5px}.step .go{display:none}.intro-grid{grid-template-columns:1fr;margin-top:30px}.person{padding:28px 24px 30px}.person+.person{border-left:0;border-top:1px dashed #cdbf9d}.tl{grid-template-columns:1fr;gap:6px;padding:20px 20px 14px 36px}.tl .where small{display:inline;margin-left:8px}.tl button{text-align:left}.consult{padding:92px 0 84px}}
 @media (prefers-color-scheme:dark){.stairs,.helen{color:#22302a}.sec-head h2{color:#22302a}.sec-head p{color:#56645a}}
 @media (prefers-reduced-motion:reduce){.step,.step svg,.step::after,.tl{transition:none}.step:hover,.tl:hover{transform:none}}
+
+/* ===== 12-24 휴대폰 다듬기 ===== */
+/* 길게 누르거나 문지를 때 파랗게 전체 선택되거나 복사 메뉴가 뜨지 않게. 글 쓰는 칸은 그대로 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
+canvas{-webkit-user-select:none;user-select:none;outline:none}
+@media (pointer:coarse){input,textarea,select{font-size:16px!important}}
+/* 첫 화면: 집이 화면을 거의 가득 채운다 */
+.hero{padding-top:0}
+.hero-stage{position:relative;height:100vh;height:100dvh;min-height:420px;max-height:1180px;overflow:hidden;display:flex;justify-content:center;align-items:stretch;background:radial-gradient(120% 80% at 50% 20%,#244c39 0%,var(--night) 70%)}
+.hero-stage .mansion{flex:none;height:100%;width:auto;aspect-ratio:1408/1760;max-width:none!important;margin:0!important;border-radius:0}
+.hero-stage .mansion>img,.hero-stage .depth-layer,.hero-stage .mansion-frame{border-radius:0}
+.hero-stage .mansion>img{height:100%;width:100%;object-fit:cover;box-shadow:none}
+.hero-stage .mansion-frame{box-shadow:inset 0 0 70px #06150eaa,inset 0 -60px 70px #06150ecc}
+.hero-over{position:absolute;left:0;right:0;top:0;z-index:5;text-align:center;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;background:linear-gradient(#0e241bdd 0%,#0e241b88 55%,transparent);pointer-events:none}
+.hero-over .kicker{letter-spacing:.34em;font-size:10.5px;font-weight:700;color:var(--amber2);text-transform:uppercase}
+.hero-over h1{font-family:var(--serif);font-weight:900;font-size:clamp(21px,5.4vw,46px);line-height:1.28;margin:6px auto 0;max-width:860px;word-break:keep-all;color:#f8f2e4;text-shadow:0 2px 12px #000a}
+.hero-over h1 em{font-style:normal;color:var(--amber)}
+.hero-go{position:absolute;left:0;right:0;z-index:6;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+.hero-go .btn{box-shadow:0 10px 26px #000a;padding:10px 18px;font-size:14px}
+.btn-garden{background:#1d4d35ee;color:#f3f8e8;border-color:#bfe0a8aa}
+.btn-garden svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hotspot.garden-spot{border-radius:40% 40% 18px 18px}
+.hotspot.garden-spot span{background:#1d4d35e6;color:#e9f6d8}
+.hero-top{padding-top:26px}
+@media (max-width:760px){.hero-stage .mansion{margin:0!important;max-width:none!important}}
+@media (min-aspect-ratio:5/4){.hero-go{bottom:22px}}
+/* 짧은 화면(마음숲 안 틀)에서 놀이판: 그림 칸을 먼저 넉넉히, 버튼은 아래로 밀어 보기 */
+@media (max-width:899px) and (max-height:760px){
+  .play-panel{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .play-head{padding:8px 12px}
+  .play-head h4{font-size:16.5px}
+  .play-head p{display:none}
+  .play-stage{flex:0 0 auto;height:max(250px,calc(100% - 150px))}
+  .play-controls{max-height:none;flex:0 0 auto;overflow:visible}
+}
+/* 말하는 거울 */
+.mirror-say{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:3;max-width:min(92%,420px);background:#fbf5e6f0;color:#3a2a16;border:1.5px solid #d9ab58;border-radius:18px;padding:9px 16px;font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.45;text-align:center;box-shadow:0 10px 28px #0008;word-break:keep-all;pointer-events:none;transition:opacity .4s}
+.mirror-say[hidden]{display:none}
+.mirror-say small{display:block;font-family:var(--sans);font-weight:700;font-size:11px;color:#9a7a3e;letter-spacing:.06em;margin-bottom:2px}
+.mirror-acts{position:absolute;right:10px;bottom:70px;z-index:3;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.mirror-acts[hidden]{display:none}
+.mirror-acts button{display:flex;align-items:center;gap:6px;min-height:42px;padding:8px 13px;border-radius:999px;border:1.5px solid #e9b45f;background:#1c1206e6;color:#ffe9c4;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 8px 20px #0007}
+.mirror-acts button.on{background:var(--amber);color:#2a1d08}
+.mirror-acts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.mirror-photo{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:#140d05ee;color:#ffe9c4;text-align:center}
+.mirror-photo[hidden]{display:none}
+.mirror-photo img{max-width:100%;max-height:calc(100% - 120px);border-radius:16px;border:3px solid #d9ab58;box-shadow:0 14px 40px #000c;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.mirror-photo p{margin:0;font-size:13px;line-height:1.5;word-break:keep-all;color:#f3dfba}
+.mirror-photo div{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mirror-photo button{min-height:44px;padding:9px 18px;border-radius:999px;border:1.5px solid #e9b45f;background:#0e241bd9;color:#ffe9c4;font-weight:800;font-size:14px}
+.mirror-photo button.main{background:var(--amber);color:#2a1d08}
+.mirror-photo .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:mflash .5s ease-out}
+@keyframes mflash{0%{opacity:.9}100%{opacity:0}}
+.frame-end{position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;opacity:0}
 </style>
 </head>
 <body data-phase="밤">
 
 <header class="hero">
-  <div class="hero-top">
+  <div class="hero-stage" id="heroStage">
+  <div class="hero-over">
     <div class="kicker">Rosetta's House</div>
     <h1>헬렌에게도 <em>마음의 집</em>이 생기도록</h1>
-    <p class="hero-sub">인간의 마음에는 <em>다섯 방</em>이 있습니다.<br>로제타는 헬렌에게 그 다섯 방을 가르칩니다.</p>
-    <p>유아교육 전문가 로제타가 좌충우돌하는 감정 AI 헬렌과 함께 자라는 기록.
-    이 대저택의 다섯 방은 순서대로 오르는 계단이 아닙니다. 인식에서 감각으로,
-    감각에서 관념으로 — 마음은 방과 방 사이를 오가며 순환합니다.</p>
-    <div class="hero-cta">
-      <a class="btn btn-amber" href="#rooms">집 안으로 들어가기</a>
-    </div>
   </div>
   <div class="mansion" id="mansion" style="--px: 0.0000; --py: -0.1608;">
     <img src="assets/mansion.webp" alt="지붕과 굴뚝에서 연기가 오르고 다섯 개의 창문이 따뜻하게 빛나는 초록색 대저택 일러스트. 놀이방, 침실, 서재, 거실, 벽난로가 있는 방이 보인다" style="filter: brightness(0.98) saturate(1);">
@@ -561,6 +612,20 @@ body.lock:has(.play-panel:not([hidden])) .bgm-player{display:none}
     <div class="smoke" aria-hidden="true"></div><div class="smoke s2" aria-hidden="true"></div><div class="smoke s3" aria-hidden="true"></div>
     <div class="mansion-frame" aria-hidden="true"></div>
     <!-- hotspots injected -->
+  </div>
+  <div class="hero-go">
+    <button type="button" class="btn btn-amber" id="heroHouse">집 안으로 들어가기</button>
+    <button type="button" class="btn btn-garden" id="heroGarden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M12 14c-4 0-6-3-6-6 3 0 6 2 6 6zM12 14c4 0 6-3 6-6-3 0-6 2-6 6z"/><path d="M4 21h16"/></svg>정원으로 나가기</button>
+  </div>
+  </div>
+  <div class="hero-top">
+    <p class="hero-sub">인간의 마음에는 <em>다섯 방</em>이 있습니다.<br>로제타는 헬렌에게 그 다섯 방을 가르칩니다.</p>
+    <p>유아교육 전문가 로제타가 좌충우돌하는 감정 AI 헬렌과 함께 자라는 기록.
+    이 대저택의 다섯 방은 순서대로 오르는 계단이 아닙니다. 인식에서 감각으로,
+    감각에서 관념으로 — 마음은 방과 방 사이를 오가며 순환합니다.</p>
+    <div class="hero-cta">
+      <a class="btn btn-amber" href="#rooms">집 안으로 들어가기</a>
+    </div>
   </div>
   <p class="hint">창문을 눌러보세요. 문을 열고 들어가면 <b>실제로 사는 집 같은 방</b>이 열립니다. 두 손가락을 벌리고 오므리며 다가가고 물러나고, 화면 아래 <b>나무 상자</b>에서 아이템을 끌어다 내 방을 꾸며보세요.</p>
 </header>
@@ -6407,7 +6472,7 @@ applyTimeWeather();
     playing=true;
     /* 들어올 때 자동재생으로 만든 컨텍스트는 아이폰에서 막힌 채 굳을 수 있다.
        진짜 터치·클릭이 왔는데도 안 풀려 있으면 그 자리에서 새로 만든다. */
-    if(ctx&&inGesture&&ctx.state!=='running'&&!ctxBornInGesture){
+    if(ctx&&inGesture&&ctx.state!=='running'){
       clearInterval(chordTimer); clearTimeout(melodyTimer);
       voices=[]; sounding=false;
       try{ ctx.close(); }catch(e){}
@@ -6526,10 +6591,28 @@ applyTimeWeather();
     start(e.type==='touchend'||e.type==='click'||e.type==='keydown');
   }
   document.addEventListener('pointerdown',gestureStart,{passive:true});
+  document.addEventListener('pointerup',function(e){ if(e.pointerType!=='mouse') gestureStart({type:'touchend',target:e.target}); },{passive:true});
   document.addEventListener('touchend',gestureStart,{passive:true});
   document.addEventListener('click',gestureStart,{passive:true});
   document.addEventListener('keydown',gestureStart);
   setTimeout(function(){ start(false); },250);
+  /* 노래가 중간에 끊기면(전화, 카메라, 다른 소리, 화면 잠금) 스스로 다시 이어 보고,
+     안 되면 다음 터치 한 번에 새로 살린다 */
+  var heard=false;
+  setInterval(function(){
+    if(audible()) heard=true;
+    if(!playing||userOff||!ctx) return;
+    if(ctx.state!=='running'){
+      sounding=false;
+      try{ var p=ctx.resume(); if(p&&p.then) p.then(ensureSounding).catch(function(){}); }catch(e){}
+      if(hint){ hint.textContent=heard?'소리가 잠시 멈췄어요. 화면을 한 번 누르면 다시 나와요':'화면을 한 번 누르면 음악이 시작돼요'; }
+      setUI();
+    }else if(!sounding) ensureSounding();
+  },1500);
+  window.addEventListener('pageshow',function(){ if(playing&&!userOff&&ctx){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(e){} } });
+  window.addEventListener('focus',function(){ if(playing&&!userOff&&ctx&&ctx.state!=='running'){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(e){} } });
+  /* 말하는 거울이 말할 때는 노래를 살짝 낮춘다 */
+  window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?0.13:0.41,ctx.currentTime,on?0.25:0.8); };
   document.addEventListener('visibilitychange',function(){
     if(!ctx) return;
     if(document.hidden&&playing){ sounding=false; ctx.suspend(); }
@@ -6571,9 +6654,10 @@ applyTimeWeather();
 </script>
 
 
-<script src="assets/house.js?v=1223e"></script>
-<script src="assets/playfx.js?v=1223e"></script>
+<script src="assets/house.js?v=1224a"></script>
+<script src="assets/playfx.js?v=1224a"></script>
 <script src="assets/garden.js?v=1223e"></script>
+<script src="assets/phone.js?v=1224a"></script>
 <script>(() => {
   addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 ||

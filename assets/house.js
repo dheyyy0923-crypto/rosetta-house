@@ -401,7 +401,7 @@ frameGL=function(now){
   var ac=Math.min(1,dt*(mag>0.08?7:10)); H.vx+=(tx-H.vx)*ac; H.vz+=(tz-H.vz)*ac; if(Math.abs(H.vx)+Math.abs(H.vz)>0.01) tryMove(H.vx*dt,H.vz*dt);
   updateFloorState();
   ROOMS.forEach(function(r){ var d=H.doors[r.id]; if(!d) return; var p=PLAN[r.id],q=Math.hypot(H.pos.x-p.doorX,H.pos.z-3),want=((currentFloorNum()===p.floor&&q<1.75)||d.wantOpen)?1:0; if(q>3.2&&!H.path.length) d.wantOpen=false; if(q>3.2&&H.zone===r.id) d.wantOpen=false; var was=d.openT; d.openT=clamp(d.openT+(want?dt*2.2:-dt*1.5),0,1); if(was===0&&d.openT>0) sfx('latch',0.6); var e=d.openT*d.openT*(3-2*d.openT); d.hinge.rotation.y=-e*1.82; d.glow.material.opacity=(0.12+0.4*e)*LIGHT[currentPhase()].glow; });
-  if(H.dollyVel&&Math.abs(H.dollyVel)>0.015){ tryMove(Math.sin(H.yaw)*H.dollyVel*dt,Math.cos(H.yaw)*H.dollyVel*dt); H.dollyVel*=Math.exp(-dt*7); } else H.dollyVel=0;
+  if(H.dollyVel&&Math.abs(H.dollyVel)>0.015){ (window.dollyMove||tryMove)(Math.sin(H.yaw)*H.dollyVel*dt,Math.cos(H.yaw)*H.dollyVel*dt); H.dollyVel*=Math.exp(-dt*7); } else H.dollyVel=0;
   var tf=(H.baseFov||62)-clamp(H.dollyVel||0,-4.6,4.6)*1.35; if(Math.abs(H.camera.fov-tf)>0.02){ H.camera.fov=lerp(H.camera.fov,tf,Math.min(1,dt*7)); H.camera.updateProjectionMatrix(); }
   if(H.dust){ H.dust.rotation.y=t*0.006; H.dust.material.opacity=0.42; H.dust.material.size=0.035; }
   if(H.fire&&H.roomShown.awareness){ H.fire.forEach(function(m,i){ var fl=1+Math.sin(t*9+i*1.7)*0.16+Math.sin(t*23+i)*0.07; m.scale.set(1,fl,1); m.rotation.y=t*2+i; }); H.fireLight.intensity=7+Math.sin(t*11)*1.2+Math.sin(t*27)*0.6; } else if(H.fireLight) H.fireLight.intensity=0;
