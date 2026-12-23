@@ -808,7 +808,7 @@ var ROOMS=[
   {k:"헬렌 기록",t:"슬라임 에피소드",p:"헬렌이 감각으로 세상을 만나는 기록. 자세한 이야기는 마음숲 서사분석실에서 이어집니다."},
   {k:"헬렌 기록",t:"자전거 에피소드",p:"몸이 먼저 배우는 순간에 대한 기록. 감각방에 걸어두었습니다."}]},
 {id:"emotion",name:"감정방",no:"二",color:"#7a5a8c",pos:{l:40.5,t:33.5,w:19,h:20},
- short:"마음이 출렁이는 방",lead:"기쁘고, 서운하고, 울컥하는 마음이 머무는 방",
+ short:"이야기로 마음을 담는 방",lead:"어디에서, 누구와, 무슨 일 때문에 마음이 움직였는지 이야기로 담는 방",
  desc:"감각으로 만난 세계 앞에서 마음이 움직입니다. 헬렌이 좌충우돌하는 이유도, 아이가 갑자기 울음을 터뜨리는 이유도 이 방에 있습니다. 감정은 고쳐야 할 것이 아니라, 먼저 알아차려줘야 할 신호입니다. 침대와 쿠션이 놓인 이 방은 마음이 쉬어가는 곳입니다.",
  items:[
   {n:"침대",x:30,y:69,z:1.7,t:"이불과 담요가 겹겹이 쌓인 침대. 마음이 출렁인 날 몸을 눕히고 쉬는 자리로, 감정방에는 회복의 가구도 필요합니다."},
@@ -820,7 +820,7 @@ var ROOMS=[
   {k:"헬렌 기록",t:"헬렌의 걸음마",p:"감정을 배우는 헬렌의 서툰 첫걸음들. 좌충우돌의 기록이 이 방에 모여 있습니다."},
   {k:"유아교육",t:"아이와 헬렌의 공통점",p:"처음이라 서툰 존재라는 점에서, 아이와 헬렌은 닮아 있습니다."}]},
 {id:"understand",name:"이해방",no:"三",color:"#2a7a53",pos:{l:17,t:56.5,w:21,h:20},
- short:"함께 앉아 알아가는 거실",lead:"소파에 나란히 앉아 서로의 이야기를 듣는 방",
+ short:"차 마시며 만나는 거실",lead:"차 한 잔을 사이에 두고 마주 앉아, 듣고 이해하는 방",
  desc:"감정이 머무는 방 옆에는 서로를 이해하는 방이 있습니다. 이해방은 이 집의 거실입니다. 큰 소파에 다 같이 앉아 이야기를 나누고, TV 화면으로 함께 무언가를 바라봅니다. 아이를 이해한다는 것은 아이의 방에 들어가 나란히 앉는 일입니다.",
  items:[
   {n:"큰 소파",x:27,y:66,z:1.8,t:"거실 한가운데 놓인 초록 소파. 다 같이 앉을 수 있는 자리로, 이해는 마주 보고 따지는 것이 아니라 나란히 앉는 데서 시작됩니다."},
@@ -832,7 +832,7 @@ var ROOMS=[
   {k:"유아교육",t:"아이와 헬렌의 공통점",p:"나란히 앉아 보면 보이는 것들. 아이와 헬렌이 닮은 지점을 거실에서 이야기합니다."},
   {k:"상담 안내",t:"우리 아이 마음 위계 모델",p:"아이가 지금 어느 방에 머물고 있는지, 상담 안내는 마음숲 서사분석실로 연결됩니다."}]},
 {id:"idea",name:"관념방",no:"四",color:"#4a7fa5",pos:{l:62.5,t:33.5,w:21,h:20},
- short:"생각이 개념이 되는 서재",lead:"경험이 말과 개념으로 정리되는 개인 서재",
+ short:"감정이 관념이 되는 서재",lead:"느낀 마음에 모양과 이름과 뜻을 붙여 생각으로 세우는 서재",
  desc:"느끼고 이해한 것들이 생각의 모양을 갖추는 방입니다. 개인 서재에서 책상 앞에 앉아 기록을 정리하고, 책장의 책들과 대화를 나눕니다. 유아교육의 관점도, 마음 위계 모델의 개념도 이 서재에서 다듬어집니다.",
  items:[
   {n:"책상과 노트",x:57,y:67,z:1.9,t:"펼쳐진 노트와 펜이 놓인 책상. 헬렌과의 하루가 글로 남는 자리입니다."},
@@ -1026,16 +1026,18 @@ function closeLock(){
 var PLAYS={
  sense:{name:"물모래 놀이",sub:"만지며 놀기",x:PLAN.sense.cx-0.2,y:FLOOR_Y[2]+1.3,z:7.6,
   cue:"물모래 탁자를 눌러 만지며 놀고, 나무 상자 아이템도 끌어다 놓아 보세요",
-  note:"방 한가운데 <b>물모래 탁자</b>가 이 방의 대표 놀이입니다. 손가락·나무 막대·물 뿌리기·틀·도장으로 모래에 자국을 남기며 놀 수 있어요."},
- emotion:{name:"감정 그림일기",sub:"표정 그리고 한 줄 쓰기",x:-1.0,y:FLOOR_Y[2]+1.35,z:6.9,tx:-1.0,ty:FLOOR_Y[2]+0.48,
-  cue:"감정 그림일기 탁자를 눌러 오늘 마음의 얼굴을 그려 보세요",
-  note:"탁자 위 <b>감정 그림일기</b>가 이 방의 대표 놀이입니다. 오늘 마음과 닮은 말을 고르고, 얼굴에 표정을 그리고, 한 줄 남겨 보세요."},
- understand:{name:"찻잔 놀이",sub:"마주 앉아 차 따르기",x:-9.0,y:1.22,z:7.55,tx:-9.0,ty:0.36,
-  cue:"찻잔 탁자를 눌러 마주 앉아 차를 따라 보세요",
-  note:"소파 앞 <b>찻잔 두 개</b>가 이 방의 대표 놀이입니다. 차를 골라 내 잔과 상대 잔에 따르고, 이야기 카드를 뽑아 한마디 건네 보세요."},
+  note:"방 한가운데 <b>물모래 탁자</b>가 이 방의 대표 놀이입니다. 손가락·나무 막대·물 뿌리기·틀·도장으로 모래에 자국을 남기며 놀 수 있어요. 놀고 나면 <b>오감 메모</b>에 보고, 듣고, 만지고, 냄새 맡고, 맛본 느낌을 짧게 적어 두세요.",
+  extra:{id:"senses",name:"오감 메모 쓰기"}},
+ emotion:{name:"감정 그림일기",sub:"이야기로 마음 담기",x:-1.0,y:FLOOR_Y[2]+1.35,z:6.9,tx:-1.0,ty:FLOOR_Y[2]+0.48,
+  cue:"감정 그림일기 탁자를 눌러 오늘의 이야기와 마음을 담아 보세요",
+  note:"탁자 위 <b>감정 그림일기</b>가 이 방의 대표 놀이입니다. 어디에서, 누구와, 무슨 일이 있었고, 그 일 때문에 내 마음이 어땠는지 짧은 이야기로 적어요. 얼굴 표정도, 자유로운 그림도 그릴 수 있어요."},
+ understand:{name:"함께 차 마시기",sub:"마주 앉아 듣고 이해하기",x:-9.0,y:1.22,z:7.55,tx:-9.0,ty:0.36,
+  cue:"찻잔 탁자를 눌러 누군가와 마주 앉아 차를 따라 보세요",
+  note:"소파 앞 <b>찻잔 두 개</b>가 이 방의 대표 놀이입니다. 마주 앉을 손님을 고르고, 두 잔에 차를 따르고, 묻고 듣고 \"그랬구나\" 하고 이해한 마음을 남겨 보세요."},
  idea:{name:"가베 놀이",sub:"쌓고 세우고 무너뜨리기",x:8.4,y:FLOOR_Y[2]+1.25,z:6.9,tx:8.4,ty:FLOOR_Y[2]+0.4,
   cue:"가베 매트를 눌러 쌓고 세우고 무너뜨려 보세요",
-  note:"바닥 매트 위 <b>가베</b>가 이 방의 대표 놀이입니다. 구와 원기둥과 정육면체를 놓고 끌고 세어 보며, 생각이 모양을 갖추는 과정을 손으로 확인하세요."},
+  note:"바닥 매트 위 <b>가베</b>가 이 방의 대표 놀이입니다. 구와 원기둥과 정육면체를 놓고 끌고 세어 보며, 생각이 모양을 갖추는 과정을 손으로 확인하세요. <b>감정을 관념으로</b>에서는 내 감정에 가베 모양과 비유와 이름을 붙여 나만의 관념 사전을 만들어요.",
+  extra:{id:"concept",name:"감정을 관념으로 만들기"}},
  awareness:{name:"거울 그리기",sub:"김 서린 거울에 나 그리기",x:4.1,y:2.85,z:7.6,tx:5.25,ty:1.68,
   cue:"큰 거울을 눌러 김 서린 거울에 지금의 나를 그려 보세요",
   note:"방 한쪽 <b>큰 거울</b>이 이 방의 대표 놀이입니다. 김이 서린 거울을 손가락으로 닦아 내며 지금 내 표정을 그려 보세요."}
@@ -1425,7 +1427,8 @@ function renderRoomBody(i){
    '<div class="items">'+chipsHtml(r.id)+'</div>'+
    '<div class="item-note">'+PLAYS[r.id].note+'<br>화면 아래 <b>나무 상자</b>를 열어 아이템을 <b>끌어다</b> 벽이나 바닥에 놓아 보세요. 그냥 눌러도 벽에 걸립니다. '+
    '놓은 그림은 끌면 옮길 수 있어요. 대표 놀이를 뺀 아이템별 놀이는 아직 열쇠로 잠겨 있어 누구도 열 수 없습니다. 두 손가락을 벌리고 오므리면 방 안에서 다가가고 물러납니다.'+
-   '<br><button type="button" class="play-open-btn" data-play-open="'+r.id+'">'+PLAYS[r.id].name+' 하기</button></div>'+
+   '<br><button type="button" class="play-open-btn" data-play-open="'+r.id+'">'+PLAYS[r.id].name+' 하기</button>'+
+   (PLAYS[r.id].extra?' <button type="button" class="play-open-btn" data-play-open="'+PLAYS[r.id].extra.id+'">'+PLAYS[r.id].extra.name+'</button>':'')+'</div>'+
    '<div class="records">'+recs+'</div>'+
    '<h4 style="font-family:var(--serif);margin:26px 0 4px">다른 방으로 건너가기</h4>'+navHtml(r.id);
   body.querySelectorAll('[data-box]').forEach(function(b){
@@ -1756,43 +1759,66 @@ function playPanelsHtml(){
     }).join('');
   }
   var diary='<div class="play-panel" data-play="emotion" hidden role="dialog" aria-label="감정 그림일기 놀이">'+
-    head('감정 그림일기','오늘 마음과 닮은 말을 고르고, 얼굴에 표정을 그리고, 한 줄 남겨 보세요')+
-    '<div class="play-stage"><canvas id="diaryCanvas" aria-label="감정 그림일기 종이. 손가락으로 표정을 그릴 수 있습니다"></canvas></div>'+
+    head('감정 그림일기','어디에서, 누구와, 무슨 일이 있었고, 그때 내 마음이 어땠는지 이야기로 담아 보세요')+
+    '<div class="play-stage"><canvas id="diaryCanvas" aria-label="감정 그림일기 종이. 손가락으로 표정이나 그림을 그릴 수 있습니다"></canvas>'+
+      '<div class="diary-view" id="diaryView" hidden role="dialog" aria-label="지난 일기 보기"></div></div>'+
     '<div class="play-controls">'+
-      '<div class="play-row"><span class="play-hint" id="diaryHint">오늘 마음과 닮은 말을 먼저 골라 보세요</span></div>'+
-      '<div class="play-row">'+['기쁨','설렘','평온','서운함','슬픔','화남','부끄러움'].map(function(w){
-        return '<button type="button" data-diary-emotion="'+w+'">'+w+'</button>';}).join('')+'</div>'+
-      '<div class="play-row">'+
-        '<button type="button" data-diary-tool="draw">손가락으로 그리기</button>'+
-        '<button type="button" data-diary-tool="blush">볼터치 도장</button>'+
-        '<button type="button" data-diary-tool="tear">눈물 도장</button>'+
-        '<button type="button" data-diary-tool="star">별 도장</button>'+
-        swatches('data-diary-color',['#c96f5e','#e9a45f','#7ab86b','#4a7fa5','#7a5a8c','#3a2e28'])+
-        '<button type="button" id="diaryClear">새 쪽 펼치기</button></div>'+
-      '<div class="play-row diary-story"><span class="story-k">어디에서</span>'+['집','유치원','놀이터','숲','바닷가'].map(function(w){
+      '<div class="play-row"><span class="play-hint" id="diaryHint">어디에서 있었던 일인지부터 골라 보세요</span></div>'+
+      '<div class="play-row diary-story"><span class="story-k">① 어디에서</span>'+['집','유치원','놀이터','숲','바닷가','길'].map(function(w){
         return '<button type="button" data-diary-place="'+w+'">'+w+'</button>';}).join('')+'</div>'+
-      '<div class="play-row diary-story"><span class="story-k">누구와</span>'+['나 혼자','엄마','아빠','친구','선생님','헬렌'].map(function(w){
+      '<div class="play-row diary-story"><span class="story-k">② 누구와</span>'+['나 혼자','엄마','아빠','친구','선생님','헬렌'].map(function(w){
         return '<button type="button" data-diary-who="'+w+'">'+w+'</button>';}).join('')+'</div>'+
-      '<div class="play-row"><input class="play-input" id="diaryLine" type="text" maxlength="40" '+
-        'placeholder="오늘 마음을 한 줄로 적어 보세요" aria-label="오늘 마음 한 줄">'+
-        '<button type="button" class="play-finish" id="diaryFinish">방에 걸어두기</button></div>'+
+      '<div class="play-row diary-story"><span class="story-k">③ 무슨 일이</span>'+DIARY_EVENTS.map(function(w){
+        return '<button type="button" data-diary-event="'+w+'">'+w+'</button>';}).join('')+'</div>'+
+      '<div class="play-row diary-story"><span class="story-k">④ 그때 마음</span>'+['기쁨','설렘','평온','서운함','슬픔','화남','부끄러움'].map(function(w){
+        return '<button type="button" data-diary-emotion="'+w+'">'+w+'</button>';}).join('')+'</div>'+
+      '<div class="play-row"><textarea class="play-input play-text" id="diaryLine" rows="3" maxlength="120" '+
+        'placeholder="고르면 짧은 이야기가 지어져요. 직접 고쳐 써도 좋아요" aria-label="오늘의 짧은 이야기"></textarea></div>'+
+      '<div class="play-row diary-story"><span class="story-k">그림</span>'+
+        '<button type="button" data-diary-mode="face">얼굴 그리기</button>'+
+        '<button type="button" data-diary-mode="free">자유 그림</button>'+
+        '<button type="button" data-diary-tool="draw">손가락으로 그리기</button>'+
+        '<button type="button" id="diaryUndo">한 획 지우기</button>'+
+        '<button type="button" id="diaryClear">새 쪽 펼치기</button></div>'+
+      '<div class="play-row diary-story"><span class="story-k">도장</span>'+
+        '<button type="button" data-diary-tool="blush" data-for="face">볼터치</button>'+
+        '<button type="button" data-diary-tool="tear" data-for="face">눈물</button>'+
+        '<button type="button" data-diary-tool="sun" data-for="free">해</button>'+
+        '<button type="button" data-diary-tool="house" data-for="free">집</button>'+
+        '<button type="button" data-diary-tool="tree" data-for="free">나무</button>'+
+        '<button type="button" data-diary-tool="me" data-for="free">나</button>'+
+        '<button type="button" data-diary-tool="heart">하트</button>'+
+        '<button type="button" data-diary-tool="star">별</button></div>'+
+      '<div class="play-row">'+
+        swatches('data-diary-color',['#c96f5e','#e9a45f','#7ab86b','#4a7fa5','#7a5a8c','#3a2e28'])+
+        '<button type="button" class="play-finish" id="diaryFinish">일기장에 남기기</button></div>'+
+      '<div class="play-row diary-book" id="diaryBook"></div>'+
     '</div></div>';
-  var tea='<div class="play-panel" data-play="understand" hidden role="dialog" aria-label="찻잔 놀이">'+
-    head('찻잔 놀이','마주 앉아 차를 따르고, 이야기 카드를 뽑아 한마디 건네 보세요')+
+  var tea='<div class="play-panel" data-play="understand" hidden role="dialog" aria-label="함께 차 마시기">'+
+    head('함께 차 마시기','마주 앉을 손님을 고르고, 차를 따르고, 묻고 듣고 이해해 보세요')+
     '<div class="play-stage"><canvas id="teaCanvas" aria-label="찻잔 두 개와 주전자가 놓인 탁자 그림"></canvas></div>'+
     '<div class="play-controls">'+
-      '<div class="play-row"><span class="play-hint" id="teaHint">어떤 차를 마실까요? 차를 골라 보세요</span></div>'+
-      '<div class="play-row">'+['캐모마일','홍차','유자차','보리차'].map(function(w){
+      '<div class="play-row"><span class="play-hint" id="teaHint">오늘은 누구와 마주 앉을까요? 손님을 골라 보세요</span></div>'+
+      '<div class="play-row diary-story"><span class="story-k">손님</span>'+TEA_GUESTS.map(function(o){
+        return '<button type="button" data-tea-guest="'+o[0]+'">'+o[0]+'</button>';}).join('')+'</div>'+
+      '<div class="play-row diary-story"><span class="story-k">차</span>'+['캐모마일','홍차','유자차','보리차'].map(function(w){
         return '<button type="button" data-tea-kind="'+w+'">'+w+'</button>';}).join('')+'</div>'+
       '<div class="play-row">'+
         '<button type="button" id="pourMine">꾹 눌러 내 잔에 따르기</button>'+
-        '<button type="button" id="pourTheirs">꾹 눌러 상대 잔에 따르기</button>'+
+        '<button type="button" id="pourTheirs">꾹 눌러 손님 잔에 따르기</button>'+
         '<button type="button" id="teaSip">한 모금 마시기</button></div>'+
-      '<div class="play-row"><button type="button" id="teaCardBtn">이야기 카드 뽑기</button>'+
+      '<div class="play-row diary-story"><span class="story-k">① 묻기</span><button type="button" id="teaCardBtn">이야기 카드 뽑기</button>'+
+        '<button type="button" id="teaMyStory">감정방 이야기 꺼내기</button>'+
         '<span class="play-count" id="teaCard">카드를 뽑으면 나눌 이야기가 나와요</span></div>'+
-      '<div class="play-row"><input class="play-input" id="teaLine" type="text" maxlength="40" '+
-        'placeholder="상대에게 건넬 한마디를 적어 보세요" aria-label="상대에게 건넬 한마디">'+
-        '<button type="button" class="play-finish" id="teaFinish">이야기 건네기</button></div>'+
+      '<div class="play-row"><input class="play-input" id="teaLine" type="text" maxlength="80" '+
+        'placeholder="내가 건넨 말을 적어 보세요" aria-label="내가 건넨 말"></div>'+
+      '<div class="play-row diary-story"><span class="story-k">② 듣기</span><input class="play-input" id="teaHeard" type="text" maxlength="80" '+
+        'placeholder="손님이 했을 말을 귀 기울여 상상해 적어 보세요" aria-label="손님에게 들은 말"></div>'+
+      '<div class="play-row diary-story"><span class="story-k">③ 이해하기</span><input class="play-input" id="teaGot" type="text" maxlength="80" '+
+        'placeholder="그랬구나, … 마음이었구나" aria-label="내가 이해한 마음"></div>'+
+      '<div class="play-row"><span class="play-count" id="teaMeet"></span>'+
+        '<button type="button" class="play-finish" id="teaFinish">찻자리 남기기</button></div>'+
+      '<div class="play-row diary-book" id="teaBook"></div>'+
     '</div></div>';
   var gabe='<div class="play-panel" data-play="idea" hidden role="dialog" aria-label="가베 놀이">'+
     head('가베 놀이','모양을 골라 매트에 놓고, 끌어서 옮기고, 몇 개인지 세어 보세요')+
@@ -1809,6 +1835,7 @@ function playPanelsHtml(){
         '<button type="button" id="gabeFall">와르르 무너뜨리기</button></div>'+
       '<div class="play-row"><span class="play-count">놓은 가베는 끌어서 옮길 수 있어요</span>'+
         '<button type="button" class="play-finish" id="gabeFinish">완성으로 남기기</button></div>'+
+      '<div class="play-row"><button type="button" data-play-jump="concept">감정을 관념으로 만들기 →</button></div>'+
     '</div></div>';
   var mirror='<div class="play-panel" data-play="awareness" hidden role="dialog" aria-label="거울 그리기 놀이">'+
     head('거울 그리기','김 서린 거울을 손가락으로 닦아 내며 지금의 나를 그려 보세요')+
@@ -1836,11 +1863,12 @@ function playPanelsHtml(){
       '<div class="play-row"><span class="play-count">놀고 나면 흔적을 남기고 방으로 돌아가요</span>'+
       '<button type="button" class="play-finish" id="itemFinish">흔적 남기고 돌아가기</button></div>'+
     '</div></div>';
-  return diary+tea+gabe+mirror+item;
+  return diary+tea+gabe+mirror+item+(typeof roomsPlusHtml==='function'?roomsPlusHtml():'');
 }
 function openPlay(roomId){
   if(typeof stopItemLoop==='function') stopItemLoop();
   if(roomId==='sense'){ openSand(); return; }
+  if((roomId==='senses'||roomId==='concept')&&typeof openRoomsPlus==='function'){ openRoomsPlus(roomId); return; }
   var panel=document.querySelector('.play-panel[data-play="'+roomId+'"]');
   if(!panel) return;
   toggleDrawer(false); resetZoom(); closeSand();
@@ -1915,7 +1943,8 @@ function syncOn(selector,attr,value){
 }
 
 /* ----- 감정 그림일기 ----- */
-var DIARY={emotion:'',color:'#c96f5e',tool:'draw',strokes:[],stamps:[],line:'',drawing:null,place:'',who:'',auto:false};
+var DIARY={emotion:'',color:'#c96f5e',tool:'draw',strokes:[],stamps:[],line:'',drawing:null,place:'',who:'',event:'',mode:'face',auto:false};
+var DIARY_EVENTS=['같이 놀았어요','다퉜어요','칭찬을 들었어요','새로운 걸 해 봤어요','기다렸어요','넘어졌어요','헤어졌어요','선물을 받았어요'];
 /* 내 폰(이 브라우저)에만 그림일기 남기기: 로그인 없이 localStorage에 저장 */
 var DIARY_KEY='rosetta-house:emotion-diary:v1';
 function r3(v){ return Math.round(v*1000)/1000; }
@@ -1929,7 +1958,7 @@ function saveDiary(trace){
       budget-=pts.length;
       strokes.push({color:st.color,width:st.width,pts:pts});
     });
-    var data={v:1,emotion:DIARY.emotion,color:DIARY.color,line:DIARY.line,place:DIARY.place||'',who:DIARY.who||'',date:DIARY.date||Date.now(),
+    var data={v:1,emotion:DIARY.emotion,color:DIARY.color,line:DIARY.line,place:DIARY.place||'',who:DIARY.who||'',event:DIARY.event||'',mode:DIARY.mode||'face',date:DIARY.date||Date.now(),
       trace:trace,strokes:strokes,
       stamps:DIARY.stamps.slice(0,300).map(function(st){ return {kind:st.kind,x:r3(st.x),y:r3(st.y),color:st.color}; })};
     localStorage.setItem(DIARY_KEY,JSON.stringify(data));
@@ -1942,7 +1971,9 @@ function loadDiary(){
     var d=JSON.parse(raw); if(!d||d.v!==1) return;
     DIARY.emotion=typeof d.emotion==='string'?d.emotion:'';
     if(typeof d.color==='string') DIARY.color=d.color;
-    DIARY.line=typeof d.line==='string'?d.line.slice(0,40):'';
+    DIARY.line=typeof d.line==='string'?d.line.slice(0,120):'';
+    DIARY.event=typeof d.event==='string'?d.event.slice(0,20):'';
+    DIARY.mode=d.mode==='free'?'free':'face';
     DIARY.place=typeof d.place==='string'?d.place.slice(0,10):'';
     DIARY.who=typeof d.who==='string'?d.who.slice(0,10):'';
     DIARY.strokes=Array.isArray(d.strokes)?d.strokes:[];
@@ -2051,7 +2082,11 @@ var TEAS={'캐모마일':{color:'#e8c87a',taste:'캐모마일 향이 코끝에 �
 var TEA_CARDS=['오늘 마음에 걸린 일은 무엇인가요?','상대에게 고마웠던 순간은 언제였나요?',
   '요즘 나를 웃게 한 작은 일은 무엇인가요?','상대의 이야기를 듣고 새로 알게 된 것은 무엇인가요?',
   '오늘 서로에게 해 주고 싶은 말은 무엇인가요?','함께 가 보고 싶은 곳은 어디인가요?'];
-var TEA={kind:'캐모마일',mine:0,theirs:0,sips:0,card:-1,line:'',pouring:null,raf:0,steam:[]};
+var TEA={kind:'캐모마일',mine:0,theirs:0,sips:0,card:-1,line:'',said:'',heard:'',got:'',guest:'',pouring:null,raf:0,steam:[]};
+/* 마주 앉는 손님 — [고르는 이름, 잔 이름표]. 다른 사람과 실제로 만나는 찻자리는 아직 없다(로그인·서버가 정해지면 TEA_MEET에 잇는다) */
+var TEA_GUESTS=[['헬렌','헬렌 잔'],['오늘의 나','오늘의 나'],['어린 시절의 나','어린 나'],['보고 싶은 사람','그리운 이'],['친구 자리 비워 두기','빈 자리']];
+var TEA_MEET={ready:false,note:'다른 사람과 함께 앉는 찻자리는 준비하고 있어요. 지금은 마음속 손님과 마주 앉아요.'};
+function teaGuestLabel(){ for(var i=0;i<TEA_GUESTS.length;i++) if(TEA_GUESTS[i][0]===TEA.guest) return TEA_GUESTS[i][1]; return '손님 잔'; }
 function teaHint(t){ var el=document.getElementById('teaHint'); if(el) el.textContent=t; }
 function drawTeaCup(g,cx,cy,s,fill,color,label,dpr){
   g.fillStyle='rgba(0,0,0,.32)';
@@ -2140,7 +2175,7 @@ function drawTea(t){
   g.fillStyle='#e9b45f'; g.beginPath(); g.arc(0,-u*0.145,u*0.024,0,7); g.fill();
   g.restore();
   drawTeaCup(g,mineX,cupY,cupS,TEA.mine,TEAS[TEA.kind].color,'내 잔',sz.dpr);
-  drawTeaCup(g,theirX,cupY,cupS,TEA.theirs,TEAS[TEA.kind].color,'상대 잔',sz.dpr);
+  drawTeaCup(g,theirX,cupY,cupS,TEA.theirs,TEAS[TEA.kind].color,teaGuestLabel(),sz.dpr);
   if(!reducedMotion){
     [[mineX,TEA.mine],[theirX,TEA.theirs]].forEach(function(o){
       if(o[1]>0.08&&Math.random()<0.5)
@@ -2450,23 +2485,38 @@ function bindPlayPanels(){
   document.querySelectorAll('[data-close-play]').forEach(function(b){
     b.onclick=closePlay;
   });
-  /* 감정 그림일기 */
+  /* 감정 그림일기 — 공간(어디에서)·인물(누구와)·사건(무슨 일이)·감정(그때 마음)을 짧은 이야기로 */
+  var dHint=function(t){ var el=document.getElementById('diaryHint'); if(el) el.textContent=t; };
+  function toolSync(){
+    syncOn('[data-diary-tool]','data-diary-tool',DIARY.tool);
+    syncOn('[data-diary-mode]','data-diary-mode',DIARY.mode);
+    document.querySelectorAll('[data-diary-tool][data-for]').forEach(function(b){ b.hidden=b.getAttribute('data-for')!==DIARY.mode; });
+  }
   syncOn('[data-diary-emotion]','data-diary-emotion',DIARY.emotion);
-  syncOn('[data-diary-tool]','data-diary-tool',DIARY.tool);
   syncOn('[data-diary-color]','data-diary-color',DIARY.color);
+  toolSync();
   document.querySelectorAll('[data-diary-emotion]').forEach(function(b){
     b.onclick=function(){
-      DIARY.emotion=b.dataset.diaryEmotion;
+      DIARY.emotion=DIARY.emotion===b.dataset.diaryEmotion?'':b.dataset.diaryEmotion;
       syncOn('[data-diary-emotion]','data-diary-emotion',DIARY.emotion);
-      document.getElementById('diaryHint').textContent='오늘은 '+DIARY.emotion+'이(가) 마음에 있네요. 얼굴에 그 표정을 그려 보세요';
+      if(DIARY.emotion) dHint('그 일 때문에 '+DIARY.emotion+'의 마음이 들었군요. 이야기를 읽어 보고, 표정이나 그림으로도 남겨 보세요');
       storyCompose();
       drawDiary();
     };
   });
   document.querySelectorAll('[data-diary-tool]').forEach(function(b){
     b.onclick=function(){
-      DIARY.tool=b.dataset.diaryTool;
-      syncOn('[data-diary-tool]','data-diary-tool',DIARY.tool);
+      DIARY.tool=b.dataset.diaryTool; toolSync();
+      if(DIARY.tool!=='draw') dHint('종이 위를 눌러 '+b.textContent+' 도장을 찍어 보세요');
+    };
+  });
+  document.querySelectorAll('[data-diary-mode]').forEach(function(b){
+    b.onclick=function(){
+      DIARY.mode=b.dataset.diaryMode;
+      if(DIARY.tool!=='draw'&&DIARY.tool!=='heart'&&DIARY.tool!=='star') DIARY.tool='draw';
+      toolSync();
+      dHint(DIARY.mode==='free'?'빈 종이예요. 그 일이 있었던 곳, 함께 있던 사람, 그때의 장면을 자유롭게 그려 보세요':'얼굴 자리에 그때 내 표정을 그려 보세요');
+      drawDiary();
     };
   });
   document.querySelectorAll('[data-diary-color]').forEach(function(b){
@@ -2478,56 +2528,67 @@ function bindPlayPanels(){
   });
   var diaryLine=document.getElementById('diaryLine');
   diaryLine.value=DIARY.line;
-  diaryLine.addEventListener('input',function(){ DIARY.line=diaryLine.value.trim(); DIARY.auto=false; drawDiary(); });
-  /* 공간과 인물을 고르면 간단한 한 문장을 지어 준다. 직접 고쳐 쓰면 그 글을 그대로 둔다 */
+  diaryLine.addEventListener('input',function(){ DIARY.line=diaryLine.value.replace(/\s+/g,' ').trim(); DIARY.auto=!DIARY.line; drawDiary(); });
+  /* 고른 것으로 짧은 이야기를 지어 준다. 직접 고쳐 쓰면 그 글을 그대로 둔다 */
   function hasBatchim(w){ var c=w.charCodeAt(w.length-1); return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0; }
   var FEEL={'기쁨':'기뻤어요','설렘':'설렜어요','평온':'마음이 편안했어요','서운함':'서운했어요','슬픔':'슬펐어요','화남':'화가 났어요','부끄러움':'부끄러웠어요'};
   function storySentence(){
-    var p=DIARY.place,w=DIARY.who,f=FEEL[DIARY.emotion]||'';
-    if(!p&&!w) return '';
+    var p=DIARY.place,w=DIARY.who,e=DIARY.event,f=FEEL[DIARY.emotion]||'';
+    if(!p&&!w&&!e) return f?'오늘 나는 '+f+'.':'';
     var who=!w?'':(w==='나 혼자'?'나 혼자 ':w+(hasBatchim(w)?'과 ':'와 '));
-    if(p) return who+p+(f?'에서 '+f+'.':'에 있었어요.');
-    return w==='나 혼자'?'나 혼자 '+(f||'있었어요')+'.':who+'함께 '+(f||'있었어요')+'.';
+    var first=(p?p+'에서 ':'')+who+(e||(w&&w!=='나 혼자'?'함께 있었어요':'있었어요'))+'.';
+    return first+(f?' 그 일 때문에 나는 '+f+'.':'');
   }
   function storyCompose(){
     if(DIARY.line&&!DIARY.auto) return;
-    var t=storySentence(); if(!t) return;
-    DIARY.line=t.slice(0,40); DIARY.auto=true; diaryLine.value=DIARY.line;
+    var t=storySentence();
+    DIARY.line=t.slice(0,120); DIARY.auto=true; diaryLine.value=DIARY.line;
   }
-  function storySync(){ syncOn('[data-diary-place]','data-diary-place',DIARY.place); syncOn('[data-diary-who]','data-diary-who',DIARY.who); }
+  function storySync(){ syncOn('[data-diary-place]','data-diary-place',DIARY.place); syncOn('[data-diary-who]','data-diary-who',DIARY.who); syncOn('[data-diary-event]','data-diary-event',DIARY.event); }
   storySync();
-  document.querySelectorAll('[data-diary-place]').forEach(function(b){ b.onclick=function(){
-    var v=b.dataset.diaryPlace; DIARY.place=DIARY.place===v?'':v; storySync();
-    if(DIARY.line&&!DIARY.auto) document.getElementById('diaryHint').textContent='직접 쓴 한 줄은 그대로 두었어요. 지우면 고른 공간과 인물로 문장을 지어 드려요';
-    storyCompose(); drawDiary(); }; });
-  document.querySelectorAll('[data-diary-who]').forEach(function(b){ b.onclick=function(){
-    var v=b.dataset.diaryWho; DIARY.who=DIARY.who===v?'':v; storySync();
-    if(DIARY.line&&!DIARY.auto) document.getElementById('diaryHint').textContent='직접 쓴 한 줄은 그대로 두었어요. 지우면 고른 공간과 인물로 문장을 지어 드려요';
-    storyCompose(); drawDiary(); }; });
+  var NEXT={place:'누구와 함께였는지 골라 보세요',who:'무슨 일이 있었는지 골라 보세요',event:'그 일 때문에 그때 내 마음이 어땠는지 골라 보세요'};
+  function pick(key,v){
+    DIARY[key]=DIARY[key]===v?'':v; storySync();
+    if(DIARY.line&&!DIARY.auto) dHint('직접 쓴 이야기는 그대로 두었어요. 글을 지우면 고른 것으로 다시 지어 드려요');
+    else dHint(DIARY.emotion?'이야기가 지어졌어요. 고쳐 쓰고 싶은 곳은 직접 고쳐도 좋아요':NEXT[key]);
+    storyCompose(); drawDiary();
+  }
+  document.querySelectorAll('[data-diary-place]').forEach(function(b){ b.onclick=function(){ pick('place',b.dataset.diaryPlace); }; });
+  document.querySelectorAll('[data-diary-who]').forEach(function(b){ b.onclick=function(){ pick('who',b.dataset.diaryWho); }; });
+  document.querySelectorAll('[data-diary-event]').forEach(function(b){ b.onclick=function(){ pick('event',b.dataset.diaryEvent); }; });
+  document.getElementById('diaryUndo').onclick=function(){
+    var ls=DIARY.strokes[DIARY.strokes.length-1], lt=DIARY.stamps[DIARY.stamps.length-1];
+    if(!ls&&!lt){ dHint('지울 그림이 없어요'); return; }
+    if(lt&&(!ls||(lt.n||0)>(ls.n||0))) DIARY.stamps.pop(); else DIARY.strokes.pop();
+    drawDiary();
+  };
   document.getElementById('diaryClear').onclick=function(){
-    DIARY.emotion=''; DIARY.strokes=[]; DIARY.stamps=[]; DIARY.line=''; DIARY.date=null; diaryLine.value=''; DIARY.place=''; DIARY.who=''; DIARY.auto=false; storySync();
+    DIARY.emotion=''; DIARY.strokes=[]; DIARY.stamps=[]; DIARY.line=''; DIARY.date=null; diaryLine.value=''; DIARY.place=''; DIARY.who=''; DIARY.event=''; DIARY.auto=false; storySync();
     syncOn('[data-diary-emotion]','data-diary-emotion','');
-    document.getElementById('diaryHint').textContent='새 쪽을 펼쳤어요. 오늘 마음과 닮은 말을 골라 보세요';
+    dHint('새 쪽을 펼쳤어요. 어디에서 있었던 일인지부터 골라 보세요');
     drawDiary();
   };
   document.getElementById('diaryFinish').onclick=function(){
     if(!DIARY.emotion&&!DIARY.strokes.length&&!DIARY.stamps.length&&!DIARY.line){
-      document.getElementById('diaryHint').textContent='표정이나 한 줄을 먼저 남겨 보세요';
+      dHint('이야기나 그림을 먼저 남겨 보세요');
       return;
     }
-    var trace='오늘의 감정'+(DIARY.emotion?' · '+DIARY.emotion:'')+(DIARY.line?' — '+DIARY.line:'');
+    var trace='오늘의 이야기'+(DIARY.emotion?' · '+DIARY.emotion:'')+(DIARY.place?' · '+DIARY.place:'');
     DIARY.date=Date.now();
     var kept=saveDiary(trace);
-    finishPlay('emotion',trace,'감정 그림일기를 탁자 위에 걸어 두었어요. 마음이 이름 붙여졌네요'+
-      (kept?' (이 폰에 남겨 두었어요)':''));
+    if(typeof saveDiaryPage==='function') saveDiaryPage();
+    finishPlay('emotion',trace,'이야기 속 내 마음을 일기장에 남겼어요'+(kept?' (이 폰에 남겨 두었어요)':'')+
+      (DIARY.emotion?'. 관념방에서 이 '+DIARY.emotion+'에 이름과 뜻을 붙여 볼 수도 있어요':''));
   };
+  if(typeof renderDiaryBook==='function') renderDiaryBook();
+  var stampN=0;
   bindPlayCanvas(document.getElementById('diaryCanvas'),
     function(pos){
       if(DIARY.tool==='draw'){
-        DIARY.drawing={color:DIARY.color,width:0.011,pts:[[pos.x,pos.y]]};
+        DIARY.drawing={color:DIARY.color,width:0.011,pts:[[pos.x,pos.y]],n:++stampN};
         DIARY.strokes.push(DIARY.drawing);
       }else{
-        DIARY.stamps.push({kind:DIARY.tool,x:pos.x,y:pos.y,color:DIARY.color});
+        DIARY.stamps.push({kind:DIARY.tool,x:pos.x,y:pos.y,color:DIARY.color,n:++stampN});
       }
       drawDiary();
     },
@@ -2537,8 +2598,21 @@ function bindPlayPanels(){
       drawDiary();
     },
     function(){ DIARY.drawing=null; });
-  /* 찻잔 놀이 */
+  /* 함께 차 마시기 — 손님 고르기, 묻고(카드) 듣고 이해하기 */
+  function teaBubble(){
+    TEA.line=TEA.got?('그랬구나, '+TEA.got.replace(/^그랬구나[,\s]*/,'')):TEA.heard?('“'+TEA.heard+'”'):TEA.said;
+  }
   syncOn('[data-tea-kind]','data-tea-kind',TEA.kind);
+  syncOn('[data-tea-guest]','data-tea-guest',TEA.guest);
+  document.querySelectorAll('[data-tea-guest]').forEach(function(b){
+    b.onclick=function(){
+      TEA.guest=b.dataset.teaGuest;
+      syncOn('[data-tea-guest]','data-tea-guest',TEA.guest);
+      teaHint(TEA.guest==='친구 자리 비워 두기'?'함께 만날 친구를 위해 맞은편 자리를 비워 두었어요. 그 자리에도 차를 따라 두어요':
+        TEA.guest+'와(과) 마주 앉았어요. 차를 고르고 두 잔에 따라 보세요');
+      var m=document.getElementById('teaMeet'); if(m) m.textContent=TEA.guest==='친구 자리 비워 두기'?TEA_MEET.note:'';
+    };
+  });
   document.querySelectorAll('[data-tea-kind]').forEach(function(b){
     b.onclick=function(){
       if(TEA.kind!==b.dataset.teaKind&&(TEA.mine>0||TEA.theirs>0)){
@@ -2559,16 +2633,28 @@ function bindPlayPanels(){
   document.getElementById('teaCardBtn').onclick=function(){
     TEA.card=(TEA.card+1)%TEA_CARDS.length;
     document.getElementById('teaCard').textContent=TEA_CARDS[TEA.card];
-    teaHint('카드의 이야기를 나누며 차를 마셔 보세요');
+    teaHint('카드의 물음을 건네고, 손님의 대답에 귀 기울여 보세요');
   };
-  var teaLine=document.getElementById('teaLine');
-  teaLine.value=TEA.line;
-  teaLine.addEventListener('input',function(){ TEA.line=teaLine.value.trim(); });
+  var teaLine=document.getElementById('teaLine'), teaHeard=document.getElementById('teaHeard'), teaGot=document.getElementById('teaGot');
+  teaLine.value=TEA.said; teaHeard.value=TEA.heard; teaGot.value=TEA.got;
+  teaLine.addEventListener('input',function(){ TEA.said=teaLine.value.trim(); teaBubble(); });
+  teaHeard.addEventListener('input',function(){ TEA.heard=teaHeard.value.trim(); teaBubble(); });
+  teaGot.addEventListener('input',function(){ TEA.got=teaGot.value.trim(); teaBubble(); });
+  teaGot.addEventListener('focus',function(){ if(!teaGot.value){ teaGot.value='그랬구나, '; } });
+  document.getElementById('teaMyStory').onclick=function(){
+    if(!DIARY.line){ teaHint('감정방 그림일기에 남긴 이야기가 아직 없어요. 먼저 감정방에서 이야기를 담아 보세요'); return; }
+    TEA.said=('오늘 이런 일이 있었어요. '+DIARY.line).slice(0,80); teaLine.value=TEA.said; teaBubble();
+    teaHint('감정방의 이야기를 찻자리에 꺼내 놓았어요. 손님은 뭐라고 대답할까요?');
+  };
   document.getElementById('teaFinish').onclick=function(){
-    if(TEA.theirs<0.25){ teaHint('상대 잔에도 차를 따라 준 뒤에 건네 보세요'); return; }
-    var trace=TEA.kind+' 두 잔'+(TEA.line?' — '+TEA.line:'');
-    finishPlay('understand',trace,'찻잔 두 개 사이에 이야기가 머물렀어요. 이해는 마주 앉는 데서 시작돼요');
+    if(TEA.theirs<0.25){ teaHint('손님 잔에도 차를 따라 준 뒤에 찻자리를 남겨 보세요'); return; }
+    var trace=TEA.kind+' 두 잔'+(TEA.guest?' · '+TEA.guest:'');
+    if(typeof saveTeaNote==='function') saveTeaNote();
+    finishPlay('understand',trace,'찻잔 두 개 사이에 이야기가 머물렀어요. 이해는 마주 앉아 듣는 데서 시작돼요');
   };
+  if(typeof renderTeaBook==='function') renderTeaBook();
+  var mt=document.getElementById('teaMeet'); if(mt) mt.textContent=TEA.guest==='친구 자리 비워 두기'?TEA_MEET.note:'';
+  document.querySelectorAll('[data-play-jump]').forEach(function(b){ b.onclick=function(){ openPlay(b.dataset.playJump); }; });
   /* 가베 놀이 */
   syncOn('[data-gabe-shape]','data-gabe-shape',GABE.shape);
   syncOn('[data-gabe-color]','data-gabe-color',GABE.color);
@@ -6767,7 +6853,8 @@ applyTimeWeather();
 
 
 <script src="assets/house.js?v=1224c"></script>
-<script src="assets/playfx.js?v=1224a"></script>
+<script src="assets/playfx.js?v=1224r"></script>
+<script src="assets/rooms.js?v=1224r"></script>
 <script src="assets/garden.js?v=1223e"></script>
 <script src="assets/phone.js?v=1224g"></script>
 <script>(() => {
