@@ -5,7 +5,7 @@ function pxVisible(room){ var p=document.querySelector('.play-panel[data-play="'
 function pxRun(room,step){
   if(PX.raf&&PX.room===room) return;
   pxStop(); PX.room=room; var last=performance.now();
-  function f(now){ if(!pxVisible(room)){ PX.raf=0; PX.room=''; return; } PX.raf=requestAnimationFrame(f); var dt=Math.min(0.05,(now-last)/1000); last=now; try{ step(dt||0.016,now/1000); }catch(e){ if(/dbg/.test(location.search)) document.title='ERR '+room+': '+(e&&e.message); } }
+  function f(now){ if(!pxVisible(room)){ PX.raf=0; PX.room=''; return; } PX.raf=requestAnimationFrame(f); var dt=Math.max(0,Math.min(0.05,(now-last)/1000)); last=now; try{ step(dt||0.016,now/1000); }catch(e){ if(/dbg/.test(location.search)) document.title='ERR '+room+': '+(e&&e.message); } }
   PX.raf=requestAnimationFrame(f);
 }
 function pxStop(){ if(PX.raf) cancelAnimationFrame(PX.raf); PX.raf=0; PX.room=''; }
@@ -98,7 +98,7 @@ function dxStamp(g,st,w,h,u,now){
 function dxStep(dt,t){
   var c=document.getElementById('diaryCanvas'); if(!c) return; var sz=playSize(c),g=c.getContext('2d'),w=sz.w,h=sz.h,u=Math.min(w,h),d=DX.d=sz.dpr,L=dxLayout(w,h),i;
   if(DX.key!==w+'x'+h) dxSeed(sz); if(DX.cur===null) DX.cur=DIARY.emotion; if(DX.cur!==DIARY.emotion){ DX.cur=DIARY.emotion; dxBurst(); if(DX.cur) [0,1,2].forEach(function(k){ setTimeout(function(){ pxTone([392,494,587][k]*({'슬픔':0.75,'서운함':0.8,'화남':0.67}[DX.cur]||1),0.7,0.035); },k*90); }); }
-  DX.bloom=Math.min(1,DX.bloom+dt/1.5); DX.mv*=Math.pow(0.12,dt);
+  DX.bloom=clamp(DX.bloom+dt/1.5,0,1); DX.mv*=Math.pow(0.12,dt);
   var M=MOOD[DIARY.emotion]||MOOD['']; g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.globalAlpha=1; g.drawImage(dxPaper(sz),0,0);
   g.save(); roundRectPath(g,L.px,L.py,L.pw,L.ph,8*d); g.clip();
   /* 물감 번짐 */
