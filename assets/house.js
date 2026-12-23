@@ -338,7 +338,7 @@ buildHouse=function(){
 function litRoom(){ if(H.zone!=='hall'&&H.zone!=='garden') return H.zone; var best=null; ROOMS.forEach(function(r){ var d=H.doors[r.id]; if(d&&d.openT>0.02&&PLAN[r.id].floor===currentFloorNum()) best=r.id; }); return best||H.zone; }
 function placeLights(){
   var id=litRoom(),f=currentFloorNum(),key=id+(id==='hall'?f+Math.round(H.pos.x/5):''); ROOMS.forEach(function(r){ var show=H.zone===r.id||(H.doors[r.id]&&H.doors[r.id].openT>0.01); if(H.roomShown[r.id]!==show){ H.roomShown[r.id]=show; H.roomObjs[r.id].forEach(function(o){ o.visible=show; }); H.shadowDirty=2; } });
-  if(key!==H.lit){ H.lit=key; H.shadowDirty=3; var fy;
+  if(key!==H.lit){ H.lit=key; H.shadowDirty=3; var fy; if(window.GARDENFX){ GARDENFX.light(H.zone==='garden'); if(H.zone==='garden') return; }
     if(PLAN[id]){ var p=PLAN[id]; fy=FLOOR_Y[p.floor]; H.sun.position.set(p.cx-p.half-4.3,fy+6.6,8.5); H.sun.target.position.set(p.cx-p.half+2.55,fy,7.35); H.pend.position.set(p.cx,fy+3.28,7.7); H.pend.target.position.set(p.cx,fy,7.55); H.fill.position.set(p.cx-p.half+0.9,fy+2.5,7.9); }
     else { fy=FLOOR_Y[f]||0; var hx=clampN(Math.round(H.pos.x/5)*5,-10,10); H.sun.position.set(18.2,fy+6.2,1.5); H.sun.target.position.set(9.0,fy,1.5); H.pend.position.set(hx,fy+4.2,1.5); H.pend.target.position.set(hx,fy,1.5); H.fill.position.set(11.6,fy+2.4,1.5); }
   }
@@ -346,7 +346,7 @@ function placeLights(){
 function tuneLights(dt){
   var P=LIGHT[currentPhase()],cl=CLOUD[TW.weather]||1,id=litRoom(),w=H.windows[id],op=w?w.openT:1,k=dt==null?1:Math.min(1,dt*4),room=!!PLAN[id],garden=H.zone==='garden';
   function to(o,p,v){ o[p]+=(v-o[p])*k; } var day=P.sun>5?1:0;
-  to(H.sun,'intensity',garden?0:P.sun*cl*(0.04+0.96*op)); to(H.fill,'intensity',garden?0:P.fill*(0.25+0.75*op)*(room?1:0.7)); to(H.pend,'intensity',garden?0:P.pend*(room?2.0:1.7)); to(H.followLight,'intensity',P.follow);
+  to(H.sun,'intensity',garden?(window.GARDENFX?GARDENFX.sun[currentPhase()]*cl:0):P.sun*cl*(0.04+0.96*op)); to(H.fill,'intensity',garden?0:P.fill*(0.25+0.75*op)*(room?1:0.7)); to(H.pend,'intensity',garden?0:P.pend*(room?2.0:1.7)); to(H.followLight,'intensity',P.follow);
   to(H.lights.hemi,'intensity',P.hemi*(cl*0.18+0.82)*(garden?1.35:(room?0.80+0.26*op:1.0))); to(H.lights.amb,'intensity',P.amb); H.scene.environmentIntensity=P.env;
   if(w){ w.bm.opacity=Math.min(0.17,P.sun*0.013)*cl*op; w.bm.color.set(P.sunC); w.cm.emissiveIntensity=0.05+0.32*(Math.min(1,P.sun/12))*cl; w.sm.emissiveIntensity=0.10+0.42*(Math.min(1,P.sun/12))*cl; }
 }
@@ -405,10 +405,10 @@ frameGL=function(now){
   var tf=(H.baseFov||62)-clamp(H.dollyVel||0,-4.6,4.6)*1.35; if(Math.abs(H.camera.fov-tf)>0.02){ H.camera.fov=lerp(H.camera.fov,tf,Math.min(1,dt*7)); H.camera.updateProjectionMatrix(); }
   if(H.dust){ H.dust.rotation.y=t*0.006; H.dust.material.opacity=0.42; H.dust.material.size=0.035; }
   if(H.fire&&H.roomShown.awareness){ H.fire.forEach(function(m,i){ var fl=1+Math.sin(t*9+i*1.7)*0.16+Math.sin(t*23+i)*0.07; m.scale.set(1,fl,1); m.rotation.y=t*2+i; }); H.fireLight.intensity=7+Math.sin(t*11)*1.2+Math.sin(t*27)*0.6; } else if(H.fireLight) H.fireLight.intensity=0;
-  updateZone(false); placeLights(); tuneLights(dt); updateWindows(dt,t);
+  if(window.GARDENFX) GARDENFX.frame(dt,t); updateZone(false); placeLights(); tuneLights(dt); updateWindows(dt,t);
   var moved=Math.hypot(H.pos.x-ox,H.pos.z-oz)/Math.max(dt,0.001); H.pace=lerp(H.pace||0,Math.min(1,moved/2.6),Math.min(1,dt*7)); var pb=H.bob; H.bob+=moved*dt*1.62; if(Math.floor(H.bob)!==Math.floor(pb)&&H.pace>0.3) sfx('step',0.5+H.pace*0.3);
-  var gy=groundY(); if(H.camY==null) H.camY=gy+1.56; H.camY=lerp(H.camY,gy+1.56,Math.min(1,dt*7));
-  var amp=reducedMotion?0:H.pace,by=-Math.abs(Math.sin(H.bob*Math.PI))*0.026*amp,bx=Math.sin(H.bob*Math.PI)*0.012*amp,yaw=H.yaw+H.gyroYaw,pitch=clamp(H.pitch+H.gyroPitch,-0.95,0.95);
+  var gy=groundY(); if(H.camY==null) H.camY=gy+1.56; H.camY=lerp(H.camY,gy+(H.eye||1.56),Math.min(1,dt*(H.eye?2.2:7)));
+  var amp=reducedMotion?0:H.pace,by=-Math.abs(Math.sin(H.bob*Math.PI))*0.026*amp,bx=Math.sin(H.bob*Math.PI)*0.012*amp,yaw=H.yaw+H.gyroYaw,pitch=clamp(H.pitch+H.gyroPitch,-0.95,H.pitchMax||0.95);
   var C=H.camera; C.position.set(H.pos.x-Math.cos(yaw)*bx,H.camY+by,H.pos.z+Math.sin(yaw)*bx); C.lookAt(C.position.x+Math.sin(yaw)*Math.cos(pitch),C.position.y+Math.sin(pitch),C.position.z+Math.cos(yaw)*Math.cos(pitch));
   H.followLight.position.set(H.pos.x+Math.sin(yaw)*0.6,H.camY+0.8,H.pos.z+Math.cos(yaw)*0.6); guide(dt,t,yaw,gy);
   if(H.markerT>0){ H.markerT-=dt*(H.path.length?0:2.4); var u=Math.max(0,Math.min(1,H.markerT)); H.marker.material.opacity=0.85*u; var z=1+Math.sin(t*5)*0.09; H.marker.scale.set(z,z,z); } else H.marker.material.opacity=0;
@@ -437,11 +437,11 @@ bindStageInput=function(){
   stage.addEventListener('pointermove',function(e){
     if(!ptr[e.pointerId]){ if(e.pointerType==='mouse'&&H.gl&&!H.hoverWait&&H.windows[H.zone]){ H.hoverWait=true; setTimeout(function(){ H.hoverWait=false; },120); var hw=H.windows[H.zone],hh=ray(e).intersectObjects([hw.curtainL,hw.curtainR],false)[0]; stage.style.cursor=hh&&hh.distance<7?'ew-resize':''; } return; }
     ptr[e.pointerId]={x:e.clientX,y:e.clientY}; var L=list();
-    if(pinch&&L.length>=2){ var d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y),cx=(L[0].x+L[1].x)/2,cy=(L[0].y+L[1].y)/2; if(pinch.dist>8&&d>8) H.dollyVel=clamp((H.dollyVel||0)+Math.log(d/pinch.dist)*40,-6,6); H.yaw-=(cx-pinch.cx)*0.0008; H.pitch=clamp(H.pitch-(cy-pinch.cy)*0.0006,-0.85,0.85); pinch={dist:d,cx:cx,cy:cy}; return; }
+    if(pinch&&L.length>=2){ var d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y),cx=(L[0].x+L[1].x)/2,cy=(L[0].y+L[1].y)/2; if(pinch.dist>8&&d>8) H.dollyVel=clamp((H.dollyVel||0)+Math.log(d/pinch.dist)*40,-6,6); H.yaw-=(cx-pinch.cx)*0.0008; H.pitch=clamp(H.pitch-(cy-pinch.cy)*0.0006,-0.85,H.pitchMax||0.85); pinch={dist:d,cx:cx,cy:cy}; return; }
     if(!drag||e.pointerId!==drag.id) return; var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>(drag.touch?9:5)){ drag.moved=true; H.dragMoved=true; if(cloth&&Math.abs(e.clientX-drag.sx)>Math.abs(e.clientY-drag.sy)*0.8){ cloth.pull=true; cloth.w.grab=cloth.c; cloth.w.target=null; } else cloth=null; if(!cloth){ H.path=[]; H.finalYaw=null; H.markerT=0; H.dragging=true; } }
     if(cloth&&cloth.pull){ var span=Math.max(60,Math.abs(cloth.px)),sg=(cloth.px>=0?1:-1)*cloth.c.side; cloth.c.want=clamp(cloth.p0+sg*(e.clientX-cloth.x)/span/0.80,0,1); drag.x=e.clientX; drag.y=e.clientY; return; }
-    if(drag.moved){ var now=performance.now(),q=drag.touch?0.0052:0.0036,ddt=Math.max(0.006,(now-drag.t)/1000); drag.t=now; H.yaw-=dx*q; H.pitch=clamp(H.pitch-dy*q*0.8,-0.85,0.85); H.yawV=H.yawV*0.6+clamp(-dx*q/ddt,-3.4,3.4)*0.4; }
+    if(drag.moved){ var now=performance.now(),q=drag.touch?0.0052:0.0036,ddt=Math.max(0.006,(now-drag.t)/1000); drag.t=now; H.yaw-=dx*q; H.pitch=clamp(H.pitch-dy*q*0.8,-0.85,H.pitchMax||0.85); H.yawV=H.yawV*0.6+clamp(-dx*q/ddt,-3.4,3.4)*0.4; }
     drag.x=e.clientX; drag.y=e.clientY;
   });
   function end(e){
@@ -459,7 +459,7 @@ bindStageInput=function(){
     var o=r.ray.origin,d=r.ray.direction,gy=groundY(),pl=PLAYS[H.zone];
     if(near&&pl){ var c=near.point; if(Math.hypot(c.x-(pl.tx!=null?pl.tx:pl.x),c.z-pl.z)<(H.zone==='sense'?1.35:0.95)&&c.y>gy+0.15){ openPlay(H.zone); return; } }
     if(w&&d.x<-0.05){ var tw=(PLAN[H.zone].cx-PLAN[H.zone].half-o.x)/d.x,wy=o.y+d.y*tw-gy,wz=o.z+d.z*tw; if(tw>0&&Math.abs(wz-7.9)<1&&wy>1.1&&wy<3.6&&(!near||near.distance>tw-0.5)){ toggleWindow(H.zone); return; } }
-    var p=null; if(d.y<-0.02){ var t=(gy-o.y)/d.y; if(t<16) p={x:o.x+d.x*t,z:o.z+d.z*t}; } if(near&&(!p||near.distance<Math.hypot(p.x-o.x,p.z-o.z,gy-o.y)-0.1)) p={x:near.point.x-d.x*0.5,z:near.point.z-d.z*0.5}; if(!p) return;
+    var p=null; if(d.y<-0.02){ var t=(gy-o.y)/d.y; if(t<(H.zone==='garden'?24:16)) p={x:o.x+d.x*t,z:o.z+d.z*t}; } if(near&&(!p||near.distance<Math.hypot(p.x-o.x,p.z-o.z,gy-o.y)-0.1)) p={x:near.point.x-d.x*0.5,z:near.point.z-d.z*0.5}; if(!p) return;
     if(H.zone==='garden'){ p.x=clamp(p.x,GARDEN.x1+0.6,-13.3); p.z=clamp(p.z,GARDEN.z1+0.6,GARDEN.z2-0.6); } else if(PLAN[H.zone]){ var P=PLAN[H.zone]; if(p.z<3.2&&Math.abs(p.x-P.doorX)<0.8){ exitRoom(); return; } p.x=clamp(p.x,P.cx-P.half+0.45,P.cx+P.half-0.45); p.z=clamp(p.z,3.6,10.0); } else { p.x=clamp(p.x,-12.2,12.3); p.z=clamp(p.z,0.42,2.6); }
     H.tapWalk=true; setPath([p],null,-0.04); var E=H.path[H.path.length-1]; H.marker.position.set(E.x,gy+0.035,E.z); H.markerT=1;
   }
