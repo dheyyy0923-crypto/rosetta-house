@@ -1988,7 +1988,7 @@ function sandStrokeTo(P,still){
   if(!SAND.H) return;
   var lv=1-Math.exp(-P.hold/0.85);
   var finger=P.tool==='finger', cell=(SAND.cx+SAND.cy)/2;
-  var R=(finger?6+20*lv:2.6+1.4*lv)/cell;
+  var R=(finger?6+20*lv:3.3+1.4*lv)/cell;
   if(R<1.3) R=1.3;
   var D=finger?0.9+7*lv:2.4+2.6*lv;
   var cx=P.x/SAND.cx, cy=P.y/SAND.cy, lx=P.lx/SAND.cx, ly=P.ly/SAND.cy;
