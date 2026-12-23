@@ -106,6 +106,13 @@ body.lock{overflow:hidden}
 .room-tools .tool-group{display:flex;gap:8px;pointer-events:auto}
 .room-tools button{border:1px solid #e9b45f77;background:#0e241bd9;color:var(--amber2);border-radius:999px;padding:9px 13px;font-weight:800;font-size:12.5px;min-height:42px;backdrop-filter:blur(6px);box-shadow:0 8px 22px #0007;white-space:nowrap}
 .room-tools button.on{background:var(--amber);color:#2a1d08}
+.garden-bar{position:absolute;right:12px;top:66px;z-index:6;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.garden-bar[hidden]{display:none}
+.garden-bar button{display:flex;align-items:center;gap:7px;border:1px solid #e9b45f77;background:#0e241bd9;color:var(--amber2);border-radius:999px;padding:8px 14px 8px 10px;font-weight:800;font-size:12.5px;min-height:44px;box-shadow:0 8px 22px #0005;white-space:nowrap;cursor:pointer}
+.garden-bar button.on{background:var(--amber);color:#2a1d08}
+.garden-bar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stage.drawer-open .garden-bar,.stage.card-open .garden-bar{opacity:0;pointer-events:none}
+.stage.bino::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 47%,transparent 0,transparent min(38vw,34vh),#0a140eb0 min(43vw,39vh),#0a140ee6 min(60vw,58vh))}
 .room-tools .zoom-btn{width:40px;padding:9px 0;font-size:16px}
 .placed-label{position:absolute;transform:translate(-50%,-130%);background:#3d1f2bd9;color:#ffd9c9;font-family:var(--serif);font-weight:700;font-size:12.5px;line-height:1.25;padding:5px 12px;border-radius:999px;white-space:nowrap;border:1px solid #e9a05f88;backdrop-filter:blur(3px);box-shadow:0 6px 18px #0008;min-height:32px}
 .placed-label:hover,.placed-label:focus-visible,.placed-label.on{background:var(--rose);color:#fff}
@@ -274,6 +281,7 @@ body.sanding .bgm-player,body.sanding .bgm-hint,body.sanding .bgm-list{display:n
 .play-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .play-controls{display:flex;flex-direction:column;gap:8px;max-height:48%;overflow-y:auto;overscroll-behavior:contain;padding:11px 14px calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,#00000030,#00000066);border-top:1px solid #e9b45f44}
 .play-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.play-row[hidden]{display:none}
 .play-hint{font-family:var(--serif);font-weight:700;font-size:14.5px;color:#ffe9c4;word-break:keep-all}
 .play-controls button{border:1.5px solid #e9b45f66;background:#0e241bd9;color:#ffe9c4;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;min-height:42px}
 .play-controls button.on{background:var(--amber);color:#2a1d08;border-color:#e9b45f}
@@ -783,7 +791,7 @@ var PLAN={
   understand:{floor:1,cx:-6.7,doorX:-6.7,half:5.0},
   awareness:{floor:1,cx:6.7,doorX:6.7,half:5.0}
 };
-var GARDEN={x1:-22.4,x2:-13.1,z1:-5.4,z2:8.4};
+var GARDEN={x1:-43.6,x2:-13.1,z1:-14.6,z2:18.4};
 var FLOOR_Y={1:0,2:4.4};
 /* 문을 열고 들어섰을 때 서는 자리 — 벽 정면이 아니라 방이 비스듬히 깊게 보이도록 */
 var ENTRY={
@@ -1340,7 +1348,7 @@ function goToRoom(i){
   if(H.zone===r.id) return;
   if(!H.gl){ cur=i; H.floor=p.floor; H.pos={x:p.cx,z:6.7}; H.zone='hall'; mark(); updateZone(true); return; }
   var pts=[];
-  if(H.zone==='garden') pts.push({x:-11.6,z:1.5});
+  if(H.zone==='garden') pts.push({x:-14.2,z:1.5},{x:-11.6,z:1.5});
   else if(H.zone!=='hall') pts=pts.concat(exitWaypoints());
   if(currentFloorNum()!==p.floor) pts=pts.concat(stairsWaypoints(p.floor));
   pts.push({x:p.doorX,z:1.35});
@@ -1356,13 +1364,13 @@ function goGarden(){
   if(H.zone!=='hall') pts=pts.concat(exitWaypoints());
   if(currentFloorNum()!==1) pts=pts.concat(stairsWaypoints(1));
   pts.push({x:-11.6,z:1.5});
-  pts.push({x:-15.8,z:1.5});
+  pts.push({x:-14.6,z:1.5});
   setPath(pts,-Math.PI/2,-0.02);
 }
 function exitGarden(){
   if(H.zone!=='garden') return;
   if(!H.gl){ H.pos={x:-11.6,z:1.5}; H.zone='garden-x'; updateZone(true); return; }
-  setPath([{x:-11.6,z:1.5}],Math.PI/2,0);
+  setPath([{x:-14.2,z:1.5},{x:-11.6,z:1.5}],Math.PI/2,0);
 }
 function exitRoom(){
   if(H.zone==='hall'||H.zone==='garden') return;
@@ -1553,7 +1561,7 @@ function placeDefault(zone,it){
   var placed=placedByRoom[zone];
   var n=placed.length;
   if(zone==='garden'){
-    var spots=[[-17.5,5.6],[-19.5,1.5],[-17.5,-2.6],[-20.5,6.5],[-15.8,-3.8]];
+    var spots=[[-17.5,5.6],[-20.6,4.4],[-17.5,-2.6],[-20.5,7.2],[-15.8,-3.2]];
     var sp=spots[n%spots.length];
     upsertPlaced(zone,it,{x:sp[0],y:0.55,z:sp[1],
       ry:Math.atan2(H.pos.x-sp[0],H.pos.z-sp[1]),wall:false});
@@ -5402,9 +5410,9 @@ function collides(x,z){
   return false;
 }
 function tryMove(dx,dz){
-  var nx=clamp(H.pos.x+dx,-22.55,12.45);
+  var nx=clamp(H.pos.x+dx,GARDEN.x1,12.45);
   if(!collides(nx,H.pos.z)) H.pos.x=nx;
-  var nz=clamp(H.pos.z+dz,-5.85,10.45);
+  var out=H.pos.x<-13.2, nz=clamp(H.pos.z+dz,out?GARDEN.z1:-5.85,out?GARDEN.z2:10.45);
   if(!collides(H.pos.x,nz)) H.pos.z=nz;
   updateFloorState();
 }
@@ -6333,6 +6341,22 @@ applyTimeWeather();
     var c=curChord(), t=ctx.currentTime+0.05;
     for(var i=0;i<9;i++) note(c[i%c.length]+12*Math.floor(i/c.length)+12,tr.vol*(0.6+i*0.04),t+i*0.13,'harp');
   }
+  /* 한 곡의 길이 — 가락을 두 번 되풀이한다. 짧고 빠른 곡은 75초를 넘길 때까지 더 돈다 */
+  function songChords(){
+    var tr=track(), n=tr.chords.length, once=n*2, total=once*2;
+    while(total*tr.chordMs<75000) total+=n;
+    return total;
+  }
+  /* 곡이 끝나면 여운을 남기고 다음 곡으로. 마지막 곡 다음은 첫 곡 */
+  function nextSong(){
+    clearInterval(chordTimer); clearTimeout(melodyTimer);
+    chordTimer=setTimeout(function(){
+      if(!audible()){ sounding=false; return; }
+      trackIdx=(trackIdx+1)%TRACKS.length;
+      beginTrack(false);
+      setUI();
+    },1800);
+  }
   function beginTrack(fast){
     sounding=true;
     clearInterval(chordTimer); clearTimeout(melodyTimer);
@@ -6341,7 +6365,10 @@ applyTimeWeather();
     if(fast) stopVoices(0.22);
     chordIdx=0; stepN=0; motifPos=0; motifWait=0; walkIdx=Math.floor(track().scale.length/2);
     padChord(track().chords[0],fast); chordIdx=1; harpRoll();
+    var last=songChords();
     chordTimer=setInterval(function(){
+      if(!audible()) return;
+      if(chordIdx>=last){ nextSong(); return; }
       if(playing){ padChord(track().chords[chordIdx%track().chords.length]); chordIdx++; harpRoll(); }
     },track().chordMs);
     /* 넘긴 곡은 첫 선율도 곧바로 */
@@ -6534,8 +6561,9 @@ applyTimeWeather();
 </script>
 
 
-<script src="assets/house.js?v=1223c"></script>
-<script src="assets/playfx.js?v=1223c"></script>
+<script src="assets/house.js?v=1223d"></script>
+<script src="assets/playfx.js?v=1223d"></script>
+<script src="assets/garden.js?v=1223d"></script>
 <script>(() => {
   addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 ||
