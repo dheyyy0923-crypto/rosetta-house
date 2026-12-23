@@ -160,6 +160,10 @@ background:repeating-linear-gradient(90deg,#0000 0 118px,#3a2210aa 118px 121px),
 .stage.card-open .joy,.stage.card-open .joy-label,.stage.card-open .scene-cue,
 .stage.card-open .box-btn{opacity:0;pointer-events:none}
 .joy,.joy-label,.box-btn,.scene-cue{transition:opacity .25s}
+.joy,.joy-label{display:none}
+.stage.move-on .joy,.stage.move-on .joy-label{display:block}
+.move-toggle{position:absolute;left:16px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:7;border:1px solid #e9b45f;background:#10241ae0;color:#f6d08a;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+.stage.move-on .move-toggle{left:150px}
 body.lock .scroll-nav{display:none}
 body.lock .bgm-player{max-width:min(320px,calc(100vw - 28px))}
 .door-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -543,7 +547,7 @@ body[data-phase="저녁"] .hero{background:radial-gradient(900px 500px at 50% -1
     <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
   <button type="button" class="bgm-title" id="bgmTitle" aria-expanded="false" aria-controls="bgmList" aria-label="곡 목록 열기. 옆으로 밀어 곡을 넘길 수도 있습니다">
-    <span class="t-name" id="bgmName">달빛 정원</span>
+    <span class="t-name" id="bgmName">별가루 오르골</span>
     <span class="t-sub" id="bgmSub">밤·새벽 1 / 10 · 곡 목록 보기</span>
   </button>
   <button type="button" class="bgm-nav" id="bgmNext" aria-label="다음 곡으로 넘기기">
@@ -555,8 +559,8 @@ body[data-phase="저녁"] .hero{background:radial-gradient(900px 500px at 50% -1
 <div class="bgm-hint" id="bgmHint">화면을 한 번 누르면 음악이 시작돼요</div>
 
 <div class="bgm-list" id="bgmList" hidden="" role="dialog" aria-label="배경음악 곡 고르기">
-  <div class="bgm-list-head"><h3>밤·새벽 곡 고르기</h3><span>옆으로 밀어 넘길 수도 있어요</span></div>
-  <ol id="bgmTracks"><li><button type="button" aria-label="1번 곡 달빛 정원 재생" class="on"><span class="no">1</span><span><span class="nm">달빛 정원</span><span class="md">신비롭게 번지는 패드</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="2번 곡 초승달 오르골 재생"><span class="no">2</span><span><span class="nm">초승달 오르골</span><span class="md">맑고 가벼운 오르골</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="3번 곡 안개 낀 숲 재생"><span class="no">3</span><span><span class="nm">안개 낀 숲</span><span class="md">낮고 어둑한 울림</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="4번 곡 별빛 서재 재생"><span class="no">4</span><span><span class="nm">별빛 서재</span><span class="md">따뜻하게 반짝이는 밤</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="5번 곡 벽난로 꿈결 재생"><span class="no">5</span><span><span class="nm">벽난로 꿈결</span><span class="md">포근하고 느린 흐름</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="6번 곡 새벽 이슬 재생"><span class="no">6</span><span><span class="nm">새벽 이슬</span><span class="md">밝아오는 새벽빛</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="7번 곡 장미 덩굴 너머 재생"><span class="no">7</span><span><span class="nm">장미 덩굴 너머</span><span class="md">부드럽게 피어나는 선율</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="8번 곡 고요한 다락방 재생"><span class="no">8</span><span><span class="nm">고요한 다락방</span><span class="md">아주 느리고 조용한 밤</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="9번 곡 은하수 창가 재생"><span class="no">9</span><span><span class="nm">은하수 창가</span><span class="md">반짝이는 별빛 선율</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="10번 곡 깊은 밤 호수 재생"><span class="no">10</span><span><span class="nm">깊은 밤 호수</span><span class="md">깊고 잔잔한 물결</span></span><span class="now">선택됨</span></button></li></ol>
+  <div class="bgm-list-head"><h3>로제타의 집 곡 고르기</h3><span>옆으로 밀어 넘길 수도 있어요</span></div>
+  <ol id="bgmTracks"><li><button type="button" aria-label="1번 곡 별가루 오르골 재생" class="on"><span class="no">1</span><span><span class="nm">별가루 오르골</span><span class="md">반짝이며 오르내리는 오르골</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="2번 곡 구름 위 산책 재생"><span class="no">2</span><span><span class="nm">구름 위 산책</span><span class="md">플루트가 천천히 걷는 하늘길</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="3번 곡 유리 종의 숲 재생"><span class="no">3</span><span><span class="nm">유리 종의 숲</span><span class="md">유리 종이 흩날리는 맑은 숲</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="4번 곡 반딧불 춤 재생"><span class="no">4</span><span><span class="nm">반딧불 춤</span><span class="md">통통 튀는 칼림바 리듬</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="5번 곡 꿈꾸는 고래 재생"><span class="no">5</span><span><span class="nm">꿈꾸는 고래</span><span class="md">낮고 느리게 헤엄치는 노래</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="6번 곡 무지개 다리 재생"><span class="no">6</span><span><span class="nm">무지개 다리</span><span class="md">빠르게 피어오르는 무지개 종소리</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="7번 곡 달토끼의 자장가 재생"><span class="no">7</span><span><span class="nm">달토끼의 자장가</span><span class="md">세 박자로 흔들리는 하프 자장가</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="8번 곡 비눗방울 정원 재생"><span class="no">8</span><span><span class="nm">비눗방울 정원</span><span class="md">방울방울 떠오르는 높은 종</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="9번 곡 새벽 하프 재생"><span class="no">9</span><span><span class="nm">새벽 하프</span><span class="md">화음마다 쓸어 올리는 하프</span></span><span class="now">선택됨</span></button></li><li><button type="button" aria-label="10번 곡 별빛 회전목마 재생"><span class="no">10</span><span><span class="nm">별빛 회전목마</span><span class="md">빙글빙글 도는 경쾌한 왈츠</span></span><span class="now">선택됨</span></button></li></ol>
 </div>
 
 <div class="scroll-nav" role="group" aria-label="페이지 이동">
@@ -847,7 +851,7 @@ function mark(){
 
 var introDone=false, tourStep=-1;
 var TOUR=[
- {t:'1. 조이스틱으로 걷기',p:'왼쪽 아래 조이스틱을 밀면 복도를 걸어 다녀요. 화면을 밀면 고개를 돌려 둘러볼 수 있어요.'},
+ {t:'1. 걷고 돌아보기',p:'키보드 방향키 ↑↓로 앞뒤로 걷고, ←→로 돌아볼 수 있어요. 왼쪽 아래 「이동」 버튼으로 조이스틱을 열어 걸을 수도 있어요. 화면을 끌어도 고개가 돌아가요.'},
  {t:'2. 문을 열고 방에 들어가기',p:'저택 그림의 창문이나 복도의 「문 열기」 버튼을 누르면 그 방이 열려요. 문은 경계라서, 닫고 나오면 다시 복도가 돼요.'},
  {t:'3. 계단으로 층 옮기기',p:'복도 끝의 계단 버튼으로 1층과 2층을 오가요. 2층에는 감각방·감정방·관념방, 1층에는 이해방·인식방과 정원이 있어요.'},
  {t:'4. 가까이 보고 꾸미기',p:'두 손가락을 벌리고 오므리면 다가가고 물러나요. 방에 들어가면 아래 나무 상자에서 아이템을 끌어다 놓을 수 있어요.'}
@@ -956,7 +960,7 @@ function renderStage(){
    '<div class="joy" id="joy" role="group" aria-label="이동 조이스틱. 밀어서 집 안을 걸어다니세요">'+
      '<span class="joy-arrow ja-u">▲</span><span class="joy-arrow ja-d">▼</span>'+
      '<span class="joy-arrow ja-l">◀</span><span class="joy-arrow ja-r">▶</span>'+
-     '<div class="joy-knob" id="joyKnob"></div></div>'+
+     '<div class="joy-knob" id="joyKnob"></div></div>'+'<button type="button" class="move-toggle" id="moveToggle" aria-pressed="false">이동</button>'+
    '<div class="scene-cue" id="sceneCue">두 손가락을 벌리면 다가가고, 오므리면 물러나요</div>'+
    '<button type="button" class="box-btn" id="boxBtn" aria-expanded="false" aria-controls="drawer" hidden>'+
      '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5v9L12 24l-9-5.5z" fill="#8a5f36" stroke="#3a2210" stroke-width="1.6" transform="translate(0,-2)"/><path d="M3 7.5 12 13l9-5.5M12 13v9" stroke="#3a2210" stroke-width="1.6" transform="translate(0,-2)"/></svg>'+
@@ -1185,7 +1189,7 @@ function renderHallBody(f){
   body.innerHTML='<span class="room-tag" style="background:var(--green)">'+f+'층 복도</span>'+
    '<h3>'+f+'층 복도</h3><p class="room-lead">문은 경계입니다. 열고 들어가면 그 방이 생기고, 닫고 나오면 다시 복도입니다.</p>'+
    '<p class="room-desc">왼쪽 아래 조이스틱으로 걸어다니고, 화면을 밀어 둘러보고, 두 손가락을 벌리고 오므리며 다가가고 물러나 보세요. '+
-   '방은 순서대로 오르는 계단이 아니라 서로 오가는 길이라, 어느 문부터 열어도 좋습니다. '+
+   '방은 순서대로 오르는 계단이 아니라 서로 오가는 길이라, 어느 문부터 열어도 좋습니다. 키보드 방향키 ↑↓로 걷고 ←→로 돌아볼 수 있어요. '+
    (f===1?'복도 서쪽 끝 정원문을 나가면 정원이, 동쪽 끝 계단을 오르면 2층 감각방·감정방·관념방이 있습니다.':'계단을 내려가면 1층 이해방·인식방과 정원으로 나가는 정원문이 있습니다.')+'</p>'+
    '<div class="items">'+doors+
    '<button type="button" class="item-chip" data-garden="1">정원으로 나가기</button>'+
@@ -5402,7 +5406,7 @@ function initGL(){
   }catch(e){ stage.classList.add('no-gl'); return; }
   H.gl=true;
   stage.classList.remove('no-gl');
-  H.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.2));
+  H.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   if('outputColorSpace' in H.renderer) H.renderer.outputColorSpace=THREE.SRGBColorSpace;
   H.renderer.toneMapping=THREE.ACESFilmicToneMapping;
   H.renderer.toneMappingExposure=1.12;
@@ -5497,7 +5501,7 @@ function resizeGL(){
   H.camera.fov=H.baseFov;
   H.camera.updateProjectionMatrix();
   if(H.paintRT){
-    var pr=Math.min(window.devicePixelRatio||1,1.2)*0.66;
+    var pr=Math.min(window.devicePixelRatio||1,2);
     var rw=Math.max(2,Math.floor(w*pr)), rh=Math.max(2,Math.floor(h*pr));
     H.paintRT.setSize(rw,rh);
     H.paintMat.uniforms.resolution.value.set(rw,rh);
@@ -5569,7 +5573,7 @@ function bindStageInput(){
       if(pinch.dist>8&&dist>8){
         var ratio=dist/pinch.dist;
         /* 거리 변화율을 속도 관성으로 바꿔 세밀하고 부드럽게 */
-        H.dollyVel=clamp((H.dollyVel||0)+Math.log(ratio)*16,-4.6,4.6);
+        H.dollyVel=clamp((H.dollyVel||0)+Math.log(ratio)*40,-6,6);
       }
       /* 두 손가락을 함께 밀면 시선도 따라 움직인다 */
       H.yaw-=(cx-pinch.cx)*0.0008;
@@ -5628,6 +5632,8 @@ function bindStageInput(){
     H.path=[]; H.finalYaw=null;
   },{passive:false});
   var joy=document.getElementById('joy'), knob=document.getElementById('joyKnob');
+  var mvBtn=document.getElementById('moveToggle'), stageEl=document.querySelector('.stage');
+  if(mvBtn) mvBtn.onclick=function(){ var on=!stageEl.classList.contains('move-on'); stageEl.classList.toggle('move-on',on); mvBtn.setAttribute('aria-pressed',on?'true':'false'); mvBtn.textContent=on?'접기':'이동'; };
   var joyId=null;
   function joySet(e){
     var rect=joy.getBoundingClientRect();
@@ -5687,8 +5693,8 @@ function frameGL(now){
   if(H.keys['d']) str+=1;
   if(H.keys['arrowleft']) H.yaw+=dt*1.7;
   if(H.keys['arrowright']) H.yaw-=dt*1.7;
-  if(H.keys['arrowup']) H.pitch=clamp(H.pitch+dt*1.1,-0.85,0.85);
-  if(H.keys['arrowdown']) H.pitch=clamp(H.pitch-dt*1.1,-0.85,0.85);
+  if(H.keys['arrowup']) fwd+=1;
+  if(H.keys['arrowdown']) fwd-=1;
   var mag=Math.sqrt(fwd*fwd+str*str);
   if(mag>0.08){
     H.path=[]; H.finalYaw=null;
@@ -5714,7 +5720,7 @@ function frameGL(now){
   /* 핀치·휠·버튼의 다가감 관성 — 모든 공간에서 거리감이 이어진다 */
   if(H.dollyVel&&Math.abs(H.dollyVel)>0.015){
     tryMove(Math.sin(H.yaw)*H.dollyVel*dt,Math.cos(H.yaw)*H.dollyVel*dt);
-    H.dollyVel*=Math.exp(-dt*3.1);
+    H.dollyVel*=Math.exp(-dt*7);
   }else H.dollyVel=0;
   var targetFov=(H.baseFov||62)-clamp(H.dollyVel||0,-4.6,4.6)*1.35;
   if(Math.abs(H.camera.fov-targetFov)>0.02){
@@ -5806,8 +5812,8 @@ var SEOUL_WEATHER={kind:'흐림',temp:7,asOf:'2026년 12월 22일 오후 3시쯤
 var TW={phaseOverride:null,weather:SEOUL_WEATHER.kind};
 var PHASES={
  '새벽':{exposure:0.98,hemi:0.8,hemiSky:0x9fb4d8,amb:0.5,point:12,paint:0xcfd4e2,bg:0x101a26,sky:['#2b3a5c','#7a6a8c','#e8a87c'],sun:0.78,sunColor:'#ffb27c',heroFilter:'brightness(.97) saturate(1.0)'},
- '아침':{exposure:1.14,hemi:1.05,hemiSky:0xfff0d0,amb:0.58,point:8,paint:0xfff3dd,bg:0x1a2c22,sky:['#7fb2dd','#cfe6f2','#ffe9c4'],sun:0.68,sunColor:'#ffd98a',heroFilter:'brightness(1.08) saturate(1.05)'},
- '낮':{exposure:1.24,hemi:1.3,hemiSky:0xffffff,amb:0.72,point:4,paint:0xffffff,bg:0x20382c,sky:['#4f97d6','#a8d4f0','#eaf6ff'],sun:0.3,sunColor:'#fff3b0',heroFilter:'brightness(1.02) saturate(1.05)'},
+ '아침':{exposure:1.62,hemi:1.9,hemiSky:0xfff4dc,amb:1.05,point:6,paint:0xfff7e6,bg:0xa9d3e6,sky:['#7fb2dd','#cfe6f2','#ffe9c4'],sun:0.68,sunColor:'#ffd98a',heroFilter:'brightness(1.18) saturate(1.08)'},
+ '낮':{exposure:1.78,hemi:2.1,hemiSky:0xffffff,amb:1.2,point:4,paint:0xffffff,bg:0xc4e6f6,sky:['#4f97d6','#a8d4f0','#eaf6ff'],sun:0.3,sunColor:'#fff3b0',heroFilter:'brightness(1.2) saturate(1.1)'},
  '저녁':{exposure:1.06,hemi:0.98,hemiSky:0xf2c49b,amb:0.62,point:11,paint:0xf6ddc0,bg:0x1c1c26,sky:['#3c3a63','#b45a6b','#f2a65a'],sun:0.8,sunColor:'#ff9a5c',heroFilter:'brightness(1.0) saturate(1.05)'},
  '밤':{exposure:1.02,hemi:0.74,hemiSky:0x8fa3c8,amb:0.46,point:14,paint:0xd8dcea,bg:0x0a141f,sky:['#0b1626','#1d2f4a','#33507a'],sun:0.24,sunColor:'#f4ecd8',heroFilter:'brightness(.98) saturate(1.0)'}
 };
@@ -6478,7 +6484,7 @@ applyTimeWeather();
     if(playing&&ctx&&ctx.state==='running'&&!sounding){
       clearTimeout(suspendTimer);
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(0.82,ctx.currentTime,0.55);
+      master.gain.setTargetAtTime(0.41,ctx.currentTime,0.55);
       beginTrack(true);
     }
     setUI();
@@ -6530,7 +6536,7 @@ applyTimeWeather();
     if(audible()){
       clearTimeout(dipTimer);
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(0.82,ctx.currentTime,0.08);
+      master.gain.setTargetAtTime(0.41,ctx.currentTime,0.08);
       beginTrack(true);
       setUI();
     }else{
