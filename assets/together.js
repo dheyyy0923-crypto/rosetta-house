@@ -102,7 +102,7 @@ css.textContent=[
 '.tg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;margin-top:6px}',
 '.tg-card{background:#fffaf0;color:#3a2e28;border-radius:14px;padding:7px 7px 9px;box-shadow:0 8px 20px #0006;display:flex;flex-direction:column;gap:5px}',
 '.tg-card.off{opacity:.55;outline:2px dashed #c96f5e}',
-'.tg-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px;background:#f6e8ce;display:block}',
+'.tg-card img{width:100%;aspect-ratio:3/4;object-fit:contain;border-radius:9px;background:#f6e8ce;display:block}',
 '.tg-card .who{font-weight:900;font-size:13px;color:#6b4a2c}',
 '.tg-card .ln{font-size:12.5px;color:#3a2e28;word-break:keep-all}',
 '.tg-card .dt{font-size:11px;color:#8a6a4a}',
