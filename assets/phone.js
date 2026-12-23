@@ -257,16 +257,13 @@ function snap(){
 /* 카메라와 잇기 */
 if(typeof camShow==='function'){ var _cs=camShow; camShow=function(){ var r=_cs.apply(this,arguments); talkStart(); return r; }; }
 if(typeof camOff==='function'){ var _co=camOff; camOff=function(){ talkStop(); var u=stageEl()&&stageEl().querySelector('.mirror-photo'); if(u){ u.hidden=true; u.innerHTML=''; } return _co.apply(this,arguments); }; }
-/* 마음숲 틀 안처럼 카메라 영상을 바로 못 켜는 곳에서는, 새 창을 열지 않고 그 자리에서 앞 카메라로 얼굴을 찍는다 */
-if(typeof camStart==='function'){
+/* 거울 안에 움직이는 내 얼굴을 먼저 켠다(누르는 그 순간 바로 카메라를 청한다).
+   마음숲 틀이 카메라를 허락하지 않아 막히면, 그때 '앞 카메라로 얼굴 찍기'를 권한다 */
+if(typeof camStart==='function'&&typeof camOn==='function'){
   var _cst=camStart;
   camStart=function(){
     unlockVoice();
-    /* 틀 안에서 카메라가 허락됐다고 분명히 알 수 있을 때만 움직이는 카메라를 켠다(아이폰은 알려 주지 않아 사진으로) */
-    if(!CAM.on&&IN_FRAME&&!(typeof camFramed==='function'&&camFramed()===false)){
-      var fi=document.getElementById('mirrorFile');
-      if(fi){ CAM.ask++; if(typeof camCard==='function') camCard(''); fi.click(); if(typeof mirrorHint==='function') mirrorHint('앞 카메라가 열리면 내 얼굴을 찍어 보세요. 찍은 얼굴이 거울에 비치고 거울이 말을 걸어요'); return; }
-    }
+    if(!CAM.on){ camOn(); return; }
     return _cst.apply(this,arguments);
   };
 }
