@@ -218,14 +218,24 @@ function ask(manual,again){
   speak(q,function(){ if(!TALK.live) return; if(TALK.i<5){ TALK.i++; ask(false,true); } });
 }
 function talkStart(){
-  var u=ui(); if(!u) return; TALK.live=true; TALK.i=0; u.acts.hidden=false;
+  var u=ui(); if(!u) return; TALK.live=true; TALK.i=0; u.acts.hidden=false; talkBtn();
+  var sb=u.acts.querySelector('[data-ma="snap"]'); if(sb) sb.hidden=!(typeof CAM!=='undefined'&&CAM.on);
   clearTimeout(TALK.timer);
   TALK.timer=setTimeout(function(){ if(!TALK.live) return; speak('안녕하세요. 거울이에요. '+QS[0],function(){ if(TALK.live){ TALK.i=1; ask(false,true); } }); },1300);
 }
 function talkStop(){
-  TALK.live=false; clearTimeout(TALK.timer); if(SS){ try{ SS.cancel(); }catch(e){} } duck(false);
+  TALK.live=false; setTimeout(talkBtn,0); clearTimeout(TALK.timer); if(SS){ try{ SS.cancel(); }catch(e){} } duck(false);
   var st=stageEl(); if(!st) return; var s=st.querySelector('.mirror-say'),a=st.querySelector('.mirror-acts'); if(s) s.hidden=true; if(a) a.hidden=true;
 }
+/* 놀이판에 늘 보이는 '거울과 이야기하기' 버튼: 카메라 없이도 거울이 말을 건다 */
+function talkBtn(){
+  var b=document.getElementById('mirrorTalk');
+  if(!b){ var after=document.getElementById('mirrorFace')||document.getElementById('mirrorClear'); if(!after) return;
+    b=document.createElement('button'); b.type='button'; b.id='mirrorTalk'; after.insertAdjacentElement('afterend',b);
+    b.onclick=function(){ unlockVoice(); if(TALK.live) talkStop(); else talkStart(); }; }
+  b.textContent=TALK.live?'거울 이야기 멈추기':'거울과 이야기하기'; b.classList.toggle('on',TALK.live); b.setAttribute('aria-pressed',TALK.live?'true':'false');
+}
+if(typeof openPlay==='function'){ var _op2=openPlay; openPlay=function(id){ var r=_op2.apply(this,arguments); if(id==='awareness') setTimeout(talkBtn,30); return r; }; }
 /* 내 얼굴 사진 한 장 — 이 폰 안에서만 만들고, 어디에도 보내지 않는다 */
 function snap(){
   if(typeof CAM==='undefined'||!CAM.on) return;
@@ -255,7 +265,7 @@ function snap(){
   };
 }
 /* 카메라와 잇기 */
-if(typeof camShow==='function'){ var _cs=camShow; camShow=function(){ var r=_cs.apply(this,arguments); talkStart(); return r; }; }
+if(typeof camShow==='function'){ var _cs=camShow; camShow=function(){ var r=_cs.apply(this,arguments); if(!TALK.live) talkStart(); else { var u=ui(); var sb=u&&u.acts.querySelector('[data-ma="snap"]'); if(sb) sb.hidden=false; } return r; }; }
 if(typeof camOff==='function'){ var _co=camOff; camOff=function(){ talkStop(); var u=stageEl()&&stageEl().querySelector('.mirror-photo'); if(u){ u.hidden=true; u.innerHTML=''; } return _co.apply(this,arguments); }; }
 /* 거울 안에 움직이는 내 얼굴을 먼저 켠다(누르는 그 순간 바로 카메라를 청한다).
    마음숲 틀이 카메라를 허락하지 않아 막히면, 그때 '앞 카메라로 얼굴 찍기'를 권한다 */
