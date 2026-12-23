@@ -25,8 +25,34 @@ document.addEventListener('pointerup',function(e){ if(typing(e.target)) return; 
 var endMark=document.createElement('i'); endMark.className='frame-end'; endMark.setAttribute('aria-hidden','true'); document.body.appendChild(endMark);
 function fitFrame(){ if(!IN_FRAME) return; try{ endMark.scrollIntoView({block:'end',inline:'nearest',behavior:'smooth'}); }catch(e){ try{ endMark.scrollIntoView(false); }catch(x){} } }
 window.fitFrame=fitFrame;
-if(typeof openRoom==='function'){ var _or=openRoom; openRoom=function(){ var r=_or.apply(this,arguments); setTimeout(fitFrame,60); return r; }; }
+if(typeof openRoom==='function'){ var _or=openRoom; openRoom=function(){ var ov=document.getElementById('roomOverlay'),was=ov&&!ov.hidden, r=_or.apply(this,arguments); if(!was&&typeof hpush==='function') hpush('house'); setTimeout(fitFrame,60); return r; }; }
 if(typeof openPlay==='function'){ var _op=openPlay; openPlay=function(){ var r=_op.apply(this,arguments); setTimeout(fitFrame,60); return r; }; }
+
+/* ---------- 2-1. 뒤로 가기는 집 안에서 ----------
+   방이나 놀이를 열 때 기록을 한 칸 남겨, 휴대폰의 뒤로 가기가 서사분석실을 떠나지 않고
+   놀이 → 방 → 복도 → 집 밖(첫 화면) 순서로 한 걸음씩 돌아오게 한다 */
+var HD=0, IGN=0, FROMPOP=false;
+function hpush(tag){ try{ history.pushState({rosetta:tag},''); HD++; }catch(e){} }
+function hdrop(n){ n=Math.min(n,HD); if(n<=0) return; HD-=n; IGN++; try{ history.go(-n); }catch(e){ IGN--; } }
+function playOpen(){ var p=document.querySelector('.play-panel:not([hidden])'); if(p) return true; var sp=document.getElementById('sandPanel'); return !!(sp&&!sp.hidden); }
+window.addEventListener('popstate',function(){
+  if(IGN>0){ IGN--; return; }
+  if(HD>0) HD--;
+  var ov=document.getElementById('roomOverlay'); FROMPOP=true;
+  try{
+    var sp=document.getElementById('sandPanel');
+    if(document.querySelector('.play-panel:not([hidden])')&&typeof closePlay==='function') closePlay();
+    else if(sp&&!sp.hidden&&typeof closeSand==='function') closeSand();
+    else if(ov&&!ov.hidden){
+      if(H.zone==='garden'&&typeof exitGarden==='function'){ exitGarden(); hpush('house'); }
+      else if(PLAN[H.zone]&&typeof exitRoom==='function'){ exitRoom(); hpush('house'); }
+      else closeRoom();
+    }
+  }catch(e){}
+  FROMPOP=false;
+});
+['openPlay','openSand'].forEach(function(n){ if(typeof window[n]!=='function') return; var f=window[n]; window[n]=function(){ var was=playOpen(), r=f.apply(this,arguments); if(!was&&playOpen()) hpush('play'); return r; }; });
+['closePlay','closeSand'].forEach(function(n){ if(typeof window[n]!=='function') return; var f=window[n]; window[n]=function(){ var was=playOpen(), r=f.apply(this,arguments); if(!FROMPOP&&was&&!playOpen()&&HD>1) hdrop(1); return r; }; });
 
 /* ---------- 3. 첫 화면: 집 안으로, 정원으로 ---------- */
 function roomIdx(id){ for(var i=0;i<ROOMS.length;i++) if(ROOMS[i].id===id) return i; return 0; }
@@ -244,4 +270,5 @@ if(typeof camStart==='function'){
     return _cst.apply(this,arguments);
   };
 }
+if(typeof closeRoom==='function'){ var _cr=closeRoom; closeRoom=function(){ var r=_cr.apply(this,arguments); if(!FROMPOP&&HD>0) hdrop(HD); return r; }; }
 })();

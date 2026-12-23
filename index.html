@@ -586,13 +586,13 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 .diary-story{gap:6px}
 .diary-story .story-k{font-family:var(--serif);font-weight:700;font-size:12.5px;color:var(--amber2);min-width:52px}
 .play-controls .diary-story button{padding:6px 11px;min-height:36px;font-size:12.5px}
-.enter-veil{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:radial-gradient(60% 50% at 50% 50%,#0e241b99,#0e241bdd);cursor:pointer;transition:opacity .4s}
+.enter-veil{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;background:radial-gradient(60% 50% at 50% 50%,#0e241b55,#0e241baa);cursor:pointer;transition:opacity .4s}
 .enter-veil[hidden]{display:none}
 .enter-veil.bye{opacity:0;pointer-events:none}
-.enter-veil .enter-go{display:flex;align-items:center;gap:10px;border:2px solid var(--amber);background:var(--amber);color:#2a1d08;border-radius:999px;padding:15px 24px;font-family:var(--serif);font-weight:900;font-size:17px;box-shadow:0 0 0 8px #e9b45f33,0 18px 44px #000b;animation:bgmPulse 2.2s ease-in-out infinite}
-.enter-veil .enter-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.enter-veil small{color:#f3e6c8;font-size:12.5px;text-shadow:0 1px 4px #000}
-.enter-veil .enter-quiet{border:1px solid #ffffff55;background:#0e241bcc;color:#e9dfc6;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}
+.enter-veil .enter-go{display:flex;align-items:center;gap:7px;border:1px solid #e9b45fcc;background:#e9b45fe0;color:#2a1d08;border-radius:999px;padding:9px 16px;min-height:40px;font-family:var(--serif);font-weight:700;font-size:14px;box-shadow:0 0 0 5px #e9b45f22,0 10px 26px #0008}
+.enter-veil .enter-go svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.enter-veil small{color:#efe3c6cc;font-size:11px;text-shadow:0 1px 4px #000}
+.enter-veil .enter-quiet{border:1px solid #ffffff33;background:#0e241b99;color:#e9dfc6cc;border-radius:999px;padding:5px 12px;min-height:32px;font-size:11.5px;font-weight:600}
 /* 다섯 방 카드 — 집 안 그 방의 그림으로 */
 .stair-row .step.rc{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:0!important;aspect-ratio:3/4;padding:0!important;border:0;border-radius:20px!important;background:#0e241b;text-align:left;color:#fff8e6;box-shadow:0 14px 30px #173d2c33,inset 0 0 0 1px #e9b45f55;transform:none}
 .stair-row .step.rc::before,.stair-row .step.rc::after{display:none}
@@ -6280,6 +6280,7 @@ applyTimeWeather();
   var list=document.getElementById('bgmList');
   var listOl=document.getElementById('bgmTracks');
   var ctx=null, master=null, bus=null;
+  var BGM_VOL=0.2; /* 은은하게 깔리도록 예전(0.41)의 절반 */
   var playing=false, userOff=false;
   var sounding=false; /* 실제로 소리가 나가고 있는지 — playing은 '켜려는 의도' */
   var ctxBornInGesture=false; /* 터치·클릭 안에서 만든 컨텍스트인지 */
@@ -6529,7 +6530,7 @@ applyTimeWeather();
     if(playing&&ctx&&ctx.state==='running'&&!sounding){
       clearTimeout(suspendTimer);
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(0.41,ctx.currentTime,0.55);
+      master.gain.setTargetAtTime(BGM_VOL,ctx.currentTime,0.55);
       beginTrack(true);
     }
     setUI();
@@ -6597,7 +6598,7 @@ applyTimeWeather();
     if(audible()){
       clearTimeout(dipTimer);
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(0.41,ctx.currentTime,0.08);
+      master.gain.setTargetAtTime(BGM_VOL,ctx.currentTime,0.08);
       beginTrack(true);
       setUI();
     }else{
@@ -6714,7 +6715,7 @@ applyTimeWeather();
   window.addEventListener('pageshow',function(){ if(playing&&!userOff&&ctx){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(e){} } });
   window.addEventListener('focus',function(){ if(playing&&!userOff&&ctx&&ctx.state!=='running'){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(e){} } });
   /* 말하는 거울이 말할 때는 노래를 살짝 낮춘다 */
-  window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?0.13:0.41,ctx.currentTime,on?0.25:0.8); };
+  window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?BGM_VOL*0.32:BGM_VOL,ctx.currentTime,on?0.25:0.8); };
   document.addEventListener('visibilitychange',function(){
     if(!ctx) return;
     if(document.hidden&&playing){ sounding=false; ctx.suspend(); if(silentEl) try{ silentEl.pause(); }catch(e){} }
@@ -6759,7 +6760,7 @@ applyTimeWeather();
 <script src="assets/house.js?v=1224b"></script>
 <script src="assets/playfx.js?v=1224a"></script>
 <script src="assets/garden.js?v=1223e"></script>
-<script src="assets/phone.js?v=1224b"></script>
+<script src="assets/phone.js?v=1224c"></script>
 <script>(() => {
   addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 ||
