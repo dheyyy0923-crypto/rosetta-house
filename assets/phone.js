@@ -18,6 +18,11 @@ document.addEventListener('touchmove',function(e){ if(e.touches&&e.touches.lengt
 /* 그림판·집 화면에서 길게 눌러도 아이폰이 선택이나 메뉴를 띄우지 않게(누르기·끌기는 그대로) */
 document.addEventListener('touchstart',function(e){ var t=e.target; if(!t||!t.closest||typing(t)) return; if(t.closest('button,a,input,label,select,textarea,.drawer,.play-controls,.sand-tools,.bgm-player,.bgm-list,.mirror-photo')) return;
   if(t.tagName==='CANVAS'||(t.classList&&(t.classList.contains('stage')||t.classList.contains('play-stage')))) { if(e.cancelable) e.preventDefault(); } },{passive:false});
+/* 두 번·세 번 빠르게 눌러 생기는 선택도 막는다 */
+document.addEventListener('dblclick',function(e){ if(!typing(e.target)) e.preventDefault(); },{passive:false});
+function clearSel(){ var s=window.getSelection&&window.getSelection(); if(!s||!s.rangeCount||s.isCollapsed) return; var n=s.anchorNode; n=n&&(n.nodeType===1?n:n.parentElement); if(typing(n)||typing(document.activeElement)) return; s.removeAllRanges(); }
+document.addEventListener('selectionchange',clearSel);
+document.addEventListener('touchend',function(){ setTimeout(clearSel,0); },{passive:true});
 /* 혹시 남은 선택이 있으면 지운다 */
 document.addEventListener('pointerup',function(e){ if(typing(e.target)) return; var s=window.getSelection&&window.getSelection(); if(s&&s.rangeCount&&!s.isCollapsed){ var a=document.activeElement; if(!typing(a)) s.removeAllRanges(); } },{passive:true});
 

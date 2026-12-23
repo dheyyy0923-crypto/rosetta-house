@@ -536,6 +536,13 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 canvas{-webkit-user-select:none;user-select:none;outline:none}
+/* 여러 번 빠르게 눌러도 어디에도 파란 선택이 생기지 않게: 모든 요소에 못 박기(입력칸만 예외) */
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}
+input,textarea,select,[contenteditable="true"],input *,textarea *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+.mirror-photo img{-webkit-touch-callout:default!important}
+::selection{background:transparent}
+input::selection,textarea::selection{background:#b9d4ff}
+button,a,label,canvas,.stage,.play-stage,.sand-tools,.play-panel,#sandPanel{touch-action:manipulation}
 @media (pointer:coarse){input,textarea,select{font-size:16px!important}}
 /* 첫 화면: 집이 화면을 거의 가득 채운다 */
 .hero{padding-top:0}
@@ -6762,7 +6769,7 @@ applyTimeWeather();
 <script src="assets/house.js?v=1224c"></script>
 <script src="assets/playfx.js?v=1224a"></script>
 <script src="assets/garden.js?v=1223e"></script>
-<script src="assets/phone.js?v=1224f"></script>
+<script src="assets/phone.js?v=1224g"></script>
 <script>(() => {
   addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 ||
