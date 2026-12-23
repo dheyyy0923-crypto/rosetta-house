@@ -416,6 +416,16 @@ body[data-phase="낮"] .hero{background:radial-gradient(900px 500px at 50% -10%,
 body[data-phase="아침"] .hero{background:radial-gradient(900px 500px at 50% -10%,#3a6b52 0%,#143327 62%)}
 body[data-phase="새벽"] .hero{background:radial-gradient(900px 500px at 50% -10%,#3c4468 0%,#141c2c 62%)}
 body[data-phase="저녁"] .hero{background:radial-gradient(900px 500px at 50% -10%,#6b4250 0%,#1e2430 62%)}
+
+.house-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,24,18,.82);padding:20px}
+.house-intro[hidden]{display:none}
+.house-intro-card{max-width:440px;width:100%;background:#f8f2e4;color:#22302a;border-radius:18px;padding:26px 24px;box-shadow:0 20px 60px #0008;font-family:var(--sans)}
+.house-intro-card h2{font-family:var(--serif);margin:6px 0 12px;font-size:22px;color:#1d5c3f}
+.intro-p{font-size:15px;line-height:1.75;margin:0 0 12px}
+.intro-count{font-size:12px;color:#6b7a70;margin:0}
+.intro-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.intro-btn{border:1px solid #1d5c3f;background:transparent;color:#1d5c3f;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;min-height:40px}
+.intro-btn.primary{background:#1d5c3f;color:#fff}
 </style>
 </head>
 <body data-phase="밤">
@@ -560,6 +570,7 @@ body[data-phase="저녁"] .hero{background:radial-gradient(900px 500px at 50% -1
 
 <div class="room-overlay" id="roomOverlay" hidden="" role="dialog" aria-modal="true" aria-label="방">
   <div class="room-card" id="roomCard"></div>
+<div class="house-intro" id="houseIntro" hidden><div class="house-intro-card"><div id="introBody"></div></div></div>
 </div>
 
 <script src="assets/three.min.js"></script>
@@ -833,6 +844,37 @@ function mark(){
   document.querySelectorAll('.hotspot').forEach(function(el,j){el.classList.toggle('on',j===cur)});
   document.querySelectorAll('.step').forEach(function(el,j){el.classList.toggle('on',j===cur)});
 }
+
+var introDone=false, tourStep=-1;
+var TOUR=[
+ {t:'1. 조이스틱으로 걷기',p:'왼쪽 아래 조이스틱을 밀면 복도를 걸어 다녀요. 화면을 밀면 고개를 돌려 둘러볼 수 있어요.'},
+ {t:'2. 문을 열고 방에 들어가기',p:'저택 그림의 창문이나 복도의 「문 열기」 버튼을 누르면 그 방이 열려요. 문은 경계라서, 닫고 나오면 다시 복도가 돼요.'},
+ {t:'3. 계단으로 층 옮기기',p:'복도 끝의 계단 버튼으로 1층과 2층을 오가요. 2층에는 감각방·감정방·관념방, 1층에는 이해방·인식방과 정원이 있어요.'},
+ {t:'4. 가까이 보고 꾸미기',p:'두 손가락을 벌리고 오므리면 다가가고 물러나요. 방에 들어가면 아래 나무 상자에서 아이템을 끌어다 놓을 수 있어요.'}
+];
+function showHouseIntro(){ introDone=true; document.getElementById('houseIntro').hidden=false; renderIntroHome(); }
+function hideHouseIntro(){ document.getElementById('houseIntro').hidden=true; tourStep=-1; }
+function renderIntroHome(){
+  document.getElementById('introBody').innerHTML='<h2>로제타의 집</h2>'+
+   '<p class="intro-p">이 집은 두 층이에요. <b>2층</b>에는 감각방, 감정방, 관념방이 있고, <b>1층</b>에는 이해방, 인식방과 정원이 있어요.</p>'+
+   '<p class="intro-p">방은 순서대로 오르는 계단이 아니라 서로 오가는 길이에요. 어느 방부터 열어도 좋아요.</p>'+
+   '<p class="intro-p">처음이라면 짧은 안내를 따라 해 보실 수 있어요.</p>'+
+   '<div class="intro-btns"><button type="button" class="intro-btn primary" id="introStart">안내 따라 해 보기</button><button type="button" class="intro-btn" id="introSkip">건너뛰고 둘러보기</button></div>';
+  document.getElementById('introStart').onclick=function(){ tourStep=0; renderTour(); };
+  document.getElementById('introSkip').onclick=hideHouseIntro;
+}
+function renderTour(){
+  var s=TOUR[tourStep], last=tourStep===TOUR.length-1;
+  document.getElementById('introBody').innerHTML='<p class="intro-count">'+(tourStep+1)+' / '+TOUR.length+'</p>'+
+   '<h2>'+s.t+'</h2><p class="intro-p">'+s.p+'</p>'+
+   '<div class="intro-btns">'+(tourStep>0?'<button type="button" class="intro-btn" id="tourPrev">이전</button>':'')+
+   '<button type="button" class="intro-btn primary" id="tourNext">'+(last?'마치기':'다음')+'</button>'+
+   '<button type="button" class="intro-btn" id="tourQuit">그만하기</button></div>';
+  document.getElementById('tourNext').onclick=function(){ if(last) hideHouseIntro(); else { tourStep++; renderTour(); } };
+  var pv=document.getElementById('tourPrev'); if(pv) pv.onclick=function(){ tourStep--; renderTour(); };
+  document.getElementById('tourQuit').onclick=hideHouseIntro;
+}
+
 function openRoom(i,el){
   lastFocus=el||document.activeElement;
   cur=i; curItem=-1; mark();
@@ -850,6 +892,7 @@ function openRoom(i,el){
   initGL();
   updateZone(true);
   overlay.classList.remove('open','closing'); void overlay.offsetWidth; overlay.classList.add('open');
+  if(!introDone) showHouseIntro();
   var back=document.getElementById('backBtn');
   if(back) back.focus({preventScroll:true});
 }
@@ -1148,6 +1191,8 @@ function renderHallBody(f){
    '<button type="button" class="item-chip" data-garden="1">정원으로 나가기</button>'+
    '<button type="button" class="item-chip" id="hallStairs">'+(f===1?'계단으로 2층 가기':'계단으로 1층 가기')+'</button></div>'+
    '<div class="item-note">사람마다 자기 정신의 방이 다릅니다. 방에 들어가 화면 아래 <b>나무 상자</b>에서 아이템을 끌어다 놓고, 나에게 그게 어떤 의미인지 한 줄 적어 보세요.</div>';
+  var again=document.createElement('button'); again.type='button'; again.className='item-chip'; again.textContent='집 안내 다시 보기';
+  again.onclick=function(){ showHouseIntro(); }; body.querySelector('.items').appendChild(again);
   bindNav(body);
   document.getElementById('hallStairs').onclick=function(){ overlay.scrollTo({top:0,behavior:'smooth'}); useStairs(); };
 }
