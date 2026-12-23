@@ -5,7 +5,7 @@ function pxVisible(room){ var p=document.querySelector('.play-panel[data-play="'
 function pxRun(room,step){
   if(PX.raf&&PX.room===room) return;
   pxStop(); PX.room=room; var last=performance.now();
-  function f(now){ if(!pxVisible(room)){ PX.raf=0; PX.room=''; return; } PX.raf=requestAnimationFrame(f); var dt=Math.min(0.05,(now-last)/1000); last=now; step(dt||0.016,now/1000); }
+  function f(now){ if(!pxVisible(room)){ PX.raf=0; PX.room=''; return; } PX.raf=requestAnimationFrame(f); var dt=Math.min(0.05,(now-last)/1000); last=now; try{ step(dt||0.016,now/1000); }catch(e){ if(/dbg/.test(location.search)) document.title='ERR '+room+': '+(e&&e.message); } }
   PX.raf=requestAnimationFrame(f);
 }
 function pxStop(){ if(PX.raf) cancelAnimationFrame(PX.raf); PX.raf=0; PX.room=''; }
@@ -99,7 +99,7 @@ function dxStep(dt,t){
   var c=document.getElementById('diaryCanvas'); if(!c) return; var sz=playSize(c),g=c.getContext('2d'),w=sz.w,h=sz.h,u=Math.min(w,h),d=DX.d=sz.dpr,L=dxLayout(w,h),i;
   if(DX.key!==w+'x'+h) dxSeed(sz); if(DX.cur===null) DX.cur=DIARY.emotion; if(DX.cur!==DIARY.emotion){ DX.cur=DIARY.emotion; dxBurst(); if(DX.cur) [0,1,2].forEach(function(k){ setTimeout(function(){ pxTone([392,494,587][k]*({'슬픔':0.75,'서운함':0.8,'화남':0.67}[DX.cur]||1),0.7,0.035); },k*90); }); }
   DX.bloom=Math.min(1,DX.bloom+dt/1.5); DX.mv*=Math.pow(0.12,dt);
-  var M=MOOD[DIARY.emotion]||MOOD['']; g.drawImage(dxPaper(sz),0,0);
+  var M=MOOD[DIARY.emotion]||MOOD['']; g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.globalAlpha=1; g.drawImage(dxPaper(sz),0,0);
   g.save(); roundRectPath(g,L.px,L.py,L.pw,L.ph,8*d); g.clip();
   /* 물감 번짐 */
   if(DIARY.emotion){ g.globalCompositeOperation='multiply'; var e=1-Math.pow(1-DX.bloom,3); for(i=0;i<9;i++){ var a=i*2.4,dd=L.ph*(0.12+0.05*i)*e,R=L.ph*(0.26+0.1*((i*7)%5)/5)*e*(1+Math.sin(t*0.35+i)*0.04)+1,x=L.cx+Math.cos(a)*dd*1.3,y=L.cy+Math.sin(a)*dd,b=g.createRadialGradient(x,y,0,x,y,R); b.addColorStop(0,M.w+'6e'); b.addColorStop(0.78,M.w+'58'); b.addColorStop(0.93,M.w+'72'); b.addColorStop(1,M.w+'00'); g.fillStyle=b; g.beginPath(); for(var bk=0;bk<=48;bk++){ var ba=bk/48*6.2832,br=R*(0.86+0.07*Math.sin(ba*3+i*2)+0.045*Math.sin(ba*7+i*5)+0.022*Math.sin(ba*13+i)); g.lineTo(x+Math.cos(ba)*br*1.12,y+Math.sin(ba)*br); } g.fill(); } g.globalCompositeOperation='source-over'; }
