@@ -583,6 +583,9 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 .mirror-photo button.main{background:var(--amber);color:#2a1d08}
 .mirror-photo .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:mflash .5s ease-out}
 @keyframes mflash{0%{opacity:.9}100%{opacity:0}}
+.diary-story{gap:6px}
+.diary-story .story-k{font-family:var(--serif);font-weight:700;font-size:12.5px;color:var(--amber2);min-width:52px}
+.play-controls .diary-story button{padding:6px 11px;min-height:36px;font-size:12.5px}
 .frame-end{position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;opacity:0}
 /* 마음숲 틀 안: 틀 윗부분이 마음숲 머리띠에 가려도 버튼은 보이게 방 윗줄을 조금 내린다 */
 .in-frame .room-bar{padding-top:52px}
@@ -1720,6 +1723,10 @@ function playPanelsHtml(){
         '<button type="button" data-diary-tool="star">별 도장</button>'+
         swatches('data-diary-color',['#c96f5e','#e9a45f','#7ab86b','#4a7fa5','#7a5a8c','#3a2e28'])+
         '<button type="button" id="diaryClear">새 쪽 펼치기</button></div>'+
+      '<div class="play-row diary-story"><span class="story-k">어디에서</span>'+['집','유치원','놀이터','숲','바닷가'].map(function(w){
+        return '<button type="button" data-diary-place="'+w+'">'+w+'</button>';}).join('')+'</div>'+
+      '<div class="play-row diary-story"><span class="story-k">누구와</span>'+['나 혼자','엄마','아빠','친구','선생님','헬렌'].map(function(w){
+        return '<button type="button" data-diary-who="'+w+'">'+w+'</button>';}).join('')+'</div>'+
       '<div class="play-row"><input class="play-input" id="diaryLine" type="text" maxlength="40" '+
         'placeholder="오늘 마음을 한 줄로 적어 보세요" aria-label="오늘 마음 한 줄">'+
         '<button type="button" class="play-finish" id="diaryFinish">방에 걸어두기</button></div>'+
@@ -1862,7 +1869,7 @@ function syncOn(selector,attr,value){
 }
 
 /* ----- 감정 그림일기 ----- */
-var DIARY={emotion:'',color:'#c96f5e',tool:'draw',strokes:[],stamps:[],line:'',drawing:null};
+var DIARY={emotion:'',color:'#c96f5e',tool:'draw',strokes:[],stamps:[],line:'',drawing:null,place:'',who:'',auto:false};
 /* 내 폰(이 브라우저)에만 그림일기 남기기: 로그인 없이 localStorage에 저장 */
 var DIARY_KEY='rosetta-house:emotion-diary:v1';
 function r3(v){ return Math.round(v*1000)/1000; }
@@ -1876,7 +1883,7 @@ function saveDiary(trace){
       budget-=pts.length;
       strokes.push({color:st.color,width:st.width,pts:pts});
     });
-    var data={v:1,emotion:DIARY.emotion,color:DIARY.color,line:DIARY.line,date:DIARY.date||Date.now(),
+    var data={v:1,emotion:DIARY.emotion,color:DIARY.color,line:DIARY.line,place:DIARY.place||'',who:DIARY.who||'',date:DIARY.date||Date.now(),
       trace:trace,strokes:strokes,
       stamps:DIARY.stamps.slice(0,300).map(function(st){ return {kind:st.kind,x:r3(st.x),y:r3(st.y),color:st.color}; })};
     localStorage.setItem(DIARY_KEY,JSON.stringify(data));
@@ -1890,6 +1897,8 @@ function loadDiary(){
     DIARY.emotion=typeof d.emotion==='string'?d.emotion:'';
     if(typeof d.color==='string') DIARY.color=d.color;
     DIARY.line=typeof d.line==='string'?d.line.slice(0,40):'';
+    DIARY.place=typeof d.place==='string'?d.place.slice(0,10):'';
+    DIARY.who=typeof d.who==='string'?d.who.slice(0,10):'';
     DIARY.strokes=Array.isArray(d.strokes)?d.strokes:[];
     DIARY.stamps=Array.isArray(d.stamps)?d.stamps:[];
     DIARY.date=typeof d.date==='number'?d.date:null;
@@ -2404,6 +2413,7 @@ function bindPlayPanels(){
       DIARY.emotion=b.dataset.diaryEmotion;
       syncOn('[data-diary-emotion]','data-diary-emotion',DIARY.emotion);
       document.getElementById('diaryHint').textContent='오늘은 '+DIARY.emotion+'이(가) 마음에 있네요. 얼굴에 그 표정을 그려 보세요';
+      storyCompose();
       drawDiary();
     };
   });
@@ -2422,9 +2432,34 @@ function bindPlayPanels(){
   });
   var diaryLine=document.getElementById('diaryLine');
   diaryLine.value=DIARY.line;
-  diaryLine.addEventListener('input',function(){ DIARY.line=diaryLine.value.trim(); drawDiary(); });
+  diaryLine.addEventListener('input',function(){ DIARY.line=diaryLine.value.trim(); DIARY.auto=false; drawDiary(); });
+  /* 공간과 인물을 고르면 간단한 한 문장을 지어 준다. 직접 고쳐 쓰면 그 글을 그대로 둔다 */
+  function hasBatchim(w){ var c=w.charCodeAt(w.length-1); return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0; }
+  var FEEL={'기쁨':'기뻤어요','설렘':'설렜어요','평온':'마음이 편안했어요','서운함':'서운했어요','슬픔':'슬펐어요','화남':'화가 났어요','부끄러움':'부끄러웠어요'};
+  function storySentence(){
+    var p=DIARY.place,w=DIARY.who,f=FEEL[DIARY.emotion]||'';
+    if(!p&&!w) return '';
+    var who=!w?'':(w==='나 혼자'?'나 혼자 ':w+(hasBatchim(w)?'과 ':'와 '));
+    if(p) return who+p+(f?'에서 '+f+'.':'에 있었어요.');
+    return w==='나 혼자'?'나 혼자 '+(f||'있었어요')+'.':who+'함께 '+(f||'있었어요')+'.';
+  }
+  function storyCompose(){
+    if(DIARY.line&&!DIARY.auto) return;
+    var t=storySentence(); if(!t) return;
+    DIARY.line=t.slice(0,40); DIARY.auto=true; diaryLine.value=DIARY.line;
+  }
+  function storySync(){ syncOn('[data-diary-place]','data-diary-place',DIARY.place); syncOn('[data-diary-who]','data-diary-who',DIARY.who); }
+  storySync();
+  document.querySelectorAll('[data-diary-place]').forEach(function(b){ b.onclick=function(){
+    var v=b.dataset.diaryPlace; DIARY.place=DIARY.place===v?'':v; storySync();
+    if(DIARY.line&&!DIARY.auto) document.getElementById('diaryHint').textContent='직접 쓴 한 줄은 그대로 두었어요. 지우면 고른 공간과 인물로 문장을 지어 드려요';
+    storyCompose(); drawDiary(); }; });
+  document.querySelectorAll('[data-diary-who]').forEach(function(b){ b.onclick=function(){
+    var v=b.dataset.diaryWho; DIARY.who=DIARY.who===v?'':v; storySync();
+    if(DIARY.line&&!DIARY.auto) document.getElementById('diaryHint').textContent='직접 쓴 한 줄은 그대로 두었어요. 지우면 고른 공간과 인물로 문장을 지어 드려요';
+    storyCompose(); drawDiary(); }; });
   document.getElementById('diaryClear').onclick=function(){
-    DIARY.emotion=''; DIARY.strokes=[]; DIARY.stamps=[]; DIARY.line=''; DIARY.date=null; diaryLine.value='';
+    DIARY.emotion=''; DIARY.strokes=[]; DIARY.stamps=[]; DIARY.line=''; DIARY.date=null; diaryLine.value=''; DIARY.place=''; DIARY.who=''; DIARY.auto=false; storySync();
     syncOn('[data-diary-emotion]','data-diary-emotion','');
     document.getElementById('diaryHint').textContent='새 쪽을 펼쳤어요. 오늘 마음과 닮은 말을 골라 보세요';
     drawDiary();
