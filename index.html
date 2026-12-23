@@ -586,6 +586,13 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 .diary-story{gap:6px}
 .diary-story .story-k{font-family:var(--serif);font-weight:700;font-size:12.5px;color:var(--amber2);min-width:52px}
 .play-controls .diary-story button{padding:6px 11px;min-height:36px;font-size:12.5px}
+.enter-veil{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:radial-gradient(60% 50% at 50% 50%,#0e241b99,#0e241bdd);cursor:pointer;transition:opacity .4s}
+.enter-veil[hidden]{display:none}
+.enter-veil.bye{opacity:0;pointer-events:none}
+.enter-veil .enter-go{display:flex;align-items:center;gap:10px;border:2px solid var(--amber);background:var(--amber);color:#2a1d08;border-radius:999px;padding:15px 24px;font-family:var(--serif);font-weight:900;font-size:17px;box-shadow:0 0 0 8px #e9b45f33,0 18px 44px #000b;animation:bgmPulse 2.2s ease-in-out infinite}
+.enter-veil .enter-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.enter-veil small{color:#f3e6c8;font-size:12.5px;text-shadow:0 1px 4px #000}
+.enter-veil .enter-quiet{border:1px solid #ffffff55;background:#0e241bcc;color:#e9dfc6;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}
 .frame-end{position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;opacity:0}
 /* 마음숲 틀 안: 틀 윗부분이 마음숲 머리띠에 가려도 버튼은 보이게 방 윗줄을 조금 내린다 */
 .in-frame .room-bar{padding-top:52px}
@@ -727,6 +734,11 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 </div>
 
 <div class="bgm-hint" id="bgmHint">화면을 한 번 누르면 음악이 시작돼요</div>
+<div class="enter-veil" id="enterVeil" hidden role="dialog" aria-label="소리 켜고 들어가기">
+  <button type="button" class="enter-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>소리 켜고 로제타의 집 들어가기</span></button>
+  <small>아이폰은 화면을 한 번 눌러야 소리를 낼 수 있어요</small>
+  <button type="button" class="enter-quiet" data-veil-quiet>소리 없이 둘러보기</button>
+</div>
 
 <div class="bgm-list" id="bgmList" hidden="" role="dialog" aria-label="배경음악 곡 고르기">
   <div class="bgm-list-head"><h3>로제타의 집 곡 고르기</h3><span>옆으로 밀어 넘길 수도 있어요</span></div>
@@ -6495,6 +6507,22 @@ applyTimeWeather();
     }
     setUI();
   }
+  /* 아이폰 무음(진동) 모드에서도 노래가 들리게: 소리 없는 오디오를 한 번 틀어 두면
+     웹 소리가 '음악 재생'으로 바뀌어 무음 스위치에 막히지 않는다 */
+  var silentEl=null;
+  function unmuteIOS(){
+    try{
+      if(!silentEl){
+        var sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+        function w(o,t){ for(var i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i)); }
+        w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+        v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+        silentEl=document.createElement('audio'); silentEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+        silentEl.loop=true; silentEl.preload='auto'; silentEl.setAttribute('playsinline',''); silentEl.setAttribute('aria-hidden','true'); silentEl.volume=0.01;
+      }
+      var p=silentEl.play(); if(p&&p.catch) p.catch(function(){});
+    }catch(e){}
+  }
   function unlock(){
     /* iOS: 터치 안에서 무음 버퍼를 한 번 재생해야 소리가 풀린다 */
     try{
@@ -6516,7 +6544,7 @@ applyTimeWeather();
       ctx=null; master=null; bus=null;
     }
     if(!ctx&&!build(inGesture)){ playing=false; setUI(); return; }
-    if(inGesture) unlock();
+    if(inGesture){ unmuteIOS(); unlock(); }
     if(ctx.state==='running'){ ensureSounding(); return; }
     var p=null;
     try{ p=ctx.resume(); }catch(e){}
@@ -6534,7 +6562,7 @@ applyTimeWeather();
     }
     clearInterval(chordTimer); clearTimeout(melodyTimer);
     clearTimeout(suspendTimer);
-    suspendTimer=setTimeout(function(){ if(!playing&&ctx&&ctx.state==='running') ctx.suspend(); },1300);
+    suspendTimer=setTimeout(function(){ if(!playing&&ctx&&ctx.state==='running') ctx.suspend(); if(!playing&&silentEl) try{ silentEl.pause(); }catch(e){} },1300);
     setUI();
   }
   function selectTrack(i){
@@ -6633,6 +6661,16 @@ applyTimeWeather();
   document.addEventListener('click',gestureStart,{passive:true});
   document.addEventListener('keydown',gestureStart);
   setTimeout(function(){ start(false); },250);
+  /* 들어오자마자 소리가 막혀 있으면(아이폰은 늘 그렇다) 첫 화면에 '소리 켜고 들어가기'를 크게 띄운다.
+     어디든 한 번 누르면 노래가 시작되고 사라진다 */
+  var veil=document.getElementById('enterVeil');
+  function veilOff(){ if(veil&&!veil.hidden){ veil.classList.add('bye'); setTimeout(function(){ veil.hidden=true; },420); } }
+  if(veil){
+    setTimeout(function(){ if(!audible()&&!userOff){ veil.hidden=false; } },650);
+    veil.addEventListener('click',function(){ userOff=false; start(true); veilOff(); });
+    var vs=veil.querySelector('[data-veil-quiet]'); if(vs) vs.addEventListener('click',function(e){ e.stopPropagation(); userOff=true; setUI(); veilOff(); });
+    setInterval(function(){ if(audible()) veilOff(); },500);
+  }
   /* 노래가 중간에 끊기면(전화, 카메라, 다른 소리, 화면 잠금) 스스로 다시 이어 보고,
      안 되면 다음 터치 한 번에 새로 살린다 */
   var heard=false;
@@ -6652,7 +6690,7 @@ applyTimeWeather();
   window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?0.13:0.41,ctx.currentTime,on?0.25:0.8); };
   document.addEventListener('visibilitychange',function(){
     if(!ctx) return;
-    if(document.hidden&&playing){ sounding=false; ctx.suspend(); }
+    if(document.hidden&&playing){ sounding=false; ctx.suspend(); if(silentEl) try{ silentEl.pause(); }catch(e){} }
     else if(!document.hidden&&playing&&!userOff){
       var p=null;
       try{ p=ctx.resume(); }catch(e){}
