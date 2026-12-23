@@ -593,6 +593,29 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 .enter-veil .enter-go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .enter-veil small{color:#f3e6c8;font-size:12.5px;text-shadow:0 1px 4px #000}
 .enter-veil .enter-quiet{border:1px solid #ffffff55;background:#0e241bcc;color:#e9dfc6;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}
+/* 다섯 방 카드 — 집 안 그 방의 그림으로 */
+.stair-row .step.rc{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:0!important;aspect-ratio:3/4;padding:0!important;border:0;border-radius:20px!important;background:#0e241b;text-align:left;color:#fff8e6;box-shadow:0 14px 30px #173d2c33,inset 0 0 0 1px #e9b45f55;transform:none}
+.stair-row .step.rc::before,.stair-row .step.rc::after{display:none}
+.step.rc .rc-img{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;transform:scale(1.02);transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .5s;filter:saturate(1.05)}
+.step.rc-idea .rc-img{background-position:center 38%}
+.step.rc-awareness .rc-img{background-position:center 62%}
+.step.rc .rc-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0e241b00 30%,#0e241b66 55%,#0b1d15f0 100%)}
+.step.rc .rc-txt{position:absolute;left:0;right:0;bottom:0;padding:14px 14px 15px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.step.rc .rc-floor{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#0e241b;background:color-mix(in srgb,var(--c) 55%,#fff3d6);border-radius:999px;padding:2px 8px}
+.step.rc h3{font-family:var(--serif);font-size:20px;margin:4px 0 0;color:#fff8e6;text-shadow:0 2px 8px #000a}
+.step.rc p{margin:0;padding:0;font-size:12.5px;line-height:1.45;color:#eadfc6;text-shadow:0 1px 4px #000a;word-break:keep-all;text-wrap:balance}
+.step.rc .go{display:inline-block!important;margin-top:7px;font-size:12px;font-weight:800;color:#2a1d08;background:var(--amber);border-radius:999px;padding:5px 11px}
+.step.rc:hover,.step.rc:focus-visible{transform:translateY(-4px);box-shadow:0 22px 40px #173d2c44,inset 0 0 0 1.5px var(--amber)}
+.step.rc:hover .rc-img,.step.rc:focus-visible .rc-img{transform:scale(1.08)}
+.step.rc.on{box-shadow:0 14px 30px #173d2c33,inset 0 0 0 2px var(--amber)}
+@media (max-width:760px){
+  .stair-row:has(.rc){grid-template-columns:1fr 1fr!important;gap:12px!important}
+  .stair-row .step.rc{grid-column:auto!important;aspect-ratio:4/5}
+  .stair-row .step.rc:nth-child(5){grid-column:1 / -1!important;aspect-ratio:16/9}
+  .step.rc h3{font-size:18px}
+  .step.rc p{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.step.rc .rc-img{transition:none}}
 .frame-end{position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;opacity:0}
 /* 마음숲 틀 안: 틀 윗부분이 마음숲 머리띠에 가려도 버튼은 보이게 방 윗줄을 조금 내린다 */
 .in-frame .room-bar{padding-top:52px}
@@ -846,8 +869,10 @@ ROOMS.forEach(function(r,i){
 var ROOM_ICON={"sense":"<path d=\"M12 34c0-9 5-13 5-20a3 3 0 0 1 6 0v11m0-2v-13a3 3 0 0 1 6 0v13m0-10a3 3 0 0 1 6 0v11m0-6a3 3 0 0 1 6 0v11c0 8-6 13-13 13-8 0-11-4-16-13\"/><path d=\"M8 10c2-2 2-4 0-6M42 9c2-2 2-4 0-6\" opacity=\".55\"/>","emotion":"<path d=\"M24 40C12 31 6 25 6 17a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 8-6 14-18 23z\"/><path d=\"M12 20c3-3 6 3 9 0s6 3 9 0 5 2 6 1\" opacity=\".55\"/>","understand":"<path d=\"M5 20h16v6a8 8 0 0 1-16 0zM27 20h16v6a8 8 0 0 1-16 0z\"/><path d=\"M3 39h20M25 39h20\"/><path d=\"M11 14c-2-3 2-4 0-7M16 14c-2-3 2-4 0-7M33 14c2-3-2-4 0-7M38 14c2-3-2-4 0-7\" opacity=\".55\"/>","idea":"<path d=\"M6 26h16v16H6zM26 26h16v16H26zM24 7l9 15H15z\"/><path d=\"M10 31h8M30 31h8\" opacity=\".55\"/>","awareness":"<path d=\"M24 4c9 0 14 7 14 16s-5 16-14 16-14-7-14-16S15 4 24 4zM24 36v6M15 44h18\"/><path d=\"M17 16c1-4 4-6 7-6\" opacity=\".55\"/>"};
 var stair=document.getElementById('stairRow');
 ROOMS.forEach(function(r,i){
-  var b=document.createElement('button'); b.className='step';
-  b.style.setProperty('--c',r.color); b.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+ROOM_ICON[r.id]+'</svg><h3>'+r.name+'</h3><p>'+r.short+'</p><span class="go">문 열기</span>';
+  var b=document.createElement('button'); b.className='step rc rc-'+r.id;
+  /* 방 카드: 집 안의 그 방 그림을 그대로 보여 준다 */
+  b.style.setProperty('--c',r.color); b.innerHTML='<span class="rc-img" aria-hidden="true" style="background-image:url('+SCENES[r.id].src+')"></span><span class="rc-shade" aria-hidden="true"></span>'+
+    '<span class="rc-txt"><span class="rc-floor">'+({sense:'2층',emotion:'2층',idea:'2층',understand:'1층',awareness:'1층'}[r.id]||'')+'</span><h3>'+r.name+'</h3><p>'+r.short+'</p><span class="go">문 열기 →</span></span>';
   b.onclick=function(){openRoom(i,b)};
   stair.appendChild(b);
 });
