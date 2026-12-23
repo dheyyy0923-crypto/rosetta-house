@@ -273,7 +273,7 @@ function winLabel(id){ var w=H.windows[id]; H.doorEls.forEach(function(o){ if(o.
 toggleWindow=function(id){
   var w=H.windows&&H.windows[id]; if(!w) return; w.state=(w.state+1)%3; w.target=w.state>=1?1:0; winLabel(id);
   sfx(w.state===2?'latch':'swish',w.state===2?0.5:0.7);
-  var cue=document.getElementById('sceneCue'); if(cue) cue.textContent=w.state===1?'커튼이 걷히고 빛이 들어와요. 한 번 더 누르면 창문이 열려요':w.state===2?'창문이 열렸어요. 바람에 속커튼이 살랑여요':'창문을 닫고 커튼을 쳤어요';
+  var cue=document.getElementById('sceneCue'); if(cue) cue.textContent=w.state===1?'커튼이 걷히고 빛이 들어와요. 한 번 더 누르면 창문이 열려요':w.state===2?'창문이 활짝 열렸어요. 속커튼도 걷혀 밖이 보여요':'창문을 닫고 커튼을 쳤어요';
 };
 updateWindows=function(dt,t){
   if(!H.windows) return;
@@ -289,7 +289,7 @@ updateWindows=function(dt,t){
     var gust=w.gust*(0.55+0.45*Math.sin(t*0.42)+0.3*Math.sin(t*0.97+1.3)), wind=0.05+Math.min(0.45,spd*0.28)+Math.max(0.12*w.gust,gust);
     if(reducedMotion) wind=0.03;
     w.curtains.forEach(function(c){ sheetStep(c,dt,t,wind*(0.35+0.65*c.p)); });
-    w.sheers.forEach(function(c){ var g=w.state===2?0.55:open*0.16; c.v+=((g-c.p)*5-c.v*3.2)*dt*2; c.p=clampN(c.p+c.v*dt,0,1); sheetStep(c,dt,t,wind*1.15*(0.08+0.92*open)); });
+    w.sheers.forEach(function(c){ var g=w.state===2?0.96:open*0.16; c.v+=((g-c.p)*5-c.v*3.2)*dt*2; c.p=clampN(c.p+c.v*dt,0,1); sheetStep(c,dt,t,wind*(w.state===2?0.55:1.15)*(0.08+0.92*open)); });
     [w.snow,w.rain].forEach(function(pts){ if(!pts||!pts.visible) return; var a=pts.geometry.attributes.position.array,sp=pts.userData.spd; for(var i=0;i<sp.length;i++){ a[i*3+1]-=sp[i]*dt; if(pts.userData.kind==='snow') a[i*3]+=Math.sin(t*1.6+i)*0.0016; else a[i*3]-=dt*0.35; if(a[i*3+1]<-1.1){ a[i*3+1]=1.1; a[i*3]=-0.82+Math.random()*1.64; } if(a[i*3]<-0.86) a[i*3]=0.84; } pts.geometry.attributes.position.needsUpdate=true; });
     if(spd>0.25&&Math.random()<dt*spd*9) sfx('ring',Math.min(1,spd)*0.5);
   });
