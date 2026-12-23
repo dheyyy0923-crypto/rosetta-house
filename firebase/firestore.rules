@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 생활 앱: 내 기록은 나만 읽고 씁니다 (지금 쓰던 규칙)
+    match /users/{uid}/{rest=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---------- 로제타의 집: 함께하는 정원 ----------
+    function signedIn() { return request.auth != null; }
+    function isHost() {
+      return signedIn()
+        && request.auth.token.get('email', '') == "집주인_구글_주소@gmail.com"
+        && request.auth.token.get('email_verified', false) == true;
+    }
+    function text(v, n) { return v is string && v.size() <= n; }
+
+    // 정원 그림일기 벽
+    match /houseExhibit/{id} {
+      allow read: if signedIn()
+        && (resource.data.hidden == false || resource.data.uid == request.auth.uid || isHost());
+      allow create: if signedIn()
+        && id.size() <= 40
+        && request.resource.data.keys().hasOnly(['uid','nick','emotion','line','img','at','hidden'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.hidden == false
+        && request.resource.data.at == request.time
+        && text(request.resource.data.nick, 12) && request.resource.data.nick.size() > 0
+        && text(request.resource.data.emotion, 8)
+        && text(request.resource.data.line, 120)
+        && request.resource.data.img is string
+        && request.resource.data.img.size() <= 100000
+        && request.resource.data.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
+      allow update: if isHost()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+        && request.resource.data.hidden is bool;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isHost());
+    }
+
+    // '이상해요' 알림: 누구나 한 번씩 보내고, 집주인만 봅니다
+    match /houseReports/{rid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['item','uid','at'])
+        && request.resource.data.uid == request.auth.uid
+        && text(request.resource.data.item, 40)
+        && rid == request.resource.data.item + '_' + request.auth.uid
+        && request.resource.data.at == request.time;
+      allow read, delete: if isHost();
+    }
+
+    // 지금 정원에 있는 사람 (별명과 서 있는 자리)
+    match /housePresence/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nick','x','z','yaw','hi','color','at'])
+        && text(request.resource.data.nick, 12)
+        && request.resource.data.x is number && request.resource.data.z is number
+        && request.resource.data.yaw is number
+        && request.resource.data.hi is int && request.resource.data.color is int
+        && request.resource.data.at == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

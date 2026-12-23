@@ -16,3 +16,11 @@ GitHub Pages로 공개되고, 마음숲 서사분석실(https://mindnarrative.kr
 
 ## 반영
 - 고친 뒤 main 에 커밋하면 1~2분 뒤 GitHub Pages에 반영됩니다. 무엇을 바꿨는지 한두 줄로 로제타에게 알려 줍니다.
+
+## 함께하기 (assets/together.js, 2026-12-24)
+- 여럿이 함께: 정원 그림일기 벽, 정원에서 서로 만나기(별명 이름표, 옆으로 가기, 손 흔들기).
+- 생활 앱과 같은 Firebase 프로젝트(rosetta-life-apps)를 씁니다. 로그인은 익명(별명만), 이름·이메일·전화번호는 받지 않습니다. 별명은 정해진 낱말 조합에서만 고릅니다.
+- Firestore: houseExhibit(걸린 그림, 360px JPEG 100KB 이하), houseReports(이상해요), housePresence(정원에 있는 사람). 규칙 원본은 firebase/firestore.rules (집주인 주소 칸은 비워 둠).
+- Firebase 쪽(익명 로그인 켜기, 규칙 게시)이 안 되어 있으면 '곧 열려요'로 조용히 남습니다.
+- 집주인 관리: 사이트 주소 뒤에 ?host=1 을 붙여 틀 밖에서 열고 구글로 들어가면 숨기기·지우기·이상해요 수가 보입니다.
+- 다음 단계(차 함께 마시기, 물모래 함께)는 window.TOGETHER(로그인)와 housePresence를 이어서 붙입니다.
