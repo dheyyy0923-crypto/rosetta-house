@@ -70,15 +70,15 @@ if(hg) hg.onclick=function(){ openGarden(hg); };
 /* 다섯 방 카드 곁에 정원 입구 카드 */
 var row=document.getElementById('stairRow');
 if(row&&!row.querySelector('.rc-garden')){
-  var gc=document.createElement('button'); gc.type='button'; gc.className='step rc rc-garden'; gc.style.setProperty('--c','#5f9a5a'); gc.setAttribute('aria-label','정원으로 나가기. 산책길과 꽃밭, 새와 하늘이 있는 집 밖의 방');
+  var gc=document.createElement('button'); gc.type='button'; gc.className='step rc rc-garden'; gc.style.setProperty('--c','#5f9a5a'); gc.setAttribute('aria-label','정원으로 산책 가기. 산책길과 꽃밭, 새와 하늘이 있는 집 밖의 방');
   gc.innerHTML='<span class="rc-img" aria-hidden="true" style="background-image:url(assets/mansion.webp)"></span><span class="rc-shade" aria-hidden="true"></span>'+
-    '<span class="rc-txt"><span class="rc-floor">집 밖</span><h3>정원</h3><p>산책길과 꽃밭, 새와 하늘</p><span class="go">정원으로 나가기 →</span></span>';
+    '<span class="rc-txt"><span class="rc-floor">집 밖</span><h3>정원</h3><p>산책길과 꽃밭, 새와 하늘</p><span class="go">정원으로 산책 가기 →</span></span>';
   gc.onclick=function(){ openGarden(gc); }; row.appendChild(gc);
 }
 /* 첫 화면 집 그림의 꽃밭 자리도 정원 입구 */
 var mz=document.getElementById('mansion');
 if(mz&&!mz.querySelector('.garden-spot')){
-  var gs=document.createElement('button'); gs.type='button'; gs.className='hotspot garden-spot'; gs.setAttribute('aria-label','정원으로 나가기');
+  var gs=document.createElement('button'); gs.type='button'; gs.className='hotspot garden-spot'; gs.setAttribute('aria-label','정원으로 산책 가기');
   gs.style.left='22%'; gs.style.top='79%'; gs.style.width='56%'; gs.style.height='13%'; gs.innerHTML='<span>정원</span>';
   gs.onclick=function(){ openGarden(gs); }; mz.appendChild(gs);
 }

@@ -652,7 +652,7 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
   </div>
   <div class="hero-go">
     <button type="button" class="btn btn-amber" id="heroHouse">집 안으로 들어가기</button>
-    <button type="button" class="btn btn-garden" id="heroGarden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M12 14c-4 0-6-3-6-6 3 0 6 2 6 6zM12 14c4 0 6-3 6-6-3 0-6 2-6 6z"/><path d="M4 21h16"/></svg>정원으로 나가기</button>
+    <button type="button" class="btn btn-garden" id="heroGarden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-7M12 14c-4 0-6-3-6-6 3 0 6 2 6 6zM12 14c4 0 6-3 6-6-3 0-6 2-6 6z"/><path d="M4 21h16"/></svg>정원으로 산책 가기</button>
   </div>
   </div>
   <div class="hero-top">
@@ -1258,7 +1258,7 @@ function buildLabels(){
   H.doorEls.push({el:st,kind:'stairs'});
   var gd=document.createElement('button');
   gd.type='button'; gd.className='door-label'; gd.style.display='none';
-  gd.innerHTML='정원문<small>정원으로 나가기</small>';
+  gd.innerHTML='정원문<small>정원으로 산책 가기</small>';
   gd.setAttribute('aria-label','정원문으로 정원에 나가기');
   gd.onclick=function(){ if(!H.dragMoved){ if(H.zone==='garden') exitGarden(); else goGarden(); } };
   doorLayer.appendChild(gd);
@@ -1386,7 +1386,7 @@ function renderHallBody(f){
    '방은 순서대로 오르는 계단이 아니라 서로 오가는 길이라, 어느 문부터 열어도 좋습니다. 키보드 방향키 ↑↓로 걷고 ←→로 돌아볼 수 있어요. '+
    (f===1?'복도 서쪽 끝 정원문을 나가면 정원이, 동쪽 끝 계단을 오르면 2층 감각방·감정방·관념방이 있습니다.':'계단을 내려가면 1층 이해방·인식방과 정원으로 나가는 정원문이 있습니다.')+'</p>'+
    '<div class="items">'+doors+
-   '<button type="button" class="item-chip" data-garden="1">정원으로 나가기</button>'+
+   '<button type="button" class="item-chip" data-garden="1">정원으로 산책 가기</button>'+
    '<button type="button" class="item-chip" id="hallStairs">'+(f===1?'계단으로 2층 가기':'계단으로 1층 가기')+'</button></div>'+
    '<div class="item-note">사람마다 자기 정신의 방이 다릅니다. 방에 들어가 화면 아래 <b>나무 상자</b>에서 아이템을 끌어다 놓고, 나에게 그게 어떤 의미인지 한 줄 적어 보세요.</div>';
   var again=document.createElement('button'); again.type='button'; again.className='item-chip'; again.textContent='집 안내 다시 보기';
@@ -5818,7 +5818,7 @@ function projectLabels(){
       else projectPoint(2.1,6.9,-1.8,o.el,H.zone==='hall');
     }else if(o.kind==='garden'){
       var gdist=Math.sqrt(Math.pow(H.pos.x+12.8,2)+Math.pow(H.pos.z-1.5,2));
-      o.el.innerHTML=H.zone==='garden'?'정원문<small>집으로 돌아가기</small>':'정원문<small>정원으로 나가기</small>';
+      o.el.innerHTML=H.zone==='garden'?'정원문<small>집으로 돌아가기</small>':'정원문<small>정원으로 산책 가기</small>';
       projectPoint(-12.8,3.15,1.5,o.el,(H.zone==='hall'&&f===1&&gdist<22)||H.zone==='garden');
     }else if(o.kind==='play'){
       var pp=PLAYS[o.room];
@@ -6760,7 +6760,7 @@ applyTimeWeather();
 <script src="assets/house.js?v=1224c"></script>
 <script src="assets/playfx.js?v=1224a"></script>
 <script src="assets/garden.js?v=1223e"></script>
-<script src="assets/phone.js?v=1224e"></script>
+<script src="assets/phone.js?v=1224f"></script>
 <script>(() => {
   addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 ||
