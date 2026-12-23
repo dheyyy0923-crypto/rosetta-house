@@ -1031,7 +1031,7 @@ var PLAYS={
  emotion:{name:"감정 그림일기",sub:"이야기로 마음 담기",x:-1.0,y:FLOOR_Y[2]+1.35,z:6.9,tx:-1.0,ty:FLOOR_Y[2]+0.48,
   cue:"감정 그림일기 탁자를 눌러 오늘의 이야기와 마음을 담아 보세요",
   note:"탁자 위 <b>감정 그림일기</b>가 이 방의 대표 놀이입니다. 어디에서, 누구와, 무슨 일이 있었고, 그 일 때문에 내 마음이 어땠는지 짧은 이야기로 적어요. 얼굴 표정도, 자유로운 그림도 그릴 수 있어요."},
- understand:{name:"함께 차 마시기",sub:"마주 앉아 듣고 이해하기",x:-9.0,y:1.22,z:7.55,tx:-9.0,ty:0.36,
+ understand:{name:"함께 차 마시기",btn:"함께 차 마시기",sub:"마주 앉아 듣고 이해하기",x:-9.0,y:1.22,z:7.55,tx:-9.0,ty:0.36,
   cue:"찻잔 탁자를 눌러 누군가와 마주 앉아 차를 따라 보세요",
   note:"소파 앞 <b>찻잔 두 개</b>가 이 방의 대표 놀이입니다. 마주 앉을 손님을 고르고, 두 잔에 차를 따르고, 묻고 듣고 \"그랬구나\" 하고 이해한 마음을 남겨 보세요."},
  idea:{name:"가베 놀이",sub:"쌓고 세우고 무너뜨리기",x:8.4,y:FLOOR_Y[2]+1.25,z:6.9,tx:8.4,ty:FLOOR_Y[2]+0.4,
@@ -1427,7 +1427,7 @@ function renderRoomBody(i){
    '<div class="items">'+chipsHtml(r.id)+'</div>'+
    '<div class="item-note">'+PLAYS[r.id].note+'<br>화면 아래 <b>나무 상자</b>를 열어 아이템을 <b>끌어다</b> 벽이나 바닥에 놓아 보세요. 그냥 눌러도 벽에 걸립니다. '+
    '놓은 그림은 끌면 옮길 수 있어요. 대표 놀이를 뺀 아이템별 놀이는 아직 열쇠로 잠겨 있어 누구도 열 수 없습니다. 두 손가락을 벌리고 오므리면 방 안에서 다가가고 물러납니다.'+
-   '<br><button type="button" class="play-open-btn" data-play-open="'+r.id+'">'+PLAYS[r.id].name+' 하기</button>'+
+   '<br><button type="button" class="play-open-btn" data-play-open="'+r.id+'">'+(PLAYS[r.id].btn||PLAYS[r.id].name+' 하기')+'</button>'+
    (PLAYS[r.id].extra?' <button type="button" class="play-open-btn" data-play-open="'+PLAYS[r.id].extra.id+'">'+PLAYS[r.id].extra.name+'</button>':'')+'</div>'+
    '<div class="records">'+recs+'</div>'+
    '<h4 style="font-family:var(--serif);margin:26px 0 4px">다른 방으로 건너가기</h4>'+navHtml(r.id);
@@ -2609,7 +2609,7 @@ function bindPlayPanels(){
       TEA.guest=b.dataset.teaGuest;
       syncOn('[data-tea-guest]','data-tea-guest',TEA.guest);
       teaHint(TEA.guest==='친구 자리 비워 두기'?'함께 만날 친구를 위해 맞은편 자리를 비워 두었어요. 그 자리에도 차를 따라 두어요':
-        TEA.guest+'와(과) 마주 앉았어요. 차를 고르고 두 잔에 따라 보세요');
+        TEA.guest+(hasBatchim(TEA.guest)?'과':'와')+' 마주 앉았어요. 차를 고르고 두 잔에 따라 보세요');
       var m=document.getElementById('teaMeet'); if(m) m.textContent=TEA.guest==='친구 자리 비워 두기'?TEA_MEET.note:'';
     };
   });
@@ -6854,7 +6854,7 @@ applyTimeWeather();
 
 <script src="assets/house.js?v=1224t"></script>
 <script src="assets/playfx.js?v=1224v"></script>
-<script src="assets/rooms.js?v=1224r"></script>
+<script src="assets/rooms.js?v=1224v"></script>
 <script src="assets/garden.js?v=1223e"></script>
 <script src="assets/phone.js?v=1224g"></script>
 <script src="assets/together.js?v=1224a"></script>

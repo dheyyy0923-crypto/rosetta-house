@@ -157,7 +157,7 @@ function renderTeaBook(){
   if(!L.length){ box.innerHTML='<span class="bk-k">찻자리</span><span class="play-count">함께 마신 차와 이해한 마음이 여기에 남아요</span>'; return; }
   box.innerHTML='<span class="bk-k">찻자리 '+L.length+'</span>'+L.slice(-3).reverse().map(function(n){
     var got=n.got?(/^그랬구나/.test(n.got)?n.got:'그랬구나, '+n.got):'';
-    return '<div class="bk-note">'+rpDate(n.d)+' · '+rpEsc(n.guest||'손님')+'와(과) '+rpEsc(n.kind)+(got?' — '+rpEsc(got):n.heard?' — “'+rpEsc(n.heard)+'”':'')+'</div>';
+    return '<div class="bk-note">'+rpDate(n.d)+' · '+rpEsc(n.guest||'손님')+(rpBatchim(n.guest||'손님')?'과 ':'와 ')+rpEsc(n.kind)+(got?' — '+rpEsc(got):n.heard?' — “'+rpEsc(n.heard)+'”':'')+'</div>';
   }).join('');
 }
 
@@ -227,7 +227,7 @@ function drawConcept(){
     drawGabeBlock(g,{shape:sh[0],color:col,x:bx/w,y:by/h,rot:0},w,h,u*0.75);
   }
   /* 큰 이름 */
-  var title=CONCEPT.name||CONCEPT.emo||'이름 없는 마음', ty=py+ph*0.17, maxW=pw-m*2-(sh?u*0.28:0), fs=34*d;
+  var title=CONCEPT.name||CONCEPT.emo||'이름 없는 마음', ty=py+Math.max(ph*0.17,60*d), maxW=pw-m*2-(sh?u*0.28:0), fs=34*d;
   g.fillStyle=CONCEPT.emo||CONCEPT.name?shade(col,0.7):'rgba(90,80,70,.45)';
   do{ g.font='900 '+fs+'px "Noto Serif KR",serif'; fs-=1.5*d; }while(g.measureText('【'+title+'】').width>maxW&&fs>16*d);
   g.fillText('【'+title+'】',px+m,ty);
