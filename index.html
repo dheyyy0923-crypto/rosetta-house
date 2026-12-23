@@ -1831,28 +1831,31 @@ function sandDig(cx,cy,R,D){
   var ref=0, n=0, k, x, y;
   for(k=0;k<16;k++){
     var a=k*Math.PI/8;
-    x=Math.round(cx+Math.cos(a)*R*1.95); y=Math.round(cy+Math.sin(a)*R*1.95);
+    var rr=(R<3?R*1.45:R)*1.95;
+    x=Math.round(cx+Math.cos(a)*rr); y=Math.round(cy+Math.sin(a)*rr);
     if(x>=0&&y>=0&&x<gw&&y<gh){ ref+=H[y*gw+x]; n++; }
   }
   ref=n?ref/n:0;
-  var Rb=R*1.75, R2=R*R, Rb2=Rb*Rb;
+  /* 가는 막대는 자국 가장자리를 부드럽게 해서 비스듬히 그어도 점선처럼 끊기지 않게 한다 */
+  var thin=R<3, Rd=thin?R*1.45:R;
+  var Rb=Rd*1.6, R2=Rd*Rd, Rb2=Rb*Rb;
   var x0=Math.max(0,Math.floor(cx-Rb)), x1=Math.min(gw-1,Math.ceil(cx+Rb));
   var y0=Math.max(0,Math.floor(cy-Rb)), y1=Math.min(gh-1,Math.ceil(cy+Rb));
   var removed=0, wsum=0, dx, dy, r2, q, i;
   for(y=y0;y<=y1;y++) for(x=x0;x<=x1;x++){
     dx=x-cx; dy=y-cy; r2=dx*dx+dy*dy; i=y*gw+x;
     if(r2<R2){
-      var tgt=ref-D*Math.sqrt(1-r2/R2);
+      var f=1-r2/R2, tgt=ref-D*(thin?f*f:Math.sqrt(f));
       if(H[i]>tgt){ removed+=H[i]-tgt; H[i]=tgt; }
     }else if(r2<Rb2){
-      q=(Math.sqrt(r2)-R*1.22)/(R*0.27); wsum+=Math.exp(-q*q);
+      q=(Math.sqrt(r2)-Rd*1.22)/(Rd*0.27); wsum+=Math.exp(-q*q);
     }
   }
   if(removed>0&&wsum>0){
     for(y=y0;y<=y1;y++) for(x=x0;x<=x1;x++){
       dx=x-cx; dy=y-cy; r2=dx*dx+dy*dy;
       if(r2>=R2&&r2<Rb2){
-        q=(Math.sqrt(r2)-R*1.22)/(R*0.27);
+        q=(Math.sqrt(r2)-Rd*1.22)/(Rd*0.27);
         H[y*gw+x]+=removed*Math.exp(-q*q)/wsum;
       }
     }
