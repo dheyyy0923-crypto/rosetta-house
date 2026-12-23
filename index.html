@@ -584,6 +584,9 @@ canvas{-webkit-user-select:none;user-select:none;outline:none}
 .mirror-photo .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:mflash .5s ease-out}
 @keyframes mflash{0%{opacity:.9}100%{opacity:0}}
 .frame-end{position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;opacity:0}
+/* 마음숲 틀 안: 틀 윗부분이 마음숲 머리띠에 가려도 버튼은 보이게 방 윗줄을 조금 내린다 */
+.in-frame .room-bar{padding-top:52px}
+.in-frame .stage{height:calc(100dvh - 106px);min-height:360px}
 </style>
 </head>
 <body data-phase="밤">
