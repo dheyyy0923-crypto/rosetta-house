@@ -188,11 +188,11 @@ function conceptPanelHtml(){
     '<div class="play-row diary-story"><span class="story-k">① 감정</span>'+chips('data-c-emo',CONCEPT_EMO)+'<button type="button" id="cFromDiary">일기에서 가져오기</button></div>'+
     '<div class="play-row diary-story"><span class="story-k">② 모양</span>'+CONCEPT_SHAPES.map(function(o){ return '<button type="button" data-c-shape="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>'+
     '<div class="play-row diary-story"><span class="story-k">③ 비유</span><span id="cMetaChips" style="display:contents"></span>'+
-     '<input class="play-input" id="cMeta" type="text" maxlength="24" placeholder="이 마음은 … 같아요" aria-label="이 마음의 비유"></div>'+
-    '<div class="play-row diary-story"><span class="story-k">④ 언제</span><input class="play-input" id="cWhen" type="text" maxlength="30" placeholder="… 때 찾아와요" aria-label="이 마음이 찾아오는 때"></div>'+
+     '<input class="play-input" id="cMeta" type="text" placeholder="이 마음은 … 같아요" aria-label="이 마음의 비유"></div>'+
+    '<div class="play-row diary-story"><span class="story-k">④ 언제</span><input class="play-input" id="cWhen" type="text" placeholder="… 때 찾아와요" aria-label="이 마음이 찾아오는 때"></div>'+
     '<div class="play-row diary-story"><span class="story-k">⑤ 알려 줌</span><span id="cTellChips" style="display:contents"></span>'+
-     '<input class="play-input" id="cTells" type="text" maxlength="40" placeholder="이 마음이 나에게 알려 주는 것" aria-label="이 마음이 나에게 알려 주는 것"></div>'+
-    '<div class="play-row diary-story"><span class="story-k">⑥ 이름</span><input class="play-input" id="cName" type="text" maxlength="14" placeholder="내가 붙인 이름 (예: 빈 의자 마음)" aria-label="이 마음에 내가 붙인 이름"></div>'+
+     '<input class="play-input" id="cTells" type="text" placeholder="이 마음이 나에게 알려 주는 것" aria-label="이 마음이 나에게 알려 주는 것"></div>'+
+    '<div class="play-row diary-story"><span class="story-k">⑥ 이름</span><input class="play-input" id="cName" type="text" placeholder="내가 붙인 이름 (예: 빈 의자 마음)" aria-label="이 마음에 내가 붙인 이름"></div>'+
     '<div class="play-row"><button type="button" id="cNew">새 쪽</button><button type="button" id="cDel" hidden>사전에서 빼기</button>'+
      '<button type="button" class="play-finish" id="cFinish">관념 사전에 넣기</button></div>'+
     '<div class="play-row diary-book" id="conceptBook"></div>'+
@@ -207,6 +207,8 @@ function conceptDefinition(){
   return (w?w+' 찾아오는':'')+(w&&m?', ':'')+(m?m+' 같은':'')+' 마음';
 }
 function conceptShape(){ for(var i=0;i<CONCEPT_SHAPES.length;i++) if(CONCEPT_SHAPES[i][0]===CONCEPT.shape) return CONCEPT_SHAPES[i]; return null; }
+function conceptWrapChars(g,txt,maxW){ var out=[],cur=''; Array.from(String(txt)).forEach(function(ch){ var t=cur+ch; if(g.measureText(t).width>maxW&&cur){ out.push(cur); cur=ch.trim()?ch:''; } else cur=t; }); if(cur) out.push(cur); return out; }
+function conceptWrapLong(g,txt,maxW){ var out=[]; conceptWrap(g,txt,maxW).forEach(function(r){ if(g.measureText(r).width>maxW) out=out.concat(conceptWrapChars(g,r,maxW)); else out.push(r); }); return out; }
 function conceptWrap(g,txt,maxW){ var out=[],cur=''; String(txt).split(' ').forEach(function(wd){ var t=cur?cur+' '+wd:wd; if(g.measureText(t).width>maxW&&cur){ out.push(cur); cur=wd; } else cur=t; }); if(cur) out.push(cur); return out; }
 function drawConcept(){
   var c=document.getElementById('conceptCanvas'); if(!c) return;
@@ -229,9 +231,11 @@ function drawConcept(){
   /* 큰 이름 */
   var title=CONCEPT.name||CONCEPT.emo||'이름 없는 마음', ty=py+Math.max(ph*0.17,60*d), maxW=pw-m*2-(sh?u*0.28:0), fs=34*d;
   g.fillStyle=CONCEPT.emo||CONCEPT.name?shade(col,0.7):'rgba(90,80,70,.45)';
-  do{ g.font='900 '+fs+'px "Noto Serif KR",serif'; fs-=1.5*d; }while(g.measureText('【'+title+'】').width>maxW&&fs>16*d);
-  g.fillText('【'+title+'】',px+m,ty);
-  var y=ty+30*d;
+  do{ g.font='900 '+fs+'px "Noto Serif KR",serif'; fs-=1.5*d; }while(g.measureText('【'+title+'】').width>maxW&&fs>20*d);
+  /* 긴 이름은 잘리지 않고 여러 줄로 */
+  var tl=conceptWrapLong(g,'【'+title+'】',maxW).slice(0,4);
+  tl.forEach(function(r,i){ g.fillText(r,px+m,ty+i*(fs+8*d)); });
+  var y=ty+30*d+(tl.length-1)*(fs+8*d);
   g.font='700 '+(13*d)+'px "Noto Sans KR",sans-serif'; g.fillStyle='#7c5b3c';
   var sub=[]; if(CONCEPT.name&&CONCEPT.emo) sub.push('감정: '+CONCEPT.emo); if(sh) sub.push(sh[1]+'의 마음 — '+sh[2]);
   conceptWrap(g,sub.join(' · ')||'아래에서 감정과 모양을 골라 보세요',maxW).slice(0,3).forEach(function(r){ g.fillText(r,px+m,y); y+=19*d; });
@@ -240,7 +244,7 @@ function drawConcept(){
   function block(label,text,empty){
     g.font='800 '+(12.5*d)+'px "Noto Sans KR",sans-serif'; g.fillStyle='#4a7fa5'; g.fillText(label,px+m,y); y+=21*d;
     var f2=(text?16:13)*d; g.font='700 '+f2+'px "Noto Serif KR",serif'; g.fillStyle=text?'#2c2420':'rgba(110,90,70,.6)';
-    conceptWrap(g,text||empty,pw-m*2).slice(0,3).forEach(function(r){ g.fillText(r,px+m,y); y+=f2*1.5; }); y+=10*d;
+    conceptWrapLong(g,text||empty,pw-m*2).slice(0,5).forEach(function(r){ g.fillText(r,px+m,y); y+=f2*1.5; }); y+=10*d;
   }
   var def=conceptDefinition();
   block('뜻',def?(CONCEPT.name||CONCEPT.emo||'이 마음')+': '+def+'.':'','언제 찾아오는지, 무엇 같은지 적으면 뜻이 지어져요');
