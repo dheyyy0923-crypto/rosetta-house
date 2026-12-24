@@ -1036,8 +1036,8 @@ var PLAYS={
   note:"소파 앞 <b>찻잔 두 개</b>가 이 방의 대표 놀이입니다. 마주 앉을 손님을 고르고, 두 잔에 차를 따르고, 묻고 듣고 \"그랬구나\" 하고 이해한 마음을 남겨 보세요."},
  idea:{name:"가베 놀이",sub:"쌓고 세우고 무너뜨리기",x:8.4,y:FLOOR_Y[2]+1.25,z:6.9,tx:8.4,ty:FLOOR_Y[2]+0.4,
   cue:"가베 매트를 눌러 쌓고 세우고 무너뜨려 보세요",
-  note:"바닥 매트 위 <b>가베</b>가 이 방의 대표 놀이입니다. 구와 원기둥과 정육면체를 놓고 끌고 세어 보며, 생각이 모양을 갖추는 과정을 손으로 확인하세요. <b>감정을 관념으로</b>에서는 내 감정에 가베 모양과 비유와 이름을 붙여 나만의 관념 사전을 만들어요.",
-  extra:{id:"concept",name:"감정을 관념으로 만들기"}},
+  note:"바닥 매트 위 <b>가베</b>가 이 방의 대표 놀이입니다. 구와 원기둥과 정육면체를 놓고 끌고 세어 보며, 생각이 모양을 갖추는 과정을 손으로 확인하세요. <b>감정을 관념으로</b>에서는 내 감정에 가베 모양과 비유와 이름을 붙여 나만의 관념 사전을 만들어요. <b>감정판 가베 놀이</b>에서는 엄마·헬렌·친구의 감정판 위에 누가 어디에 쌓을 수 있는지 놀며 알아봐요.",
+  extra:{id:"concept",name:"감정을 관념으로 만들기"},extra2:{id:"plates",name:"감정판 가베 놀이"}},
  awareness:{name:"거울 그리기",sub:"김 서린 거울에 나 그리기",x:4.1,y:2.85,z:7.6,tx:5.25,ty:1.68,
   cue:"큰 거울을 눌러 김 서린 거울에 지금의 나를 그려 보세요",
   note:"방 한쪽 <b>큰 거울</b>이 이 방의 대표 놀이입니다. 김이 서린 거울을 손가락으로 닦아 내며 지금 내 표정을 그려 보세요."}
@@ -1428,7 +1428,8 @@ function renderRoomBody(i){
    '<div class="item-note">'+PLAYS[r.id].note+'<br>화면 아래 <b>나무 상자</b>를 열어 아이템을 <b>끌어다</b> 벽이나 바닥에 놓아 보세요. 그냥 눌러도 벽에 걸립니다. '+
    '놓은 그림은 끌면 옮길 수 있어요. 대표 놀이를 뺀 아이템별 놀이는 아직 열쇠로 잠겨 있어 누구도 열 수 없습니다. 두 손가락을 벌리고 오므리면 방 안에서 다가가고 물러납니다.'+
    '<br><button type="button" class="play-open-btn" data-play-open="'+r.id+'">'+(PLAYS[r.id].btn||PLAYS[r.id].name+' 하기')+'</button>'+
-   (PLAYS[r.id].extra?' <button type="button" class="play-open-btn" data-play-open="'+PLAYS[r.id].extra.id+'">'+PLAYS[r.id].extra.name+'</button>':'')+'</div>'+
+   (PLAYS[r.id].extra?' <button type="button" class="play-open-btn" data-play-open="'+PLAYS[r.id].extra.id+'">'+PLAYS[r.id].extra.name+'</button>':'')+
+   (PLAYS[r.id].extra2?' <button type="button" class="play-open-btn" data-play-open="'+PLAYS[r.id].extra2.id+'">'+PLAYS[r.id].extra2.name+'</button>':'')+'</div>'+
    '<div class="records">'+recs+'</div>'+
    '<h4 style="font-family:var(--serif);margin:26px 0 4px">다른 방으로 건너가기</h4>'+navHtml(r.id);
   body.querySelectorAll('[data-box]').forEach(function(b){
