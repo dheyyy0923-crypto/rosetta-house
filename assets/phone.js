@@ -278,7 +278,7 @@ function snap(){
 }
 /* 카메라와 잇기 */
 if(typeof camShow==='function'){ var _cs=camShow; camShow=function(){ var r=_cs.apply(this,arguments); if(!TALK.live) talkStart(); else { var u=ui(); var sb=u&&u.acts.querySelector('[data-ma="snap"]'); if(sb) sb.hidden=false; } return r; }; }
-if(typeof camOff==='function'){ var _co=camOff; camOff=function(){ talkStop(); var u=stageEl()&&stageEl().querySelector('.mirror-photo'); if(u){ u.hidden=true; u.innerHTML=''; } return _co.apply(this,arguments); }; }
+if(typeof camOff==='function'){ var _co=camOff; camOff=function(){ talkStop(); setTimeout(function(){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){} if(window.__bgmComeBack) window.__bgmComeBack(); },300); var u=stageEl()&&stageEl().querySelector('.mirror-photo'); if(u){ u.hidden=true; u.innerHTML=''; } return _co.apply(this,arguments); }; }
 /* 거울 안에 움직이는 내 얼굴을 먼저 켠다(누르는 그 순간 바로 카메라를 청한다).
    마음숲 틀이 카메라를 허락하지 않아 막히면, 그때 '앞 카메라로 얼굴 찍기'를 권한다 */
 if(typeof camStart==='function'&&typeof camOn==='function'){

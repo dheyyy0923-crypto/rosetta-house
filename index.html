@@ -6655,12 +6655,16 @@ applyTimeWeather();
       src.start(0);
     }catch(e){}
   }
-  function start(inGesture){
+  /* 다른 앱(마이크 설정, 전화, 카메라)에 다녀오면 소리 통로가 바뀌어, 컨텍스트가 '돌고 있어도' 소리가 안 날 수 있다.
+     돌아오면 stale로 표시해 두고, 다음 터치 한 번에 소리 길을 통째로 새로 만든다 */
+  var stale=false;
+  function start(inGesture,force){
     if(userOff) return;
     playing=true;
+    if(inGesture&&stale){ force=true; stale=false; }
     /* 들어올 때 자동재생으로 만든 컨텍스트는 아이폰에서 막힌 채 굳을 수 있다.
        진짜 터치·클릭이 왔는데도 안 풀려 있으면 그 자리에서 새로 만든다. */
-    if(ctx&&inGesture&&ctx.state!=='running'){
+    if(ctx&&inGesture&&(ctx.state!=='running'||force)){
       clearInterval(chordTimer); clearTimeout(melodyTimer);
       voices=[]; sounding=false;
       try{ ctx.close(); }catch(e){}
@@ -6773,7 +6777,7 @@ applyTimeWeather();
   /* 들어오자마자 자동재생을 시도하고, 브라우저가 막으면 첫 터치·클릭·키 입력에서 바로 시작.
      재생 버튼 자체를 누른 경우는 토글이 맡으므로 제외한다. */
   function gestureStart(e){
-    if(userOff||audible()) return;
+    if(userOff||(audible()&&!stale)) return;
     if(e.target&&e.target.closest&&e.target.closest('#bgmBtn,#bgmPrev,#bgmNext')) return;
     /* pointerdown은 아이폰에서 소리 풀기 자격이 없을 수 있어 touchend·click에서 새로 만든다 */
     start(e.type==='touchend'||e.type==='click'||e.type==='keydown');
@@ -6807,19 +6811,24 @@ applyTimeWeather();
       setUI();
     }else if(!sounding) ensureSounding();
   },1500);
-  window.addEventListener('pageshow',function(){ if(playing&&!userOff&&ctx){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(e){} } });
-  window.addEventListener('focus',function(){ if(playing&&!userOff&&ctx&&ctx.state!=='running'){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(e){} } });
+  /* 돌아오면 바로: 소리 통로를 '음악 재생'으로 되돌리고, 무음 오디오를 다시 틀고, 컨텍스트를 깨운다 */
+  function comeBack(){
+    if(!playing||userOff) return;
+    stale=true;
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    if(silentEl){ try{ var sp=silentEl.play(); if(sp&&sp.catch) sp.catch(function(){}); }catch(e){} }
+    if(ctx){ try{ var p=ctx.resume(); if(p&&p.then) p.then(ensureSounding).catch(function(){ setUI(); }); }catch(e){} }
+    if(hint) hint.textContent='소리가 안 들리면 화면을 한 번 눌러 주세요';
+  }
+  window.__bgmComeBack=comeBack;
+  window.addEventListener('pageshow',function(e){ if(e&&e.persisted) comeBack(); else if(playing&&!userOff&&ctx){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(x){} } });
+  window.addEventListener('focus',function(){ if(playing&&!userOff&&ctx&&ctx.state!=='running') comeBack(); });
   /* 말하는 거울이 말할 때는 노래를 살짝 낮춘다 */
   window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?BGM_VOL*0.32:BGM_VOL,ctx.currentTime,on?0.25:0.8); };
   document.addEventListener('visibilitychange',function(){
     if(!ctx) return;
     if(document.hidden&&playing){ sounding=false; ctx.suspend(); if(silentEl) try{ silentEl.pause(); }catch(e){} }
-    else if(!document.hidden&&playing&&!userOff){
-      var p=null;
-      try{ p=ctx.resume(); }catch(e){}
-      if(p&&p.then) p.then(ensureSounding).catch(function(){ setUI(); });
-      setUI();
-    }
+    else if(!document.hidden&&playing&&!userOff){ comeBack(); setUI(); }
   });
   window.__bgmPhaseChanged=function(){
     var ph=bgmPhase();
@@ -6857,7 +6866,7 @@ applyTimeWeather();
 <script src="assets/rooms.js?v=1224w"></script>
 <script src="assets/plates.js?v=1224a"></script>
 <script src="assets/garden.js?v=1223e"></script>
-<script src="assets/phone.js?v=1224j"></script>
+<script src="assets/phone.js?v=1224k"></script>
 <script src="assets/cat.js?v=1224b"></script>
 <script src="assets/together.js?v=1224c"></script>
 <script src="assets/teachat.js?v=1224a"></script>
