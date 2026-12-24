@@ -383,7 +383,7 @@ var _rgl=resizeGL; resizeGL=function(){ _rgl(); if(H.gl) sizeRT(); };
 var _dgl=disposeGL; disposeGL=function(){ if(H.envRT){ H.envRT.dispose(); H.envRT=null; } H.sun=null; _dgl(); };
 frameGL=function(now){
   H.raf=requestAnimationFrame(frameGL); if(!H.gl||overlay.hidden) return;
-  if(SAND.open||document.querySelector('.play-panel:not([hidden])')){ H.lastT=now; return; }
+  if(SAND.open||window.__petOpen||document.querySelector('.play-panel:not([hidden])')){ H.lastT=now; return; }
   var raw=(now-H.lastT)/1000||0.016,dt=Math.min(0.05,raw),t=now/1000; H.lastT=now; H.avg=(H.avg||0.016)*0.96+Math.min(0.2,raw)*0.04; H.fc=(H.fc||0)+1; if(H.fc>70){ H.fc=0; var rs=H.rs||1; if(H.avg>0.024&&rs>0.55) rs=Math.max(0.55,rs-0.15); else if(H.avg<0.0175&&rs<1) rs=Math.min(1,rs+0.1); if(rs!==H.rs){ H.rs=rs; sizeRT(); } } var ox=H.pos.x,oz=H.pos.z; if(H.ghost>0) H.ghost-=dt;
   if(H.path.length){
     var wp=H.path[0],dx=wp.x-H.pos.x,dz=wp.z-H.pos.z,dist=Math.sqrt(dx*dx+dz*dz),last=H.path.length===1;

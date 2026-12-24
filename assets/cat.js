@@ -242,7 +242,9 @@ document.addEventListener('pointerup',function(e){
     if(dp>1.1&&typeof setPath==='function'){ H.tapWalk=true; setPath([t],Math.atan2(C.x-t.x,C.z-t.z),-0.5); if(H.marker) H.markerT=0; }
     else { H.finalYaw=Math.atan2(C.x-H.pos.x,C.z-H.pos.z); H.finalPitch=-0.5; }
     C.path=[]; C.mode='sit'; C.purr=2.8; C.timer=rnd(8,14); purr();
-    var cue=document.getElementById('sceneCue'); if(cue) cue.textContent='헬렌의 고양이가 골골 노래를 불러요';
+    var cue=document.getElementById('sceneCue'); if(cue) cue.textContent='헬렌의 고양이 곁에 쪼그려 앉아요…';
+    /* 곁에 다가가면 위에서 내려다보며 직접 쓰다듬는 화면이 열린다 */
+    if(window.openPetCat) setTimeout(function(){ if(!document.querySelector('.play-panel:not([hidden])')) window.openPetCat(); },dp>1.1?Math.min(2600,700+dp*520):650);
   },0);
 },true);
 
