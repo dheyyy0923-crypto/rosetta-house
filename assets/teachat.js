@@ -71,6 +71,8 @@ css.textContent=[
 '.play-controls .tc-row button{padding:6px 11px;min-height:36px;font-size:12.5px}',
 '.play-controls .tc-row button.rps{font-size:20px;padding:4px 12px}',
 '.tc-send{display:flex;gap:6px;align-items:center}',
+'.tc-send[hidden]{display:none}',
+'.tc-state:empty{display:none}',
 '.tc-send .play-input{min-width:0}',
 '.play-controls .tc-send button{flex:none}',
 '.tc-word{font-family:var(--serif);font-weight:900}'
@@ -100,8 +102,13 @@ function ensure(){
   return true;
 }
 function mode(){ var g=guest(); return !g?'none':g===HELEN?'helen':g===FRIEND?'friend':'self'; }
-var lastMode='';
+var lastMode='', drawing=false, again=false;
 function render(){
+  if(drawing){ again=true; return; }
+  drawing=true; try{ draw(); } finally{ drawing=false; }
+  if(again){ again=false; setTimeout(render,0); }
+}
+function draw(){
   if(!ensure()) return;
   var m=mode(); if(m!==lastMode){ if(lastMode==='friend') leaveRoom(); lastMode=m; HS.teach=false; SS.who='me'; }
   UI.extra.innerHTML=''; UI.log.innerHTML=''; UI.state.className='tc-state'; UI.state.textContent='';
@@ -239,7 +246,7 @@ function sendSelf(){
 }
 
 /* ====================== 친구와 찻자리 (실시간) ====================== */
-var R={code:'',un:null,msgs:[],joinedAt:0,seenGift:{},busy:false,hid:{},tried:false};
+var R={code:'',un:null,msgs:[],joinedAt:0,seenGift:{},busy:false,hid:{},triedAt:0};
 var START=['기차','사과','바다','나무','하늘','구름','토끼','우유','찻잔','보리','노을','풍선'];
 var RPS=['✊','✌️','✋'], RPS_N=['바위','가위','보'];
 function tready(){ var t=T(); return t&&t.state==='ready'&&t.db; }
@@ -249,7 +256,7 @@ function renderFriend(){
   var t=T();
   if(!tready()){
     UI.sendRow.hidden=true;
-    if(t&&!R.tried&&t.state!=='loading'&&t.open&&t.open.start){ R.tried=true; t.open.start().then(function(){ R.tried=false; if(mode()==='friend') render(); }); }
+    if(t&&t.state!=='loading'&&t.open&&t.open.start&&Date.now()-R.triedAt>30000){ R.triedAt=Date.now(); setTimeout(function(){ t.open.start().then(function(){ if(mode()==='friend') render(); }); },0); }
     var loading=t&&t.state==='loading';
     UI.state.textContent=loading?'잇는 중':'곧 열려요';
     sys(loading?'잠시만요, 함께 마시는 찻자리에 잇고 있어요…':'친구와 함께 마시는 찻자리는 곧 열려요. 열리면 찻자리 번호를 알려 친구를 불러, 채팅으로 이야기하고 놀 수 있어요','big');
