@@ -9,7 +9,7 @@ if(typeof THREE==='undefined'||typeof H==='undefined') return;
 /* 그림 한 칸의 정보: 시트의 칸, 발이 닿는 높이(그림 위에서부터의 비율), 옆모습인지 */
 var FR={walk0:[0,0,0.934,1],walk1:[1,0,0.934,1],walk2:[2,0,0.934,1],walk3:[3,0,0.934,1],
   sit:[0,1,0.945,0],sitblink:[1,1,0.945,0],lie:[2,1,0.822,1],sleep:[3,1,0.822,1]};
-var SIZE=0.62;                 /* 그림 한 칸의 실제 높이(미터) */
+var SIZE=0.68;                 /* 그림 한 칸의 실제 높이(미터) */
 var HALL={x1:-11.4,x2:11.7,z1:0.75,z2:2.25};
 
 var C={floor:1,x:-4.2,z:1.7,room:null,mode:'sit',path:[],timer:4,dir:1,phase:0,away:0,
@@ -40,6 +40,7 @@ function build(){
   M.blob=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false,fog:false,toneMapped:false}));
   M.blob.rotation.x=-Math.PI/2; M.blob.renderOrder=1; H.scene.add(M.blob);
   setFrame(C.frame);
+  C.spawn=true;
 }
 function setFrame(k){
   C.frame=k; if(!M.tex) return; var f=FR[k];
@@ -165,16 +166,36 @@ function purr(){
 }
 
 /* ---------- 매 장면 ---------- */
+function cue(t){ var c=document.getElementById('sceneCue'); if(c) c.textContent=t; }
+/* 집에 들어오면 고양이가 내 앞 복도에 마중 나와 앉아 있다 */
+function spawnNear(){
+  C.floor=pfloor(); C.room=null; C.path=[];
+  var fx=Math.sin(H.yaw||0), fz=Math.cos(H.yaw||0);
+  C.x=Math.max(HALL.x1,Math.min(HALL.x2,H.pos.x+fx*1.8+fz*0.7)); C.z=Math.max(HALL.z1,Math.min(HALL.z2,H.pos.z+fz*1.8-fx*0.7));
+  if(Math.hypot(C.x-H.pos.x,C.z-H.pos.z)<1.1) C.x=Math.max(HALL.x1,Math.min(HALL.x2,C.x+1.2));
+  C.mode='sit'; C.timer=rnd(8,14); C.meowT=1.5; C.near=false;
+}
+/* 내가 방에 들어가면 잠시 뒤 고양이도 따라 들어온다(다른 층이면 그 층 복도에서 나타나 들어온다) */
+function follow(id){
+  var p=PLAN[id]; if(!p) return;
+  if(C.floor!==p.floor){ C.floor=p.floor; C.room=null; C.x=Math.max(HALL.x1,Math.min(HALL.x2,p.doorX+(Math.random()<0.5?-1.6:1.6))); C.z=1.6; }
+  var ux=H.pos.x-p.cx, t={x:H.pos.x-Math.sign(ux||1)*0.9,z:Math.min(9.6,H.pos.z+0.9)};
+  t=inRoomSpot(id,t);
+  C.path=pathTo(t,id); C.speed=0.8; C.mode='walk'; C.comeIn=id;
+}
 function step(dt){
   if(!M.mesh||!H.pos) return;
+  if(C.spawn){ C.spawn=false; spawnNear(); C.lastZone=H.zone; }
+  if(H.zone!==C.lastZone){ C.lastZone=H.zone; C.comeT=PLAN[H.zone]&&C.room!==H.zone?2.2:0; }
+  if(C.comeT>0){ C.comeT-=dt; if(C.comeT<=0&&PLAN[H.zone]&&C.room!==H.zone) follow(H.zone); }
   var pf=pfloor(), dp=Math.hypot(H.pos.x-C.x,H.pos.z-C.z), same=pf===C.floor;
   if(!same&&H.floor!=='stair'){ C.away+=dt; if(C.away>2.5){ C.away=0; teleport(); } } else C.away=0;
   C.meowT-=dt; C.purr=Math.max(0,C.purr-dt);
   if(C.path.length){
     var w=C.path[0], dx=w.x-C.x, dz=w.z-C.z, d=Math.hypot(dx,dz);
     /* 나에게 너무 가까워지면 그 자리에서 멈춰 앉는다 */
-    if(same&&dp<0.8&&C.speed>0.6){ C.path=[]; C.mode='sit'; C.timer=rnd(6,12); }
-    else if(d<0.06){ C.path.shift(); if(!C.path.length){ updRoom(); rest(); } }
+    if(same&&dp<0.8&&C.speed>0.6){ C.path=[]; C.mode='sit'; C.timer=rnd(6,12); updRoom(); if(C.comeIn){ cue('헬렌의 고양이가 따라 들어왔어요'); C.comeIn=null; } }
+    else if(d<0.06){ C.path.shift(); if(!C.path.length){ updRoom(); if(C.comeIn&&C.room===C.comeIn&&H.zone===C.comeIn){ C.mode='sit'; C.timer=rnd(10,18); C.meowT=0; C.near=false; cue('헬렌의 고양이가 따라 들어왔어요'); } else rest(); C.comeIn=null; } }
     else { var st=Math.min(d,C.speed*dt); C.x+=dx/d*st; C.z+=dz/d*st; C.hx=dx/d; C.hz=dz/d; C.phase+=st/0.11; C.mode='walk'; if(Math.abs(C.z-3.1)<0.6) updRoom(); }
   } else {
     C.timer-=dt;

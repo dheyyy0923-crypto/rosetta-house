@@ -132,7 +132,11 @@ function gardenView(id){
     if(pl.material!==M){ pl.userData.paint=pl.material; pl.material=M; }
     var p=PLAN[id], wallX=p.cx-p.half, P=H.winCam, C=H.camera;
     P.fov=C.fov; P.aspect=C.aspect; P.near=0.05; P.far=140; P.updateProjectionMatrix();
-    P.position.copy(C.position); P.position.x+=EDGE-wallX; P.quaternion.copy(C.quaternion); P.updateMatrixWorld(true);
+    P.position.copy(C.position); P.position.x+=EDGE-wallX; P.quaternion.copy(C.quaternion);
+    /* 어느 방 창문이든 높은 곳에서 정원 전체를 내려다보는 풍경: 눈을 9m 위로 올리고 아래로 숙인다.
+       창 안에는 하늘이나 집 대신 정원만 가득 보인다 */
+    P.position.y=9.2; P.position.x=Math.min(P.position.x,EDGE-0.6); P.rotateX(-0.82);
+    P.updateMatrixWorld(true);
     var vis=G.g.visible, L=H.lights||{}, hemi=L.hemi, amb=L.amb, hi=hemi?hemi.intensity:0, ai=amb?amb.intensity:0, gd=H.guide&&H.guide.visible, mk=H.marker&&H.marker.visible, cp=R.clippingPlanes;
     G.g.visible=true; if(hemi) hemi.intensity=Math.max(hi*1.6,0.95); if(amb) amb.intensity=Math.max(ai,0.35); if(H.guide) H.guide.visible=false; if(H.marker) H.marker.visible=false;
     R.clippingPlanes=H.winClip;
@@ -161,7 +165,7 @@ if(typeof toggleWindow==='function'){
     var r=_tw.apply(this,arguments), w=H.windows&&H.windows[id];
     if(H.gl&&w&&w.state===2&&PLAN[id]&&typeof setPath==='function'){
       var p=PLAN[id]; setPath([{x:p.cx-p.half+0.72,z:7.9}],-Math.PI/2,-0.06);
-      var cue=document.getElementById('sceneCue'); if(cue) cue.textContent='창가에 섰어요. 밖에 정원이 보여요. 화면을 밀어 둘러보세요';
+      var cue=document.getElementById('sceneCue'); if(cue) cue.textContent='창가에 섰어요. 높은 곳에서 정원을 내려다봐요. 화면을 밀어 둘러보세요';
     }
     return r;
   };
