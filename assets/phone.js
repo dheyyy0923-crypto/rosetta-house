@@ -62,6 +62,7 @@ window.addEventListener('popstate',function(){
 /* ---------- 3. 첫 화면: 집 안으로, 정원으로 ---------- */
 function roomIdx(id){ for(var i=0;i<ROOMS.length;i++) if(ROOMS[i].id===id) return i; return 0; }
 function openGarden(el){
+  if(IN_FRAME&&!window.__fullTried&&goFull('garden',function(){ window.__fullTried=true; openGarden(el); setTimeout(function(){ window.__fullTried=false; },1200); })) return;
   openRoom(roomIdx('understand'),el);
   if(typeof hideHouseIntro==='function'&&typeof introDone!=='undefined'&&introDone) hideHouseIntro();
   H.floor=1; H.zoneFloor=1; H.pos={x:-10.4,z:1.5}; H.yaw=-Math.PI/2; H.pitch=0;
@@ -282,5 +283,24 @@ if(typeof camStart==='function'&&typeof camOn==='function'){
     return _cst.apply(this,arguments);
   };
 }
+/* ---------- 마음숲 틀 안에서는 집을 새 창 전체 화면으로 ----------
+   서사분석실 틀 안의 작은 창 대신, 집으로 들어가는 버튼을 누르면 로제타의 집을 새 창에 통째로 연다.
+   새 창이 막히면 화면 전체를 이 집으로 바꾸고, 그것도 막히면 예전처럼 틀 안에서 연다 */
+function goFull(where,fb){
+  var u=location.origin+location.pathname+'?enter='+encodeURIComponent(where||'house'), w=null;
+  try{ w=window.open(u,'_blank'); }catch(e){ w=null; }
+  if(w){ try{ w.opener=null; }catch(e){} return true; }
+  try{ window.top.location.href=u; }catch(e){ return false; }
+  /* 화면 바꾸기가 조용히 막혔으면 잠시 뒤 틀 안에서라도 연다 */
+  if(fb) setTimeout(function(){ if(document.visibilityState!=='hidden') fb(); },900);
+  return true;
+}
+window.goFull=goFull;
+if(IN_FRAME&&typeof openRoom==='function'){ var _orF=openRoom; openRoom=function(i){ var ov=document.getElementById('roomOverlay'); if(ov&&ov.hidden&&!window.__fullTried){ var r=ROOMS[i], me=this, args=arguments; window.__fullTried=true; setTimeout(function(){ window.__fullTried=false; },1200); if(goFull(r?r.id:'house',function(){ window.__fullTried=true; _orF.apply(me,args); setTimeout(function(){ window.__fullTried=false; },1200); })) return; } return _orF.apply(this,arguments); }; }
+if(IN_FRAME){ Array.prototype.forEach.call(document.querySelectorAll('a[href="#rooms"]'),function(a){ a.addEventListener('click',function(e){ if(goFull('house')){ e.preventDefault(); } }); }); }
+/* 새 창으로 열렸을 때: 누른 곳(집, 방, 정원)으로 바로 들어간다 */
+(function(){ var m=/[?&]enter=([^&]+)/.exec(location.search); if(!m||IN_FRAME) return; var where=decodeURIComponent(m[1]);
+  try{ history.replaceState(history.state,'',location.pathname); }catch(e){}
+  setTimeout(function(){ try{ if(where==='garden') openGarden(null); else { var i=-1; for(var k=0;k<ROOMS.length;k++) if(ROOMS[k].id===where) i=k; openRoom(i>=0?i:roomIdx('understand'),null); } }catch(e){} },350); })();
 if(typeof closeRoom==='function'){ var _cr=closeRoom; closeRoom=function(){ var r=_cr.apply(this,arguments); if(!FROMPOP&&HD>0) hdrop(HD); return r; }; }
 })();
