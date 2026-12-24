@@ -24,3 +24,12 @@ GitHub Pages로 공개되고, 마음숲 서사분석실(https://mindnarrative.kr
 - Firebase 쪽(익명 로그인 켜기, 규칙 게시)이 안 되어 있으면 '곧 열려요'로 조용히 남습니다.
 - 집주인 관리: 사이트 주소 뒤에 ?host=1 을 붙여 틀 밖에서 열고 구글로 들어가면 숨기기·지우기·이상해요 수가 보입니다.
 - 다음 단계(차 함께 마시기, 물모래 함께)는 window.TOGETHER(로그인)와 housePresence를 이어서 붙입니다.
+
+## 찻자리 채팅창 (assets/teachat.js, 2026-12-24)
+- 이해방 '함께 차 마시기' 안, 따르기 단추 아래에 채팅창이 있습니다. 손님에 따라 달라집니다.
+- 헬렌: '헬렌의 걸음마'를 잇는 자리. teachat.js 맨 위 HELEN_WALK.endpoint 에 https 주소를 넣으면 이어집니다
+  (POST {model, messages, stream:false} → {reply} 또는 OpenAI/Ollama 형식 대답). 또는 HELEN_WALK.reply=function(messages){...}.
+  이어지기 전에는 건넨 말과 '내가 가르친 대답'이 이 폰에 모이고(가르침 노트), JSONL 파일로 내려받을 수 있습니다.
+- 오늘의 나 · 어린 시절의 나 · 보고 싶은 사람: 나와 손님의 말을 번갈아 적는 채팅(이 폰에만).
+- 친구 자리 비워 두기: 6자리 찻자리 번호로 친구와 실시간 채팅, 끝말잇기·가위바위보·차 한 잔 건네기.
+  together.js 별명 로그인을 쓰고, Firestore houseTea/{번호}, houseTea/{번호}/msgs 에 남습니다. 규칙은 firebase/firestore.rules.

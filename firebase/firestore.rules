@@ -61,5 +61,41 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
+
+    // ---------- 로제타의 집: 이해방 찻자리 (친구와 채팅) ----------
+    // 찻자리 번호(6자리)를 아는 사람만 들어옵니다. 번호 목록은 아무도 못 봅니다.
+    match /houseTea/{room} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && room.matches('[1-9][0-9]{5}')
+        && request.resource.data.keys().hasOnly(['uid','nick','kind','open','at'])
+        && request.resource.data.uid == request.auth.uid
+        && text(request.resource.data.nick, 12)
+        && text(request.resource.data.kind, 8)
+        && request.resource.data.open == true
+        && request.resource.data.at == request.time;
+      allow update: if signedIn()
+        && (resource.data.uid == request.auth.uid || isHost())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open'])
+        && request.resource.data.open is bool;
+      allow delete: if isHost();
+
+      match /msgs/{m} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && get(/databases/$(database)/documents/houseTea/$(room)).data.open == true
+          && request.resource.data.keys().hasOnly(['uid','nick','type','t','r','p','at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.at == request.time
+          && text(request.resource.data.nick, 12)
+          && request.resource.data.type in ['msg','join','leave','tea','word','game','end','rps']
+          && text(request.resource.data.get('t', ''), 100)
+          && text(request.resource.data.get('r', ''), 40)
+          && (!('p' in request.resource.data) || (request.resource.data.p is int && request.resource.data.p >= 0 && request.resource.data.p <= 2));
+        allow delete: if signedIn()
+          && (resource.data.uid == request.auth.uid || isHost()
+              || get(/databases/$(database)/documents/houseTea/$(room)).data.uid == request.auth.uid);
+      }
+    }
   }
 }

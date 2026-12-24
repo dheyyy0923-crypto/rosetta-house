@@ -466,4 +466,6 @@ if(document.getElementById('diaryFinish')) addHangButton();
 if(document.getElementById('gardenBar')) addGardenButtons();
 if(HOST_MODE) start();
 T.open={wall:openWall,people:openPeople,start:start};
+/* 찻자리 채팅(teachat.js)이 같은 별명을 씁니다 */
+T.nick=myNick; T.newNick=function(){ ME.nick=randNick(); saveMe(); if(P.on) writePresence(true); refresh(); return ME.nick; };
 })();
