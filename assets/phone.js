@@ -178,7 +178,9 @@ function pickVoice(){
   var male=/minsu|injoon|jinho|hyunsu|male|남성|남자/i, fem=/yuna|유나|sora|소라|heami|sunhi|선희|jimin|female|여성|여자|google/i;
   var good=ko.filter(function(v){ return fem.test(v.name)&&!male.test(v.name)||/female/i.test(v.name); });
   var any=ko.filter(function(v){ return !male.test(v.name); });
-  return good[0]||any[0]||ko[0];
+  /* 폰에 내려받은 고품질 목소리(아이폰 '프리미엄·향상된' 유나 등)가 있으면 그 목소리를 먼저: 훨씬 사람처럼 들린다 */
+  var hq=/premium|프리미엄|enhanced|향상|고품질|natural|neural/i, best=good.filter(function(v){ return hq.test(v.name); })[0]||any.filter(function(v){ return hq.test(v.name); })[0];
+  return best||good[0]||any[0]||ko[0];
 }
 if(SS){ TALK.voice=pickVoice(); try{ SS.addEventListener('voiceschanged',function(){ TALK.voice=pickVoice(); }); }catch(e){} }
 /* 아이폰은 첫 말을 터치 안에서 해야 그 뒤에도 말할 수 있다 */
@@ -208,7 +210,7 @@ function speak(t,then){
   caption(t);
   if(!TALK.on||!SS){ TALK.timer=setTimeout(then||function(){},9000); return; }
   try{
-    SS.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(TALK.voice) u.voice=TALK.voice; u.rate=0.86; u.pitch=1.1; u.volume=1;
+    SS.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(TALK.voice) u.voice=TALK.voice; u.rate=0.94; u.pitch=1.0; u.volume=1;
     var done=false; function fin(){ if(done) return; done=true; TALK.saying=false; duck(false); clearTimeout(TALK.timer); TALK.timer=setTimeout(then||function(){},8500); }
     u.onstart=function(){ TALK.saying=true; duck(true); }; u.onend=fin; u.onerror=fin;
     SS.speak(u);
