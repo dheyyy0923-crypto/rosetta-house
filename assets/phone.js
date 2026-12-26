@@ -293,9 +293,9 @@ if(typeof camStart==='function'&&typeof camOn==='function'){
    서사분석실 틀 안의 작은 창 대신, 집으로 들어가는 버튼을 누르면 로제타의 집을 새 창에 통째로 연다.
    새 창이 막히면 화면 전체를 이 집으로 바꾸고, 그것도 막히면 예전처럼 틀 안에서 연다 */
 function goFull(where,fb){
-  var u=location.origin+location.pathname+'?enter='+encodeURIComponent(where||'house'), w=null;
+  var u=location.origin+location.pathname+'?enter='+encodeURIComponent(where||'house')+(window.__bgmQuiet&&window.__bgmQuiet()?'&quiet=1':''), w=null;
   try{ w=window.open(u,'_blank'); }catch(e){ w=null; }
-  if(w){ try{ w.opener=null; }catch(e){} return true; }
+  if(w){ if(window.__bgmHandOver) window.__bgmHandOver(w); try{ w.opener=null; }catch(e){} return true; }
   try{ window.top.location.href=u; }catch(e){ return false; }
   /* 화면 바꾸기가 조용히 막혔으면 잠시 뒤 틀 안에서라도 연다 */
   if(fb) setTimeout(function(){ if(document.visibilityState!=='hidden') fb(); },900);

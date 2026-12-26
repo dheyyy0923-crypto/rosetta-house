@@ -345,11 +345,49 @@ var SAND_FRAG=[
 ' col*=1.-.10*smoothstep(.35,.95,length((p/uRes-.5)*1.25));}',
 ' col=col/(1.+col*.16);col=pow(clamp(col,0.,1.),vec3(1./2.2));col+=(hs(gl_FragCoord.xy)-.5)*.008;o=vec4(col,1.);}'
 ].join('\n');
+/* 메모리가 모자라면 브라우저가 그림판을 꺼 버린다. 꺼진 그림판은 다시 쓸 수 없으니 새것으로 바꿔 끼운다.
+   만들던 모래(S.d)는 그대로 있어 이어서 놀 수 있다 */
+function sandNewCanvas(){
+  var c=document.getElementById('sandCanvas'); if(!c) return null; var n=c.cloneNode(false); delete n.dataset.bound; n.width=c.width; n.height=c.height;
+  c.parentNode.replaceChild(n,c); SAND.pt={}; SAND.gl=null; SAND.glc=null;
+  var cl=document.getElementById('sandClose'),keep=cl&&cl.onclick; bindSandCanvas(); if(keep) cl.onclick=keep; SAND.dirty=true; return n;
+}
+function sandDropGL(){ var gl=SAND.gl; SAND.gl=null; SAND.glc=null; if(gl) try{ var x=gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }catch(e){} }
 function sandGL(){
-  var c=document.getElementById('sandCanvas'); if(!c) return null;
-  if(SAND.gl&&SAND.glc===c) return SAND.gl;
-  var gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
-  if(!gl) return null;
+  var c=document.getElementById('sandCanvas'); if(!c||SAND.soft) return null;
+  if(SAND.gl&&SAND.glc===c&&!SAND.gl.isContextLost()) return SAND.gl;
+  if(SAND.gl&&SAND.glc!==c) sandDropGL();
+  if(SAND.gl){ SAND.lost=(SAND.lost||0)+1; c=sandNewCanvas(); }
+  var gl=null;
+  if((SAND.lost||0)<3) for(var i=0;i<2&&!gl;i++){
+    try{ gl=sandMakeGL(c,i?'default':'high-performance'); }catch(e){ gl=null; }
+    if(!gl){ if(typeof pxFree==='function') pxFree(); c=sandNewCanvas(); }
+  }
+  if(!gl){ SAND.soft=true; if(SAND.lost>=3) c=sandNewCanvas(); SAND.dirty=true; }
+  return gl;
+}
+/* 가벼운 그림 방식: 그래픽 장치 없이도 모래 높이로 빛과 그늘을 칠한다 */
+function sandDraw2D(){
+  var S=SAND,c=document.getElementById('sandCanvas'); if(!c||!S.d) return; var g=c.getContext('2d'); if(!g) return;
+  var gw=S.gw,gh=S.gh,d=S.d,b=S._b; if(!b||b.width!==gw||b.height!==gh){ b=S._b=document.createElement('canvas'); b.width=gw; b.height=gh; S._bg=b.getContext('2d'); S._bi=S._bg.createImageData(gw,gh); S._gr=new Float32Array(gw*gh); for(var q=0;q<gw*gh;q++) S._gr[q]=0.93+Math.random()*0.14; }
+  var p=S._bi.data,tone=SAND_TONES[0]; SAND_TONES.forEach(function(t){ if(t.id===S.tone) tone=t; });
+  var L=SAND_LIGHT[typeof currentPhase==='function'?currentPhase():'낮']||SAND_LIGHT['낮'],lm=(L.k[0]+L.k[1]+L.k[2])/3.5,hx=parseInt(tone.css.slice(1),16),R=(hx>>16)*0.95,G=(hx>>8&255)*0.95,B=(hx&255)*0.95,kr=1+(L.k[0]/L.k[1]-1)*0.2,kb=1+(L.k[2]/L.k[1]-1)*0.2;
+  for(var y=0;y<gh;y++) for(var x=0;x<gw;x++){
+    var i=y*gw+x,k=i*4,h=d[k],wet=Math.min(1,d[k+1]),wa=d[k+2],l=x?d[k-4]:h,u=y?d[k-gw*4]:h,r=x<gw-1?d[k+4]:h,dn=y<gh-1?d[k+gw*4]:h;
+    var s=1.06+((r-l)*-0.62+(dn-u)*-0.55)*-0.17; s=(s<0.42?0.42:s>1.55?1.55:s)*S._gr[i]*(1-0.42*wet)*(0.86+Math.min(0.22,h*0.016))*(0.62+0.38*lm);
+    var cr=R*s*kr,cg=G*s,cb=B*s*kb,f=h<1.1?1-h/1.1:0; if(f>0){ cr+=(74*lm-cr)*f; cg+=(140*lm-cg)*f; cb+=(182*lm-cb)*f; }
+    if(wa>0.05){ var a=Math.min(0.72,wa*0.34),hi=Math.max(0,(wa-(x?d[k-2]:wa))*40); cr+=(96*lm+hi-cr)*a; cg+=(158*lm+hi-cg)*a; cb+=(186*lm+hi-cb)*a; }
+    p[k]=cr; p[k+1]=cg; p[k+2]=cb; p[k+3]=255; }
+  S._bg.putImageData(S._bi,0,0);
+  var W=c.width,H2=c.height,F=S.frame*S.dpr,wd=g.createLinearGradient(0,0,0,H2); wd.addColorStop(0,'#a97c50'); wd.addColorStop(0.5,'#966a40'); wd.addColorStop(1,'#84592f'); g.fillStyle=wd; g.fillRect(0,0,W,H2);
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(b,F,F,W-F*2,H2-F*2);
+  var sh=g.createLinearGradient(0,F,0,F+14*S.dpr); sh.addColorStop(0,'rgba(50,28,10,.42)'); sh.addColorStop(1,'rgba(50,28,10,0)'); g.fillStyle=sh; g.fillRect(F,F,W-F*2,14*S.dpr);
+  sh=g.createLinearGradient(F,0,F+14*S.dpr,0); sh.addColorStop(0,'rgba(50,28,10,.42)'); sh.addColorStop(1,'rgba(50,28,10,0)'); g.fillStyle=sh; g.fillRect(F,F,14*S.dpr,H2-F*2);
+}
+function sandMakeGL(c,pw){
+  var gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:pw});
+  if(!gl||gl.isContextLost()) return null;
+  c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); if(SAND.glc===c) SAND.dirty=true; });
   function sh(t,src){ var s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
   var p=gl.createProgram();
@@ -367,7 +405,7 @@ var SAND_LIGHT={
  '새벽':{k:[0.92,0.86,0.92],a:[0.40,0.44,0.54]},'아침':{k:[1.22,1.10,0.92],a:[0.52,0.52,0.52]},
  '낮':{k:[1.26,1.20,1.08],a:[0.56,0.57,0.58]},'저녁':{k:[1.16,0.86,0.62],a:[0.44,0.38,0.40]},'밤':{k:[1.04,0.80,0.54],a:[0.33,0.31,0.34]}};
 function sandDraw(){
-  var S=SAND, gl=sandGL(); if(!gl||!S.d) return;
+  var S=SAND; if(!S.d) return; var gl=sandGL(); if(!gl){ sandDraw2D(); return; }
   var c=S.glc,u=S.u;
   if(S.texNew){ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,S.gw,S.gh,0,gl.RGBA,gl.FLOAT,S.d); S.texNew=false; }
   else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,S.gw,S.gh,gl.RGBA,gl.FLOAT,S.d);
@@ -583,12 +621,12 @@ function sandFrame(now){
   var dt=Math.min(0.05,(now-S.last)/1000||0.016); S.last=now; if(!S.d) return;
   sandApply(dt); sandSweepStep(dt); sandStep();
   var watery=false; if(S.tick%20===0){ for(var k=2;k<S.d.length;k+=68) if(S.d[k]>0.1){watery=true;break;} S.watery=watery; }
-  if(S.dirty||S.texNew||S.watery){ sandDraw(); S.dirty=false; }
+  if(S.dirty||S.texNew||S.watery||(S.gl&&S.gl.isContextLost())){ sandDraw(); S.dirty=false; }
   sandOverlay(dt);
 }
 function sizeSandCanvas(){
   var wrap=document.getElementById('sandWrap'),c=document.getElementById('sandCanvas'),o=document.getElementById('sandOver'); if(!wrap||!c) return;
-  var w=wrap.clientWidth,h=wrap.clientHeight; if(w<40||h<40) return; var S=SAND; S.dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=wrap.clientWidth,h=wrap.clientHeight; if(w<40||h<40) return; var S=SAND; S.dpr=Math.min(window.devicePixelRatio||1,2,Math.max(1,Math.sqrt(3000000/(w*h)))); if(S.soft) S.dpr=1;
   [c,o].forEach(function(e){ var W=Math.round(w*S.dpr),Hh=Math.round(h*S.dpr); if(e.width!==W||e.height!==Hh){ e.width=W; e.height=Hh; } });
   var first=!S.stick.x; sandAlloc(w,h); if(first||S.stick.x>w||S.stick.y>h){ S.stick.x=w*0.56; S.stick.y=h*0.66; } S.dirty=true;
 }
@@ -596,17 +634,18 @@ function openSand(){
   var panel=document.getElementById('sandPanel'); if(!panel) return;
   toggleDrawer(false); resetZoom(); panel.hidden=false; SAND.open=true; document.body.classList.add('sanding'); SAND.pt={}; SAND.hover=null; SAND.drops=[]; SAND.grains=[]; SAND.rings=[];
   setSandTool(SAND.tool); sizeSandCanvas(); SAND.texNew=true; SAND.last=performance.now(); cancelAnimationFrame(SAND.raf);
-  if(!sandGL()){ sandHint('이 기기에서는 모래판을 그릴 수 없어요. 브라우저를 최신으로 바꾼 뒤 다시 열어 보세요'); return; }
+  /* 모래 놀이를 하는 동안 집 화면과 다른 놀이가 쓰던 메모리를 돌려준다. 방으로 돌아가면 저절로 다시 만든다 */
+  if(typeof pxFree==='function') pxFree(); if(typeof H!=='undefined'&&H.gl&&!H.lost) try{ if(H.paintRT) H.paintRT.dispose(); }catch(e){}
   SAND.raf=requestAnimationFrame(sandFrame);
 }
 function closeSand(){
   var panel=document.getElementById('sandPanel'); if(panel) panel.hidden=true;
-  if(SAND.open&&SAND.gl&&SAND.d){ sandDraw(); sandToTable(); }
+  if(SAND.open&&SAND.d){ sandDraw(); sandToTable(); }
   SAND.open=false; document.body.classList.remove('sanding'); cancelAnimationFrame(SAND.raf); if(SAND.sg) SAND.sg.gain.setTargetAtTime(0,SAND.ac.currentTime,0.02);
 }
 /* 내가 만든 모래가 방 안 물모래 탁자에도 그대로 놓인다 */
 function sandToTable(){
-  var c=SAND.glc; if(!c||!c.width) return; var t=SAND.table||(SAND.table=document.createElement('canvas')); t.width=1024; t.height=624;
+  var c=document.getElementById('sandCanvas'); if(!c||!c.width) return; var t=SAND.table||(SAND.table=document.createElement('canvas')); t.width=1024; t.height=624;
   var g=t.getContext('2d'), f=SAND.frame*SAND.dpr, w=c.width-f*2,h=c.height-f*2, tall=h>w; g.save();
   if(tall){ g.translate(512,312); g.rotate(-Math.PI/2); var s=Math.max(1024/h,624/w); g.drawImage(c,f,f,w,h,-w*s/2,-h*s/2,w*s,h*s); }
   else { var s2=Math.max(1024/w,624/h); g.drawImage(c,f,f,w,h,512-w*s2/2,312-h*s2/2,w*s2,h*s2); }

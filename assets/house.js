@@ -359,12 +359,17 @@ applyTimeWeather=function(){
 };
 
 /* ---------- 화면 그리기 ---------- */
+/* 집 그림을 열 수 없는 기기에서도 그림이 가벼운 놀이는 바로 연다 */
+function noGlPlays(stage){ var d=document.createElement('div'); d.id='noGlPlays'; d.className='nogl-plays'; d.innerHTML='<p>지금은 기기의 메모리가 모자라 집 안을 펼치지 못했어요. 놀이는 여기서 바로 할 수 있어요.</p>'; [['sense','물모래 놀이'],['emotion','감정 그림일기']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o[1]; b.onclick=function(){ openPlay(o[0]); }; d.appendChild(b); }); var r=document.createElement('button'); r.type='button'; r.textContent='집 다시 펼치기'; r.onclick=function(){ H.fails=0; H.low=true; initGL(); updateZone(true); }; d.appendChild(r); stage.appendChild(d); }
 initGL=function(){
   disposeGL(); var stage=document.getElementById('stage'); H.gl=false;
-  try{ H.renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'}); }catch(e){ stage.classList.add('no-gl'); return; }
+  H.lost=0; var old=document.getElementById('noGlPlays'); if(old) old.remove();
+  try{ H.renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:H.low?'default':'high-performance'}); }catch(e){ stage.classList.add('no-gl'); noGlPlays(stage); return; }
+  /* 메모리가 모자라 브라우저가 화면을 꺼 버리면, 가벼운 설정으로 스스로 다시 짓는다 */
+  H.renderer.domElement.addEventListener('webglcontextlost',function(e){ if(!H.renderer||H.renderer.domElement!==this) return; e.preventDefault(); H.lost=performance.now(); H.low=true; H.rs=0.7; H.fails=(H.fails||0)+1; });
   H.gl=true; stage.classList.remove('no-gl'); var R=H.renderer; R.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); R.outputColorSpace=THREE.LinearSRGBColorSpace; R.toneMapping=THREE.NoToneMapping; R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFShadowMap; R.shadowMap.autoUpdate=false;
   stage.insertBefore(R.domElement,stage.firstChild); H.scene=new THREE.Scene(); H.camera=new THREE.PerspectiveCamera(62,1,0.06,70);
-  H.paintRT=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType,samples:4}); H.paintScene=new THREE.Scene(); H.paintCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  H.paintRT=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType,samples:H.low?0:4}); H.paintScene=new THREE.Scene(); H.paintCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3)); geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,0,2,0,0,2]),2));
   H.paintMat=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:H.paintRT.texture},resolution:{value:new THREE.Vector2(2,2)},time:{value:0},ex:{value:1},sat:{value:1.1},brush:{value:0}},depthTest:false,depthWrite:false,toneMapped:false,
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -380,9 +385,10 @@ initGL=function(){
 };
 function sizeRT(){ if(!H.paintRT||!H.stageW) return; var pr=Math.min(window.devicePixelRatio||1,1.75)*(H.rs||1),w=Math.max(2,Math.floor(H.stageW*pr)),h=Math.max(2,Math.floor(H.stageH*pr)); H.paintRT.setSize(w,h); H.paintMat.uniforms.resolution.value.set(w,h); }
 var _rgl=resizeGL; resizeGL=function(){ _rgl(); if(H.gl) sizeRT(); };
-var _dgl=disposeGL; disposeGL=function(){ if(H.envRT){ H.envRT.dispose(); H.envRT=null; } H.sun=null; _dgl(); };
+var _dgl=disposeGL; disposeGL=function(){ var gone=H.renderer; if(gone) setTimeout(function(){ try{ gone.forceContextLoss(); }catch(e){} },0); if(H.envRT){ H.envRT.dispose(); H.envRT=null; } H.sun=null; _dgl(); };
 frameGL=function(now){
   H.raf=requestAnimationFrame(frameGL); if(!H.gl||overlay.hidden) return;
+  if(H.lost){ if(SAND.open||window.__petOpen||document.querySelector('.play-panel:not([hidden])')||now-H.lost<900) return; if(H.fails>3){ var sg=document.getElementById('stage'); disposeGL(); sg.classList.add('no-gl'); noGlPlays(sg); return; } initGL(); updateZone(true); return; }
   if(SAND.open||window.__petOpen||document.querySelector('.play-panel:not([hidden])')){ H.lastT=now; return; }
   var raw=(now-H.lastT)/1000||0.016,dt=Math.min(0.05,raw),t=now/1000; H.lastT=now; H.avg=(H.avg||0.016)*0.96+Math.min(0.2,raw)*0.04; H.fc=(H.fc||0)+1; if(H.fc>70){ H.fc=0; var rs=H.rs||1; if(H.avg>0.024&&rs>0.55) rs=Math.max(0.55,rs-0.15); else if(H.avg<0.0175&&rs<1) rs=Math.min(1,rs+0.1); if(rs!==H.rs){ H.rs=rs; sizeRT(); } } var ox=H.pos.x,oz=H.pos.z; if(H.ghost>0) H.ghost-=dt;
   if(H.path.length){

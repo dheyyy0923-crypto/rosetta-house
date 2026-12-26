@@ -114,7 +114,7 @@ function bindSenses(){
     head.insertBefore(mb,close); mb.onclick=function(){ openPlay('senses'); };
   }
   if(close){ close.onclick=function(){ var played=SENSE.played; closeSand(); if(played){ SENSE.played=false; openPlay('senses'); sensesHint('물모래 놀이, 어땠나요? 몸이 느낀 것을 짧게 적어 보세요. 적지 않으려면 닫기를 눌러요'); } }; }
-  var sc=document.getElementById('sandCanvas'); if(sc&&!sc.dataset.memo){ sc.dataset.memo='1'; sc.addEventListener('pointerdown',function(){ SENSE.played=true; }); }
+  var sc=document.getElementById('sandWrap'); if(sc&&!sc.dataset.memo){ sc.dataset.memo='1'; sc.addEventListener('pointerdown',function(){ SENSE.played=true; },true); }
   renderSensesBook();
 }
 

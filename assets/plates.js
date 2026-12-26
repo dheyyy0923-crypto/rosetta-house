@@ -95,6 +95,7 @@ function plBoardTex(id){
   });
 }
 function plBuild(){
+  window.__platesEnv=function(){ if(PL.s) PL.s.environment=pxEnv(); };
   var S=PL.s=new THREE.Scene(); S.environment=pxEnv(); S.environmentIntensity=0.72;
   PL.cam=new THREE.PerspectiveCamera(36,1,0.1,80); var bg=pxLin('#d6d9e6'); S.background=bg; S.fog=new THREE.Fog(bg,16,34);
   var L=new THREE.DirectionalLight(pxLin('#fff3dc'),3.0); L.position.set(-5,10,5); L.castShadow=true; L.shadow.mapSize.set(1536,1536); L.shadow.radius=4; L.shadow.normalBias=0.03; var c=L.shadow.camera; c.left=c.bottom=-8; c.right=c.top=8; c.far=28; S.add(L);
