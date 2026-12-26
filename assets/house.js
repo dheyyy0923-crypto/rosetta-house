@@ -405,6 +405,7 @@ function warmHouse(){
     setTimeout(function(){ if(H.renderer!==R) return; make(later); if(room==='sense'&&typeof sandPrewarm==='function') sandPrewarm(); wait(30000,function(){ H.gardenReady=true; H.warmAll=Math.round(performance.now()-t0); }); },250);
   });
 }
+var _plb=projectLabels; projectLabels=function(){ _plb(); var n=performance.now(); H.doorEls.forEach(function(o){ if(o.kind!=='play') return; if(o.room!==H.zone||o.el.style.display==='none'){ if(o.trail) o.trail=null; return; } var T=o.trail||(o.trail=[]); T.push([n,o.el._x,o.el._y]); while(T.length&&n-T[0][0]>600) T.shift(); }); };
 function sizeRT(){ if(!H.paintRT||!H.stageW) return; var pr=Math.min(window.devicePixelRatio||1,1.75)*(H.rs||1),w=Math.max(2,Math.floor(H.stageW*pr)),h=Math.max(2,Math.floor(H.stageH*pr)); H.paintRT.setSize(w,h); H.paintMat.uniforms.resolution.value.set(w,h); }
 var _rgl=resizeGL; resizeGL=function(){ _rgl(); if(H.gl) sizeRT(); };
 var _dgl=disposeGL; disposeGL=function(){ var gone=H.renderer; if(gone) setTimeout(function(){ try{ gone.forceContextLoss(); }catch(e){} },0); if(H.envRT){ H.envRT.dispose(); H.envRT=null; } H.sun=null; _dgl(); };
@@ -489,7 +490,10 @@ bindStageInput=function(){
     if(drag&&drag.id===e.pointerId){ if(performance.now()-drag.t>90) H.yawV=0; drag=null; H.dragging=false; } setTimeout(function(){H.dragMoved=false;},90);
     if(!was&&!dragged&&e.type==='pointerup'&&H.gl) tap(e);
   }
+  /* 걸어 들어가는 동안 이름표가 움직여 살짝 빗나가도, 방금 있던 자리를 누른 것이면 놀이를 연다 */
+  function nearPlay(e){ var r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,n=performance.now(); return H.doorEls.some(function(o){ return o.kind==='play'&&o.room===H.zone&&(o.trail||[]).some(function(p){ return n-p[0]<600&&Math.abs(p[1]-x)<85&&Math.abs(p[2]-y)<50; }); }); }
   function tap(e){
+    if(!H.moveMode&&nearPlay(e)){ openPlay(H.zone); return; }
     if(H.moveMode){ var mm=H.moveMode; H.moveMode=null; placeFromDrop(mm.zone,mm.it,mm.k,e.clientX,e.clientY); return; }
     var r=ray(e),T=[]; Object.keys(H.doors).forEach(function(id){ if(PLAN[id].floor===currentFloorNum()) T.push(H.doors[id].panel); }); var w=H.windows[H.zone]; if(w) T.push(w.curtainL,w.curtainR);
     var solid=[]; if(H.roomObjs[H.zone]) solid=r.intersectObjects(H.roomObjs[H.zone],true).filter(function(h){ return h.object.isMesh&&!h.object.material.transparent; });
