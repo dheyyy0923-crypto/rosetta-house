@@ -282,6 +282,10 @@ body.sanding .bgm-player,body.sanding .bgm-hint,body.sanding .bgm-list{display:n
 .play-controls{display:flex;flex-direction:column;gap:8px;max-height:48%;overflow-y:auto;overscroll-behavior:contain;padding:11px 14px calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,#00000030,#00000066);border-top:1px solid #e9b45f44}
 .play-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .play-row[hidden]{display:none}
+.house-warm{position:absolute;inset:0;z-index:6;overflow:hidden;background:#12261d;transition:opacity .45s}
+.house-warm img{width:100%;height:100%;object-fit:cover;display:block;opacity:.72}
+.house-warm p{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);margin:0;padding:12px 22px;border-radius:999px;background:#0e241be6;color:#ffe2a0;font-family:var(--serif);font-weight:900;font-size:16px;white-space:nowrap}
+.house-warm.bye{opacity:0;pointer-events:none}
 .nogl-plays{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:18px;border-radius:20px;background:#fbf5e6;color:#33271a;border:2px solid #d9ab58;text-align:center;word-break:keep-all;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 50px #000a}
 .nogl-plays p{margin:0 0 6px;font-size:14px;line-height:1.55}
 .nogl-plays button{min-height:46px;border-radius:999px;border:0;background:#2f6146;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
@@ -796,7 +800,7 @@ button,a,label,canvas,.stage,.play-stage,.sand-tools,.play-panel,#sandPanel{touc
 </div>
 
 <script src="assets/three.min.js"></script>
-<script src="assets/sand.js?v=1226a"></script>
+<script src="assets/sand.js?v=1226b"></script>
 <script>
 var ROOMS=[
 {id:"sense",name:"감각방",no:"一",color:"#c96f5e",pos:{l:17,t:33,w:21,h:20},
@@ -5884,8 +5888,10 @@ function frameGL(now){
   }
   projectLabels();
 }
+var CAN_TR='translate' in document.documentElement.style;
 function projectPoint(x,y,z,el,show){
-  if(!show){ el.style.display='none'; return; }
+  if(CAN_TR&&!el._tr){ el._tr=1; el.style.left='0'; el.style.top='0'; }
+  if(!show){ if(el.style.display!=='none') el.style.display='none'; return; }
   var v=new THREE.Vector3(x,y,z).project(H.camera);
   if(v.z>1||v.z<-1){ el.style.display='none'; return; }
   var px=(v.x*0.5+0.5)*(H.stageW||390);
@@ -5893,8 +5899,9 @@ function projectPoint(x,y,z,el,show){
   if(px<-90||px>(H.stageW||390)+90||py<-70||py>(H.stageH||700)+70){
     el.style.display='none'; return;
   }
-  el.style.display='';
-  el.style.left=px+'px'; el.style.top=py+'px';
+  if(el.style.display) el.style.display='';
+  var at=px.toFixed(1)+'px '+py.toFixed(1)+'px';
+  if(el._at!==at){ el._at=at; if(CAN_TR) el.style.translate=at; else { el.style.left=px+'px'; el.style.top=py+'px'; } }
 }
 function projectLabels(){
   if(!H.gl) return;
@@ -5916,7 +5923,7 @@ function projectLabels(){
       else projectPoint(2.1,6.9,-1.8,o.el,H.zone==='hall');
     }else if(o.kind==='garden'){
       var gdist=Math.sqrt(Math.pow(H.pos.x+12.8,2)+Math.pow(H.pos.z-1.5,2));
-      o.el.innerHTML=H.zone==='garden'?'정원문<small>집으로 돌아가기</small>':'정원문<small>정원으로 산책 가기</small>';
+      var gt=H.zone==='garden'?'정원문<small>집으로 돌아가기</small>':'정원문<small>정원으로 산책 가기</small>'; if(o.gt!==gt){ o.gt=gt; o.el.innerHTML=gt; }
       projectPoint(-12.8,3.15,1.5,o.el,(H.zone==='hall'&&f===1&&gdist<22)||H.zone==='garden');
     }else if(o.kind==='play'){
       var pp=PLAYS[o.room];
@@ -5941,7 +5948,10 @@ var PHASES={
  '저녁':{exposure:1.06,hemi:0.98,hemiSky:0xf2c49b,amb:0.62,point:11,paint:0xf6ddc0,bg:0x1c1c26,sky:['#3c3a63','#b45a6b','#f2a65a'],sun:0.8,sunColor:'#ff9a5c',heroFilter:'brightness(1.0) saturate(1.05)'},
  '밤':{exposure:1.02,hemi:0.74,hemiSky:0x8fa3c8,amb:0.46,point:14,paint:0xd8dcea,bg:0x0a141f,sky:['#0b1626','#1d2f4a','#33507a'],sun:0.24,sunColor:'#f4ecd8',heroFilter:'brightness(.98) saturate(1.0)'}
 };
-function kstParts(){
+var KST={t:0,v:null,f:null};
+/* 화면을 그릴 때마다 불리므로, 시각은 10초에 한 번만 새로 읽는다 */
+function kstParts(){ var n=Date.now(); if(!KST.v||n-KST.t>10000||n<KST.t){ KST.v=kstRead(); KST.t=n; } return KST.v; }
+function kstRead(){
   try{
     var parts=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',
       minute:'2-digit',hour12:false}).formatToParts(new Date());
@@ -6917,12 +6927,12 @@ applyTimeWeather();
 </script>
 
 
-<script src="assets/house.js?v=1226a"></script>
+<script src="assets/house.js?v=1226b"></script>
 <script src="assets/playfx.js?v=1226a"></script>
 <script src="assets/rooms.js?v=1226a"></script>
 <script src="assets/plates.js?v=1226a"></script>
-<script src="assets/garden.js?v=1223e"></script>
-<script src="assets/phone.js?v=1226a"></script>
+<script src="assets/garden.js?v=1226b"></script>
+<script src="assets/phone.js?v=1226b"></script>
 <script src="assets/cat.js?v=1224c"></script>
 <script src="assets/petcat.js?v=1224a"></script>
 <script src="assets/together.js?v=1224c"></script>
