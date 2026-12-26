@@ -5890,7 +5890,9 @@ function frameGL(now){
 }
 var CAN_TR='translate' in document.documentElement.style;
 function projectPoint(x,y,z,el,show){
-  if(CAN_TR&&!el._tr){ el._tr=1; el.style.left='0'; el.style.top='0'; }
+  if(!el._tr){ el._tr=1; if(CAN_TR){ el.style.left='0'; el.style.top='0'; } el.addEventListener('pointerdown',function(){ el._hold=performance.now(); }); }
+  /* 누르는 동안에는 이름표가 손끝에서 달아나지 않는다 */
+  if(show&&el._hold&&performance.now()-el._hold<700) return;
   if(!show){ if(el.style.display!=='none') el.style.display='none'; return; }
   var v=new THREE.Vector3(x,y,z).project(H.camera);
   if(v.z>1||v.z<-1){ el.style.display='none'; return; }
@@ -5900,6 +5902,7 @@ function projectPoint(x,y,z,el,show){
     el.style.display='none'; return;
   }
   if(el.style.display) el.style.display='';
+  el._x=px; el._y=py;
   var at=px.toFixed(1)+'px '+py.toFixed(1)+'px';
   if(el._at!==at){ el._at=at; if(CAN_TR) el.style.translate=at; else { el.style.left=px+'px'; el.style.top=py+'px'; } }
 }
@@ -6927,7 +6930,7 @@ applyTimeWeather();
 </script>
 
 
-<script src="assets/house.js?v=1226b"></script>
+<script src="assets/house.js?v=1226d"></script>
 <script src="assets/playfx.js?v=1226a"></script>
 <script src="assets/rooms.js?v=1226a"></script>
 <script src="assets/plates.js?v=1226a"></script>
