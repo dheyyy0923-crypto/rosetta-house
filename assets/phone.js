@@ -309,6 +309,8 @@ if(IN_FRAME){ Array.prototype.forEach.call(document.querySelectorAll('a[href="#r
 /* 새 창으로 열렸을 때: 누른 곳(집, 방, 정원)으로 바로 들어간다 */
 (function(){ var m=/[?&]enter=([^&]+)/.exec(location.search); if(!m||IN_FRAME) return; var where=decodeURIComponent(m[1]);
   try{ history.replaceState(history.state,'',location.pathname); }catch(e){}
-  setTimeout(function(){ try{ if(where==='garden') openGarden(null); else { var i=-1; for(var k=0;k<ROOMS.length;k++) if(ROOMS[k].id===where) i=k; openRoom(i>=0?i:roomIdx('understand'),null); } }catch(e){} },350); })();
+  function enter(){ try{ if(where==='garden') openGarden(null); else { var i=-1; for(var k=0;k<ROOMS.length;k++) if(ROOMS[k].id===where) i=k; openRoom(i>=0?i:roomIdx('understand'),null); } }catch(e){} }
+  /* 모든 준비물이 실린 바로 그때 들어간다 */
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(enter,0); }); else setTimeout(enter,0); })();
 if(typeof closeRoom==='function'){ var _cr=closeRoom; closeRoom=function(){ var r=_cr.apply(this,arguments); if(!FROMPOP&&HD>0) hdrop(HD); return r; }; }
 })();
