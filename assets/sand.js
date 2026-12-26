@@ -384,15 +384,20 @@ function sandDraw2D(){
   var sh=g.createLinearGradient(0,F,0,F+14*S.dpr); sh.addColorStop(0,'rgba(50,28,10,.42)'); sh.addColorStop(1,'rgba(50,28,10,0)'); g.fillStyle=sh; g.fillRect(F,F,W-F*2,14*S.dpr);
   sh=g.createLinearGradient(F,0,F+14*S.dpr,0); sh.addColorStop(0,'rgba(50,28,10,.42)'); sh.addColorStop(1,'rgba(50,28,10,0)'); g.fillStyle=sh; g.fillRect(F,F,14*S.dpr,H2-F*2);
 }
-function sandMakeGL(c,pw){
+/* 방에 들어가기 전에 모래판을 미리 준비해 두면 누르자마자 열린다 */
+function sandPrewarm(){ var c=document.getElementById('sandCanvas'); if(!c||SAND.soft||SAND.open||(SAND.gl&&SAND.glc===c)||(SAND.pre&&SAND.pre.c===c)) return; if(SAND.gl) sandDropGL(); try{ var q=sandStartGL(c,'high-performance'); if(q) SAND.pre=q; }catch(e){} }
+function sandStartGL(c,pw){
   var gl=c.getContext('webgl2',{antialias:false,alpha:false,powerPreference:pw});
   if(!gl||gl.isContextLost()) return null;
   c.addEventListener('webglcontextlost',function(e){ e.preventDefault(); if(SAND.glc===c) SAND.dirty=true; });
-  function sh(t,src){ var s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s);
-    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+  function sh(t,src){ var s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); return s; }
   var p=gl.createProgram();
   gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}'));
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,SAND_FRAG)); gl.linkProgram(p);
+  return {c:c,gl:gl,p:p};
+}
+function sandMakeGL(c,pw){
+  var q=SAND.pre&&SAND.pre.c===c&&!SAND.pre.gl.isContextLost()?SAND.pre:sandStartGL(c,pw); SAND.pre=null; if(!q) return null; var gl=q.gl,p=q.p;
   if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(p)); return null; }
   gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray());
   var u={}; ['uD','uGrid','uRes','uF','uDpr','uT','uCell','uTone','uKey','uAmb','uL'].forEach(function(n){u[n]=gl.getUniformLocation(p,n);});

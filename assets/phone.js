@@ -117,12 +117,11 @@ function portal(){
     fragmentShader:'uniform sampler2D t;uniform vec2 res;void main(){gl_FragColor=vec4(texture2D(t,gl_FragCoord.xy/res).rgb,1.);}',
     toneMapped:false,fog:false});
   H.winCam=new THREE.PerspectiveCamera(62,1,0.05,140);
-  H.winClip=[new THREE.Plane(new THREE.Vector3(-1,0,0),EDGE-0.05)];
   return H.winMat;
 }
 var GV={t:0,fail:false,room:''};
 function gardenView(id){
-  var w=H.windows&&H.windows[id], G=H.garden; if(!w||!G||!G.g||GV.fail||!H.paintMat) return;
+  var w=H.windows&&H.windows[id], G=H.garden; if(!w||!G||!G.g||GV.fail||!H.paintMat||!H.gardenReady) return;
   var pl=winPlane(w); if(!pl) return;
   try{
     var R=H.renderer, M=portal(), res=H.paintMat.uniforms.resolution.value;
@@ -137,15 +136,17 @@ function gardenView(id){
        창 안에는 하늘이나 집 대신 정원만 가득 보인다 */
     P.position.y=9.2; P.position.x=Math.min(P.position.x,EDGE-0.6); P.rotateX(-0.82);
     P.updateMatrixWorld(true);
-    var vis=G.g.visible, L=H.lights||{}, hemi=L.hemi, amb=L.amb, hi=hemi?hemi.intensity:0, ai=amb?amb.intensity:0, gd=H.guide&&H.guide.visible, mk=H.marker&&H.marker.visible, cp=R.clippingPlanes;
+    var vis=G.g.visible, L=H.lights||{}, hemi=L.hemi, amb=L.amb, hi=hemi?hemi.intensity:0, ai=amb?amb.intensity:0, gd=H.guide&&H.guide.visible, mk=H.marker&&H.marker.visible, hid=[];
+    /* 창밖에는 정원만 보인다. 집 안의 가구와 벽까지 다시 그리지 않게 잠깐 숨긴다 */
+    if(H.notGarden==null||H.notGardenN!==H.scene.children.length){ H.notGardenN=H.scene.children.length; H.notGarden=H.scene.children.filter(function(o){ if(o===G.g) return false; var lit=false; o.traverse(function(q){ if(q.isLight) lit=true; }); return !lit&&o.type!=='Object3D'; }); }
+    H.notGarden.forEach(function(o){ if(o.visible){ o.visible=false; hid.push(o); } });
     G.g.visible=true; if(hemi) hemi.intensity=Math.max(hi*1.6,0.95); if(amb) amb.intensity=Math.max(ai,0.35); if(H.guide) H.guide.visible=false; if(H.marker) H.marker.visible=false;
-    R.clippingPlanes=H.winClip;
     var prev=R.getRenderTarget(); R.setRenderTarget(H.winRT); R.render(H.scene,P); R.setRenderTarget(prev);
-    R.clippingPlanes=cp||[];
+    hid.forEach(function(o){ o.visible=true; });
     G.g.visible=vis; if(hemi) hemi.intensity=hi; if(amb) amb.intensity=ai; if(H.guide) H.guide.visible=gd; if(H.marker) H.marker.visible=mk;
   }catch(e){ GV.fail=true; if(pl&&pl.userData.paint) pl.material=pl.userData.paint; }
 }
-if(typeof disposeGL==='function'){ var _dg=disposeGL; disposeGL=function(){ if(H.winRT){ try{ H.winRT.dispose(); if(H.winMat) H.winMat.dispose(); }catch(e){} } H.winRT=null; H.winMat=null; GV.room=''; return _dg.apply(this,arguments); }; }
+if(typeof disposeGL==='function'){ var _dg=disposeGL; disposeGL=function(){ if(H.winRT){ try{ H.winRT.dispose(); if(H.winMat) H.winMat.dispose(); }catch(e){} } H.winRT=null; H.winMat=null; H.notGarden=null; GV.room=''; return _dg.apply(this,arguments); }; }
 if(typeof updateWindows==='function'){
   var _uw=updateWindows;
   updateWindows=function(dt,t){
@@ -155,7 +156,8 @@ if(typeof updateWindows==='function'){
     var p=PLAN[id], d=Math.hypot(H.pos.x-(p.cx-p.half),H.pos.z-7.9), west=Math.sin(H.yaw)<0.15;
     GV.t-=dt; if(GV.room!==id){ GV.room=id; GV.t=0; }
     /* 창을 바라볼 때는 매 장면, 아니면 가끔 */
-    if((west&&d<7)||GV.t<=0){ gardenView(id); GV.t=1.2; }
+    var key=H.pos.x.toFixed(2)+H.pos.z.toFixed(2)+H.yaw.toFixed(3)+H.pitch.toFixed(3), shut=w.openT<0.03&&w.state===0;
+    if(shut?GV.t<=0:(west&&d<7&&(key!==GV.key||GV.t<=1.12))||GV.t<=0){ gardenView(id); GV.key=key; GV.t=1.2; }
   };
 }
 /* 창문을 활짝 열면 창 앞으로 걸어가 밖을 바라본다 */

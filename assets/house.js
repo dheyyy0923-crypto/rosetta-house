@@ -288,8 +288,10 @@ updateWindows=function(dt,t){
     w.glassT=clampN(w.glassT+(w.state===2?dt*1.1:-dt*1.3),0,1); var e=w.glassT*w.glassT*(3-2*w.glassT); w.hinges[0].rotation.y=-e*1.95; w.hinges[1].rotation.y=e*1.95;
     var gust=w.gust*(0.55+0.45*Math.sin(t*0.42)+0.3*Math.sin(t*0.97+1.3)), wind=0.05+Math.min(0.45,spd*0.28)+Math.max(0.12*w.gust,gust);
     if(reducedMotion) wind=0.03;
-    w.curtains.forEach(function(c){ sheetStep(c,dt,t,wind*(0.35+0.65*c.p)); });
-    w.sheers.forEach(function(c){ var g=w.state===2?0.96:open*0.16; c.v+=((g-c.p)*5-c.v*3.2)*dt*2; c.p=clampN(c.p+c.v*dt,0,1); sheetStep(c,dt,t,wind*(w.state===2?0.55:1.15)*(0.08+0.92*open)); });
+    /* 가만히 드리운 커튼은 천천히 흔들리니 세 번에 한 번만 다시 계산한다 */
+    w.sk=(w.sk||0)+dt; w.sn=(w.sn||0)+1; var calm=w.grab==null&&spd<0.02&&w.state!==2, go=!calm||w.sn%3===0, sd=Math.min(0.05,w.sk); if(go) w.sk=0;
+    if(go) w.curtains.forEach(function(c){ sheetStep(c,sd,t,wind*(0.35+0.65*c.p)); });
+    w.sheers.forEach(function(c){ var g=w.state===2?0.96:open*0.16; c.v+=((g-c.p)*5-c.v*3.2)*dt*2; c.p=clampN(c.p+c.v*dt,0,1); if(go) sheetStep(c,sd,t,wind*(w.state===2?0.55:1.15)*(0.08+0.92*open)); });
     [w.snow,w.rain].forEach(function(pts){ if(!pts||!pts.visible) return; var a=pts.geometry.attributes.position.array,sp=pts.userData.spd; for(var i=0;i<sp.length;i++){ a[i*3+1]-=sp[i]*dt; if(pts.userData.kind==='snow') a[i*3]+=Math.sin(t*1.6+i)*0.0016; else a[i*3]-=dt*0.35; if(a[i*3+1]<-1.1){ a[i*3+1]=1.1; a[i*3]=-0.82+Math.random()*1.64; } if(a[i*3]<-0.86) a[i*3]=0.84; } pts.geometry.attributes.position.needsUpdate=true; });
     if(spd>0.25&&Math.random()<dt*spd*9) sfx('ring',Math.min(1,spd)*0.5);
   });
@@ -337,7 +339,7 @@ buildHouse=function(){
 };
 function litRoom(){ if(H.zone!=='hall'&&H.zone!=='garden') return H.zone; var best=null; ROOMS.forEach(function(r){ var d=H.doors[r.id]; if(d&&d.openT>0.02&&PLAN[r.id].floor===currentFloorNum()) best=r.id; }); return best||H.zone; }
 function placeLights(){
-  var id=litRoom(),f=currentFloorNum(),key=id+(id==='hall'?f+Math.round(H.pos.x/5):''); ROOMS.forEach(function(r){ var show=H.zone===r.id||(H.doors[r.id]&&H.doors[r.id].openT>0.01); if(H.roomShown[r.id]!==show){ H.roomShown[r.id]=show; H.roomObjs[r.id].forEach(function(o){ o.visible=show; }); H.shadowDirty=2; } });
+  var id=litRoom(),f=currentFloorNum(),key=id+(id==='hall'?f+Math.round(H.pos.x/5):''); ROOMS.forEach(function(r){ var show=H.zone===r.id||(H.doors[r.id]&&H.doors[r.id].openT>0.01); if(H.roomShown[r.id]!==show){ H.roomShown[r.id]=show; /* 불빛 개수가 바뀌면 모든 재료를 다시 준비하느라 멈추므로, 불빛은 숨기지 않고 밝기만 0으로 둔다 */ H.roomObjs[r.id].forEach(function(o){ o.visible=show||!!o.isLight; }); H.shadowDirty=2; } });
   if(key!==H.lit){ H.lit=key; H.shadowDirty=3; var fy; if(window.GARDENFX){ GARDENFX.light(H.zone==='garden'); if(H.zone==='garden') return; }
     if(PLAN[id]){ var p=PLAN[id]; fy=FLOOR_Y[p.floor]; H.sun.position.set(p.cx-p.half-4.3,fy+6.6,8.5); H.sun.target.position.set(p.cx-p.half+2.55,fy,7.35); H.pend.position.set(p.cx,fy+3.28,7.7); H.pend.target.position.set(p.cx,fy,7.55); H.fill.position.set(p.cx-p.half+0.9,fy+2.5,7.9); }
     else { fy=FLOOR_Y[f]||0; var hx=clampN(Math.round(H.pos.x/5)*5,-10,10); H.sun.position.set(18.2,fy+6.2,1.5); H.sun.target.position.set(9.0,fy,1.5); H.pend.position.set(hx,fy+4.2,1.5); H.pend.target.position.set(hx,fy,1.5); H.fill.position.set(11.6,fy+2.4,1.5); }
@@ -381,8 +383,28 @@ initGL=function(){
    'c=neutral(c*ex);c=pow(max(c,0.),vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=mix(c,c*c*(3.-2.*c),.14);c*=1.-.10*smoothstep(.45,1.,distance(vUv,vec2(.5,.48)));',
    'float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(g-.5)*.006,1.);}'].join('\n')});
   H.paintScene.add(new THREE.Mesh(geo,H.paintMat)); H.walls=[]; H.doors={}; H.windows={}; H.paintMats=[]; H.outsideTex=null; H.ghost=0; H.yawV=0; H.bob=0;
-  buildHouse(); resizeGL(); applyTimeWeather(); H.lastT=performance.now(); cancelAnimationFrame(H.raf); H.raf=requestAnimationFrame(frameGL);
+  R.debug.checkShaderErrors=false;
+  buildHouse(); resizeGL(); applyTimeWeather(); warmHouse(); H.lastT=performance.now(); cancelAnimationFrame(H.raf); H.raf=requestAnimationFrame(frameGL);
 };
+/* ---------- 멈춤 없이 펼치기 ----------
+   재료 준비(셰이더)를 그리는 순간에 하면 화면이 몇 초씩 굳는다. 먼저 기기에 맡겨 두고 다 되면 그린다.
+   1) 지금 있는 복도와 들어갈 방  2) 다른 방들과 정원 */
+function warmHouse(){
+  var R=H.renderer,S=H.scene,t0=performance.now(),room=ROOMS[cur]&&ROOMS[cur].id,later=[],now=[],owner=new Map(); H.warm=true; H.gardenReady=false;
+  Object.keys(H.roomObjs||{}).forEach(function(k){ H.roomObjs[k].forEach(function(o){ owner.set(o,k); }); });
+  var inGarden=detectZone()==='garden';
+  S.children.forEach(function(o){ var k=owner.get(o); if(H.garden&&o===H.garden.g){ (inGarden?now:later).push(o); return; } (k&&k!==room?later:now).push(o); });
+  function make(list){ var prev=R.getRenderTarget(); R.setRenderTarget(H.paintRT); try{ R.compile({traverse:function(f){ list.forEach(function(o){ o.traverse(f); }); },traverseVisible:function(){}},H.camera,S); }catch(e){} R.setRenderTarget(prev); }
+  function ready(){ return R.info.programs.every(function(p){ return p.isReady(); }); }
+  function wait(max,done){ var s=performance.now(); (function go(){ if(H.renderer!==R) return; if(H.lost||ready()||performance.now()-s>max){ done(); return; } setTimeout(go,30); })(); }
+  var st=document.getElementById('stage'),cv=document.createElement('div'); cv.className='house-warm'; cv.setAttribute('role','status'); cv.innerHTML='<img alt="" src="'+SCENES[room||'sense'].src+'"><p>집을 펼치고 있어요</p>'; st.appendChild(cv);
+  placeLights(); make(now);
+  wait(20000,function(){ H.warm=false; H.lastT=performance.now(); H.warmMs=Math.round(performance.now()-t0);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ cv.classList.add('bye'); setTimeout(function(){ cv.remove(); },480); }); });
+    if(inGarden) H.gardenReady=true;
+    setTimeout(function(){ if(H.renderer!==R) return; make(later); if(room==='sense'&&typeof sandPrewarm==='function') sandPrewarm(); wait(30000,function(){ H.gardenReady=true; H.warmAll=Math.round(performance.now()-t0); }); },250);
+  });
+}
 function sizeRT(){ if(!H.paintRT||!H.stageW) return; var pr=Math.min(window.devicePixelRatio||1,1.75)*(H.rs||1),w=Math.max(2,Math.floor(H.stageW*pr)),h=Math.max(2,Math.floor(H.stageH*pr)); H.paintRT.setSize(w,h); H.paintMat.uniforms.resolution.value.set(w,h); }
 var _rgl=resizeGL; resizeGL=function(){ _rgl(); if(H.gl) sizeRT(); };
 var _dgl=disposeGL; disposeGL=function(){ var gone=H.renderer; if(gone) setTimeout(function(){ try{ gone.forceContextLoss(); }catch(e){} },0); if(H.envRT){ H.envRT.dispose(); H.envRT=null; } H.sun=null; _dgl(); };
@@ -390,6 +412,7 @@ frameGL=function(now){
   H.raf=requestAnimationFrame(frameGL); if(!H.gl||overlay.hidden) return;
   if(H.lost){ if(SAND.open||window.__petOpen||document.querySelector('.play-panel:not([hidden])')||now-H.lost<900) return; if(H.fails>3){ var sg=document.getElementById('stage'); disposeGL(); sg.classList.add('no-gl'); noGlPlays(sg); return; } initGL(); updateZone(true); return; }
   if(SAND.open||window.__petOpen||document.querySelector('.play-panel:not([hidden])')){ H.lastT=now; return; }
+  if(H.warm){ H.lastT=now; return; }
   var raw=(now-H.lastT)/1000||0.016,dt=Math.min(0.05,raw),t=now/1000; H.lastT=now; H.avg=(H.avg||0.016)*0.96+Math.min(0.2,raw)*0.04; H.fc=(H.fc||0)+1; if(H.fc>70){ H.fc=0; var rs=H.rs||1; if(H.avg>0.024&&rs>0.55) rs=Math.max(0.55,rs-0.15); else if(H.avg<0.0175&&rs<1) rs=Math.min(1,rs+0.1); if(rs!==H.rs){ H.rs=rs; sizeRT(); } } var ox=H.pos.x,oz=H.pos.z; if(H.ghost>0) H.ghost-=dt;
   if(H.path.length){
     var wp=H.path[0],dx=wp.x-H.pos.x,dz=wp.z-H.pos.z,dist=Math.sqrt(dx*dx+dz*dz),last=H.path.length===1;
