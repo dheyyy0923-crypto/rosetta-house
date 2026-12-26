@@ -282,6 +282,10 @@ body.sanding .bgm-player,body.sanding .bgm-hint,body.sanding .bgm-list{display:n
 .play-controls{display:flex;flex-direction:column;gap:8px;max-height:48%;overflow-y:auto;overscroll-behavior:contain;padding:11px 14px calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,#00000030,#00000066);border-top:1px solid #e9b45f44}
 .play-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .play-row[hidden]{display:none}
+.nogl-plays{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:18px;border-radius:20px;background:#fbf5e6;color:#33271a;border:2px solid #d9ab58;text-align:center;word-break:keep-all;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 50px #000a}
+.nogl-plays p{margin:0 0 6px;font-size:14px;line-height:1.55}
+.nogl-plays button{min-height:46px;border-radius:999px;border:0;background:#2f6146;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.nogl-plays button:last-child{background:transparent;color:#4a3518;border:1.5px solid #b98a3c}
 .mirror-cam{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:8px;min-height:46px;padding:9px 18px 9px 13px;border-radius:999px;border:1.5px solid #e9b45f;background:#1c1206e6;color:#ffe9c4;font-weight:800;font-size:14px;white-space:nowrap;cursor:pointer;box-shadow:0 8px 22px #0008}
 .mirror-cam.on{background:var(--amber);color:#2a1d08}
 .mirror-cam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
@@ -792,7 +796,7 @@ button,a,label,canvas,.stage,.play-stage,.sand-tools,.play-panel,#sandPanel{touc
 </div>
 
 <script src="assets/three.min.js"></script>
-<script src="assets/sand.js?v=1223c"></script>
+<script src="assets/sand.js?v=1226a"></script>
 <script>
 var ROOMS=[
 {id:"sense",name:"감각방",no:"一",color:"#c96f5e",pos:{l:17,t:33,w:21,h:20},
@@ -6375,11 +6379,50 @@ applyTimeWeather();
   var listOl=document.getElementById('bgmTracks');
   var ctx=null, master=null, bus=null;
   var BGM_VOL=0.35; /* 압축기 뒤 음량: 처음 소리의 약 3분의 1, 은은하게 깔리도록 */
-  var playing=false, userOff=false;
+  var playing=false, userOff=/[?&]quiet=1/.test(location.search);
   var sounding=false; /* 실제로 소리가 나가고 있는지 — playing은 '켜려는 의도' */
   var ctxBornInGesture=false; /* 터치·클릭 안에서 만든 컨텍스트인지 */
   var suspendTimer=null;
   function audible(){ return playing&&!!ctx&&ctx.state==='running'; }
+  /* ---------- 노래는 한 창에서만 ----------
+     서사분석실 틀과 새 창, 같은 집을 연 여러 탭이 서로 알려서 지금 보고 있는 창에서만 노래가 나온다.
+     숨은 창은 노래를 켜지 않고, 다른 창이 노래를 시작하면 이 창은 조용히 쉰다(held) */
+  var FRAMED=window.top!==window.self, held=false, wokeAt=0, holdUntil=0, ME=Math.random().toString(36).slice(2)+Date.now(), peers=[], bc=null, childWin=null;
+  try{ bc=new BroadcastChannel('rosetta-house:bgm'); }catch(e){}
+  function tell(k){
+    var m={type:'rosetta:bgm',k:k,id:ME};
+    if(bc) try{ bc.postMessage(m); }catch(e){}
+    peers.forEach(function(w){ try{ if(w&&!w.closed) w.postMessage(m,location.origin); }catch(e){} });
+  }
+  function hear(d,src){
+    if(!d||d.type!=='rosetta:bgm'||d.id===ME) return;
+    if(src&&src!==window&&peers.indexOf(src)<0) peers.push(src);
+    if(d.k==='claim') hush();
+    else if(d.k==='hello'&&audible()&&!held&&!document.hidden) tell('claim');
+  }
+  if(bc) bc.onmessage=function(e){ hear(e.data,null); };
+  window.addEventListener('message',function(e){ if(e.origin===location.origin) hear(e.data,e.source); });
+  function hush(){
+    held=true; sounding=false;
+    clearInterval(chordTimer); clearTimeout(melodyTimer); clearTimeout(suspendTimer);
+    if(ctx&&master){
+      try{ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0,ctx.currentTime,0.05); }catch(e){}
+      var mine=ctx; suspendTimer=setTimeout(function(){ if((held||document.hidden)&&ctx===mine&&mine.state==='running') mine.suspend(); setUI(); },260);
+    }
+    if(silentEl) try{ silentEl.pause(); }catch(e){}
+    setUI();
+  }
+  /* 이 창에서 연 새 창에게 노래를 넘긴다. 그 창이 닫히면 다시 이어서 부른다 */
+  window.__bgmHandOver=function(w){
+    childWin=w||null; holdUntil=Date.now()+900; hush();
+    if(!w) return; if(peers.indexOf(w)<0) peers.push(w);
+    var n=0,iv=setInterval(function(){
+      var gone=true; try{ gone=w.closed; }catch(e){}
+      if(gone){ clearInterval(iv); peers=peers.filter(function(p){ return p!==w; }); if(childWin===w){ childWin=null; if(held&&!document.hidden){ held=false; comeBack(); setUI(); } } return; }
+      if(n++<24) try{ w.postMessage({type:'rosetta:bgm',k:'hello',id:ME},location.origin); }catch(e){}
+    },700);
+  };
+  window.__bgmQuiet=function(){ return userOff; };
   var chordIdx=0, lastNote=3;
   var chordTimer=null, melodyTimer=null, dipTimer=null;
   var voices=[]; /* 지금 울리고 있는 소리들 — 곡을 넘길 때 바로 거둬들이기 위해 */
@@ -6429,8 +6472,8 @@ applyTimeWeather();
       el.classList.toggle('on',i===trackIdx);
       el.querySelector('.now').textContent=audible()?'재생 중':'선택됨';
     });
-    if(hint) hint.hidden=audible()||userOff;
-    player.classList.toggle('need-touch',!audible()&&!userOff);
+    if(hint) hint.hidden=audible()||userOff||held;
+    player.classList.toggle('need-touch',!audible()&&!userOff&&!held);
   }
   function build(inGesture){
     var AC=window.AudioContext||window.webkitAudioContext;
@@ -6606,7 +6649,7 @@ applyTimeWeather();
     },1800);
   }
   function beginTrack(fast){
-    sounding=true;
+    sounding=true; tell('claim');
     clearInterval(chordTimer); clearTimeout(melodyTimer);
     /* 이전 곡의 울림을 바로 거둬들인다 — 안 그러면 옛 화음이 몇 초씩 남아
        새 곡이 늦게 나오는 것처럼 들린다 */
@@ -6623,6 +6666,7 @@ applyTimeWeather();
     melodyTimer=setTimeout(melodyLoop,fast?260:1100);
   }
   function ensureSounding(){
+    if(playing&&(held||document.hidden)){ if(ctx&&ctx.state==='running') try{ ctx.suspend(); }catch(e){} setUI(); return; }
     if(playing&&ctx&&ctx.state==='running'&&!sounding){
       clearTimeout(suspendTimer);
       master.gain.cancelScheduledValues(ctx.currentTime);
@@ -6662,6 +6706,9 @@ applyTimeWeather();
   function start(inGesture,force){
     if(userOff) return;
     playing=true;
+    if(document.hidden||(FRAMED&&!inGesture&&!document.hasFocus())){ setUI(); return; }
+    if(inGesture&&Date.now()>holdUntil) held=false;
+    if(held){ setUI(); return; }
     if(inGesture&&stale){ force=true; stale=false; }
     /* 들어올 때 자동재생으로 만든 컨텍스트는 아이폰에서 막힌 채 굳을 수 있다.
        진짜 터치·클릭이 왔는데도 안 풀려 있으면 그 자리에서 새로 만든다. */
@@ -6706,8 +6753,12 @@ applyTimeWeather();
       start(true);
     }
   }
+  var wantOn=false;
+  btn.addEventListener('pointerdown',function(){ wantOn=held||Date.now()-wokeAt<500; });
   btn.addEventListener('click',function(){
-    if(audible()) stop();
+    /* 다른 창에서 돌아오며 바로 버튼을 누른 것은 '끄기'가 아니라 '다시 듣기'다 */
+    if(wantOn&&!userOff){ wantOn=false; start(true); }
+    else if(audible()) stop();
     else{ userOff=false; start(true); }
   });
   document.getElementById('bgmPrev').addEventListener('click',function(){ selectTrack(trackIdx-1); });
@@ -6778,7 +6829,7 @@ applyTimeWeather();
   /* 들어오자마자 자동재생을 시도하고, 브라우저가 막으면 첫 터치·클릭·키 입력에서 바로 시작.
      재생 버튼 자체를 누른 경우는 토글이 맡으므로 제외한다. */
   function gestureStart(e){
-    if(userOff||(audible()&&!stale)) return;
+    if(userOff||(audible()&&!stale)||Date.now()<holdUntil) return;
     if(e.target&&e.target.closest&&e.target.closest('#bgmBtn,#bgmPrev,#bgmNext')) return;
     /* pointerdown은 아이폰에서 소리 풀기 자격이 없을 수 있어 touchend·click에서 새로 만든다 */
     start(e.type==='touchend'||e.type==='click'||e.type==='keydown');
@@ -6794,7 +6845,7 @@ applyTimeWeather();
   var veil=document.getElementById('enterVeil');
   function veilOff(){ if(veil&&!veil.hidden){ veil.classList.add('bye'); setTimeout(function(){ veil.hidden=true; },420); } }
   if(veil){
-    setTimeout(function(){ if(!audible()&&!userOff){ veil.hidden=false; } },650);
+    setTimeout(function(){ if(!audible()&&!userOff&&!held){ veil.hidden=false; } },650);
     veil.addEventListener('click',function(){ userOff=false; start(true); veilOff(); });
     var vs=veil.querySelector('[data-veil-quiet]'); if(vs) vs.addEventListener('click',function(e){ e.stopPropagation(); userOff=true; setUI(); veilOff(); });
     setInterval(function(){ if(audible()) veilOff(); },500);
@@ -6804,7 +6855,7 @@ applyTimeWeather();
   var heard=false;
   setInterval(function(){
     if(audible()) heard=true;
-    if(!playing||userOff||!ctx) return;
+    if(!playing||userOff||!ctx||held||document.hidden) return;
     if(ctx.state!=='running'){
       sounding=false;
       try{ var p=ctx.resume(); if(p&&p.then) p.then(ensureSounding).catch(function(){}); }catch(e){}
@@ -6814,7 +6865,7 @@ applyTimeWeather();
   },1500);
   /* 돌아오면 바로: 소리 통로를 '음악 재생'으로 되돌리고, 무음 오디오를 다시 틀고, 컨텍스트를 깨운다 */
   function comeBack(){
-    if(!playing||userOff) return;
+    if(!playing||userOff||held||document.hidden) return;
     stale=true;
     try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
     if(silentEl){ try{ var sp=silentEl.play(); if(sp&&sp.catch) sp.catch(function(){}); }catch(e){} }
@@ -6822,12 +6873,16 @@ applyTimeWeather();
     if(hint) hint.textContent='소리가 안 들리면 화면을 한 번 눌러 주세요';
   }
   window.__bgmComeBack=comeBack;
-  window.addEventListener('pageshow',function(e){ if(e&&e.persisted) comeBack(); else if(playing&&!userOff&&ctx){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(x){} } });
-  window.addEventListener('focus',function(){ if(playing&&!userOff&&ctx&&ctx.state!=='running') comeBack(); });
+  window.addEventListener('pageshow',function(e){ if(e&&e.persisted) comeBack(); else if(playing&&!userOff&&ctx&&!held&&!document.hidden){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(x){} } });
+  window.addEventListener('focus',function(){ if(Date.now()<holdUntil||document.hidden) return; if(held) wokeAt=Date.now(); held=false; if(playing&&!userOff&&ctx&&(ctx.state!=='running'||!sounding)) comeBack(); });
+  /* 분석실 틀과 분석실 링크로 연 새 창은 브라우저가 서로 소식을 막는다.
+     그래서 다른 창으로 옮겨 가면 이 창이 스스로 쉬고, 돌아와 누르면 다시 부른다 */
+  window.addEventListener('blur',function(){ setTimeout(function(){ if(!document.hasFocus()&&playing&&!userOff&&!held) hush(); },250); });
   /* 말하는 거울이 말할 때는 노래를 살짝 낮춘다 */
   window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?BGM_VOL*0.32:BGM_VOL,ctx.currentTime,on?0.25:0.8); };
   document.addEventListener('visibilitychange',function(){
-    if(!ctx) return;
+    if(!document.hidden) held=FRAMED&&!document.hasFocus();
+    if(!ctx){ if(!document.hidden&&!userOff) start(false); return; }
     if(document.hidden&&playing){ sounding=false; ctx.suspend(); if(silentEl) try{ silentEl.pause(); }catch(e){} }
     else if(!document.hidden&&playing&&!userOff){ comeBack(); setUI(); }
   });
@@ -6862,12 +6917,12 @@ applyTimeWeather();
 </script>
 
 
-<script src="assets/house.js?v=1224u"></script>
-<script src="assets/playfx.js?v=1224v"></script>
-<script src="assets/rooms.js?v=1224w"></script>
-<script src="assets/plates.js?v=1224a"></script>
+<script src="assets/house.js?v=1226a"></script>
+<script src="assets/playfx.js?v=1226a"></script>
+<script src="assets/rooms.js?v=1226a"></script>
+<script src="assets/plates.js?v=1226a"></script>
 <script src="assets/garden.js?v=1223e"></script>
-<script src="assets/phone.js?v=1224k"></script>
+<script src="assets/phone.js?v=1226a"></script>
 <script src="assets/cat.js?v=1224c"></script>
 <script src="assets/petcat.js?v=1224a"></script>
 <script src="assets/together.js?v=1224c"></script>
