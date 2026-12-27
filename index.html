@@ -6410,14 +6410,16 @@ applyTimeWeather();
   function hear(d,src){
     if(!d||d.type!=='rosetta:bgm'||d.id===ME) return;
     if(src&&src!==window&&peers.indexOf(src)<0) peers.push(src);
-    if(d.k==='claim') hush();
+    if(d.k==='claim') hush(true);   /* 다른 로제타의 집 창이 노래를 시작하면 이 창은 쉰다(노래 겹침 막기) */
     else if(d.k==='hello'&&audible()&&!held&&!document.hidden) tell('claim');
   }
   if(bc) bc.onmessage=function(e){ hear(e.data,null); };
   window.addEventListener('message',function(e){ if(e.origin===location.origin) hear(e.data,e.source); });
-  function hush(){
-    /* 2026-12-27 로제타 요청: 다른 창을 열어도 음악은 멈추지 않는다 */
-    if(!window.__bgmAllowHush) return;
+  function childOpen(){ if(!childWin) return false; try{ return !childWin.closed; }catch(e){ return false; } }
+  function hush(force){
+    /* 2026-12-27 로제타 요청: 다른 창을 열어도 음악은 멈추지 않는다.
+       다만 로제타의 집 새 창으로 노래를 넘길 때(force)는 이 창이 쉬어서 두 노래가 겹치지 않게 한다 */
+    if(!window.__bgmAllowHush&&!force) return;
     held=true; sounding=false;
     clearInterval(chordTimer); clearTimeout(melodyTimer); clearTimeout(suspendTimer);
     if(ctx&&master){
@@ -6429,7 +6431,7 @@ applyTimeWeather();
   }
   /* 이 창에서 연 새 창에게 노래를 넘긴다. 그 창이 닫히면 다시 이어서 부른다 */
   window.__bgmHandOver=function(w){
-    childWin=w||null; holdUntil=Date.now()+900; hush();
+    childWin=w||null; holdUntil=Date.now()+900; hush(true);
     if(!w) return; if(peers.indexOf(w)<0) peers.push(w);
     var n=0,iv=setInterval(function(){
       var gone=true; try{ gone=w.closed; }catch(e){}
@@ -6889,13 +6891,15 @@ applyTimeWeather();
   }
   window.__bgmComeBack=comeBack;
   window.addEventListener('pageshow',function(e){ if(e&&e.persisted) comeBack(); else if(playing&&!userOff&&ctx&&!held&&!document.hidden){ try{ ctx.resume().then(ensureSounding).catch(function(){}); }catch(x){} } });
-  window.addEventListener('focus',function(){ if(Date.now()<holdUntil||document.hidden) return; if(held) wokeAt=Date.now(); held=false; if(playing&&!userOff&&ctx&&(ctx.state!=='running'||!sounding)) comeBack(); });
+  window.addEventListener('focus',function(){ if(Date.now()<holdUntil||document.hidden||childOpen()) return; if(held) wokeAt=Date.now(); held=false; if(playing&&!userOff&&ctx&&(ctx.state!=='running'||!sounding)) comeBack(); });
   /* 분석실 틀과 분석실 링크로 연 새 창은 브라우저가 서로 소식을 막는다.
      그래서 다른 창으로 옮겨 가면 이 창이 스스로 쉬고, 돌아와 누르면 다시 부른다 */
   window.addEventListener('blur',function(){ setTimeout(function(){ if(!document.hasFocus()&&playing&&!userOff&&!held) hush(); },250); });
   /* 말하는 거울이 말할 때는 노래를 살짝 낮춘다 */
   window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?BGM_VOL*0.32:BGM_VOL,ctx.currentTime,on?0.25:0.8); };
   document.addEventListener('visibilitychange',function(){
+    /* 새 창에 노래를 넘긴 동안에는 이 창이 다시 부르지 않는다(누르면 그때 다시 부름) */
+    if(held&&childOpen()){ if(ctx&&ctx.state==='running') try{ ctx.suspend(); }catch(e){} setUI(); return; }
     held=false;
     if(!ctx){ if(!document.hidden&&!userOff) start(false); return; }
     if(playing&&!userOff){ comeBack(); setUI(); } /* 숨은 창에서도 음악은 계속 */
