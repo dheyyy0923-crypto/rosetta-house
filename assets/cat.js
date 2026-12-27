@@ -30,7 +30,7 @@ function blobTex(){
 function build(){
   if(!H.scene) return;
   if(!M.tex){
-    M.tex=new THREE.TextureLoader().load('assets/cat.webp?v=1227w');
+    M.tex=new THREE.TextureLoader().load('assets/cat.webp?v=1227x');
     M.tex.colorSpace=THREE.SRGBColorSpace; M.tex.repeat.set(0.25,0.5); M.tex.anisotropy=4;
     M.tex.generateMipmaps=true; M.tex.minFilter=THREE.LinearMipmapLinearFilter;
   }
