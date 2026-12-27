@@ -77,8 +77,10 @@ function birds(dt,t){
 
 /* ---------- 소리: 새, 바람, 분수, 풀벌레 ---------- */
 var S={on:false,next:1};
+/* 정원 소리(새소리·물소리·바람) 크기. 압축기를 거치지 않고 바로 나가므로 이 값만큼 그대로 줄어든다 */
+var GV=0.5;
 function soundOk(){ return SAVE.bird&&DECO.step; }
-function chan(x,y,z,vol){ var a=pxAudio(); if(!a||a.state!=='running') return null; var g=a.createGain(),d=Math.hypot(x-H.pos.x,z-H.pos.z),v=vol/(1+d*0.16); g.gain.value=v; var out=g; if(a.createStereoPanner){ var p=a.createStereoPanner(),an=Math.atan2(x-H.pos.x,z-H.pos.z)-H.yaw; p.pan.value=clamp(-Math.sin(an)*Math.min(1,d/3),-0.85,0.85); g.connect(p); out=p; } out.connect(a.destination); return {a:a,g:g}; }
+function chan(x,y,z,vol){ var a=pxAudio(); if(!a||a.state!=='running') return null; var g=a.createGain(),d=Math.hypot(x-H.pos.x,z-H.pos.z),v=vol*GV/(1+d*0.16); g.gain.value=v; var out=g; if(a.createStereoPanner){ var p=a.createStereoPanner(),an=Math.atan2(x-H.pos.x,z-H.pos.z)-H.yaw; p.pan.value=clamp(-Math.sin(an)*Math.min(1,d/3),-0.85,0.85); g.connect(p); out=p; } out.connect(a.destination); return {a:a,g:g}; }
 function note(c,t,f0,f1,dur,v,curve){ var o=c.a.createOscillator(),g=c.a.createGain(); o.type='sine'; o.frequency.setValueAtTime(f0,t); if(curve){ o.frequency.linearRampToValueAtTime(curve,t+dur*0.45); } o.frequency.linearRampToValueAtTime(f1,t+dur); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+Math.min(0.018,dur*0.25)); g.gain.setValueAtTime(v,t+dur*0.6); g.gain.linearRampToValueAtTime(0,t+dur); o.connect(g); g.connect(c.g); o.start(t); o.stop(t+dur+0.02); }
 function chirp(k,x,y,z,vol){ if(!soundOk()) return 0; var c=chan(x,y,z,vol==null?0.075:vol); if(!c) return 0; var t=c.a.currentTime+0.03,p=0.94+Math.random()*0.12,i,n;
   if(k==='bak'){ n=3+Math.floor(Math.random()*3); for(i=0;i<n;i++){ note(c,t,4700*p,4500*p,0.09,0.9); note(c,t+0.13,3500*p,3450*p,0.12,0.9); t+=0.31; } }
@@ -86,12 +88,12 @@ function chirp(k,x,y,z,vol){ if(!soundOk()) return 0; var c=chan(x,y,z,vol==null
   else if(k==='pa'){ [[2700,3100],[3300,2600],[2500,2900],[2900,2100]].forEach(function(q){ note(c,t,q[0]*p,q[1]*p,0.15,0.8); t+=0.19; }); }
   else { [[1500,2100,0.22],[2100,1750,0.16],[1750,2350,0.20],[2350,1250,0.34]].forEach(function(q){ note(c,t,q[0]*p,q[1]*p,q[2],0.95); t+=q[2]+0.035; }); }
   return t-c.a.currentTime; }
-function flutter(v){ if(!soundOk()) return; var a=pxAudio(); if(!a||a.state!=='running') return; for(var i=0;i<6;i++){ var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+i*0.055; s.buffer=PX.nb; f.type='bandpass'; f.frequency.value=900; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*(1-i/7),t+0.012); g.gain.linearRampToValueAtTime(0,t+0.045); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t,Math.random()*0.8,0.05); } }
+function flutter(v){ if(!soundOk()) return; var a=pxAudio(); if(!a||a.state!=='running') return; for(var i=0;i<6;i++){ var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+i*0.055; s.buffer=PX.nb; f.type='bandpass'; f.frequency.value=900; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*GV*(1-i/7),t+0.012); g.gain.linearRampToValueAtTime(0,t+0.045); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t,Math.random()*0.8,0.05); } }
 function bedSound(on){
   if(!on){ if(S.n){ var a0=PX.ac; S.n.forEach(function(q){ q.g.gain.setTargetAtTime(0,a0.currentTime,0.25); q.s.stop(a0.currentTime+1.4); }); S.n=null; } return; }
   var a=pxAudio(); if(!a||a.state!=='running') return;
   if(!S.n) S.n=[['lowpass',420,0.4],['bandpass',1500,0.5]].map(function(o){ var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(); s.buffer=PX.nb; s.loop=true; f.type=o[0]; f.frequency.value=o[1]; f.Q.value=o[2]; g.gain.value=0; s.connect(f); f.connect(g); g.connect(a.destination); s.start(0,Math.random()); return {s:s,f:f,g:g}; });
-  var t=a.currentTime,d=Math.min(Math.hypot(H.pos.x-FX,H.pos.z-FZ),60); S.n[0].g.gain.setTargetAtTime(0.020+0.012*Math.sin(performance.now()/2300),t,0.4); S.n[1].g.gain.setTargetAtTime(0.05/(1+d*d*0.09)+(TW.weather==='비'?0.018:0),t,0.3);
+  var t=a.currentTime,d=Math.min(Math.hypot(H.pos.x-FX,H.pos.z-FZ),60); S.n[0].g.gain.setTargetAtTime((0.020+0.012*Math.sin(performance.now()/2300))*GV,t,0.4); S.n[1].g.gain.setTargetAtTime((0.05/(1+d*d*0.09)+(TW.weather==='비'?0.018:0))*GV,t,0.3);
 }
 function sounds(dt,t){
   var on=soundOk(); bedSound(on); if(!on) return; S.next-=dt; if(S.next>0) return; var ph=currentPhase(),w=TW.weather;
@@ -226,7 +228,7 @@ function watering(dt,t){
   var on=!!G.water; G.show=lerp(G.show,on?1:0,Math.min(1,dt*7)); G.can.visible=G.show>0.02; var pour=on&&G.pour; G.tilt=lerp(G.tilt,pour?1:0,Math.min(1,dt*8)); if(!pour&&G.snd){ pxPourSound(false); G.snd=false; }
   var C=H.camera; if(G.can.visible){ C.updateMatrixWorld(); G.can.position.copy(C.position); G.can.quaternion.copy(C.quaternion); var hw=Math.tan(C.fov*Math.PI/360)*0.85,ax=Math.min(0.42,hw*C.aspect*0.60); G.canM.position.set(ax,-hw*(H.stageH>H.stageW?0.42:0.58)-0.5*(1-G.show)+Math.sin(H.bob*3.14)*0.008*(H.pace||0)+G.tilt*0.06,-0.85); G.canM.rotation.set(-0.72*G.tilt+0.05,0.28+0.10*G.tilt,0); G.can.updateMatrixWorld(true); spout.set(0,0.18,-0.41).applyMatrix4(G.canM.matrixWorld); }
   var D=G.drops,P=D.p.attributes.position.array,V=D.v,i;
-  if(pour){ groundAt(G.pour.x,G.pour.y); var ex=G.pour.x/H.stageW; if(ex<0.14) H.yaw+=dt*0.8*(0.14-ex)/0.14; else if(ex>0.86) H.yaw-=dt*0.8*(ex-0.86)/0.14; if(DECO.step){ pxPourSound(true,0.75); G.snd=true; }
+  if(pour){ groundAt(G.pour.x,G.pour.y); var ex=G.pour.x/H.stageW; if(ex<0.14) H.yaw+=dt*0.8*(0.14-ex)/0.14; else if(ex>0.86) H.yaw-=dt*0.8*(ex-0.86)/0.14; if(DECO.step){ pxPourSound(true,0.75,0.055*GV); G.snd=true; }
     if(G.tilt>0.6){ G.em=(G.em||0)+dt*95; while(G.em>1){ G.em--; i=D.i=(D.i+1)%D.n; var T=0.42+Math.random()*0.10,sx=(Math.random()-0.5)*0.055,sy=(Math.random()-0.5)*0.055,gx=aim.x+(Math.random()-0.5)*0.75,gz=aim.z+(Math.random()-0.5)*0.75; P[i*3]=spout.x+sx; P[i*3+1]=spout.y+sy; P[i*3+2]=spout.z+sx; V[i*3]=(gx-P[i*3])/T; V[i*3+1]=(aim.y-P[i*3+1])/T+4.9*T; V[i*3+2]=(gz-P[i*3+2])/T; D.l[i]=T; }
       G.beds.forEach(function(b,k){ var q=Math.hypot(aim.x-b.b.x,aim.z-b.b.z); if(q<b.b.r+0.75){ b.w=Math.min(1,b.w+dt*0.75); G.hit=b; } }); } }
   for(i=0;i<D.n;i++){ if(D.l[i]<=0) continue; D.l[i]-=dt; if(D.l[i]<=0){ if(D.l[i]>-0.06&&!V.sp&&Math.random()<0.3){ D.l[i]=0.14; V[i*3]=(Math.random()-0.5)*1.1; V[i*3+1]=1.0; V[i*3+2]=(Math.random()-0.5)*1.1; } else { P[i*3+1]=-50; D.l[i]=0; } continue; } V[i*3+1]-=9.8*dt; P[i*3]+=V[i*3]*dt; P[i*3+1]+=V[i*3+1]*dt; P[i*3+2]+=V[i*3+2]*dt; } D.p.attributes.position.needsUpdate=true;

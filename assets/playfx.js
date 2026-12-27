@@ -15,11 +15,11 @@ stopTeaLoop=function(){ pxStop(); TEA.pouring=null; pxPourSound(false); };
 function pxAudio(){ if(!PX.ac){ var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; try{ PX.ac=new A(); }catch(e){ return null; } var b=PX.nb=PX.ac.createBuffer(1,PX.ac.sampleRate,PX.ac.sampleRate),d=b.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1; } if(PX.ac.state==='suspended') PX.ac.resume(); return PX.ac; }
 function pxTone(f,dur,vol,type){ var a=pxAudio(); if(!a) return; var o=a.createOscillator(),g=a.createGain(),t=a.currentTime; o.type=type||'sine'; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.02); }
 function pxKnock(v){ var a=pxAudio(); if(!a) return; v=Math.min(1,v); pxTone(300+Math.random()*160,0.09,0.1*v+0.01,'triangle'); var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime; s.buffer=PX.nb; f.type='bandpass'; f.frequency.value=1100; f.Q.value=1.4; g.gain.setValueAtTime(0.12*v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.06); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t,Math.random()*0.8,0.08); }
-function pxPourSound(on,fill){
+function pxPourSound(on,fill,vol){
   if(!on){ if(PX.ps){ var p=PX.ps,t0=PX.ac.currentTime; PX.ps=null; p.g.gain.setTargetAtTime(0,t0,0.05); p.s.stop(t0+0.35); } return; }
   var a=pxAudio(); if(!a) return;
   if(!PX.ps){ var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(); s.buffer=PX.nb; s.loop=true; f.type='bandpass'; f.Q.value=5; g.gain.value=0; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); PX.ps={s:s,f:f,g:g}; }
-  PX.ps.g.gain.setTargetAtTime(0.055,a.currentTime,0.06); PX.ps.f.frequency.setTargetAtTime(520+fill*900+Math.random()*160,a.currentTime,0.04);
+  PX.ps.g.gain.setTargetAtTime(vol||0.055,a.currentTime,0.06); PX.ps.f.frequency.setTargetAtTime(520+fill*900+Math.random()*160,a.currentTime,0.04);
 }
 
 /* ---------- 입체 장면 공통 ---------- */
