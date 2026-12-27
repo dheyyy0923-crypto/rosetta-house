@@ -6416,6 +6416,8 @@ applyTimeWeather();
   if(bc) bc.onmessage=function(e){ hear(e.data,null); };
   window.addEventListener('message',function(e){ if(e.origin===location.origin) hear(e.data,e.source); });
   function hush(){
+    /* 2026-12-27 로제타 요청: 다른 창을 열어도 음악은 멈추지 않는다 */
+    if(!window.__bgmAllowHush) return;
     held=true; sounding=false;
     clearInterval(chordTimer); clearTimeout(melodyTimer); clearTimeout(suspendTimer);
     if(ctx&&master){
@@ -6679,7 +6681,7 @@ applyTimeWeather();
     melodyTimer=setTimeout(melodyLoop,fast?260:1100);
   }
   function ensureSounding(){
-    if(playing&&(held||document.hidden)){ if(ctx&&ctx.state==='running') try{ ctx.suspend(); }catch(e){} setUI(); return; }
+    if(playing&&held){ if(ctx&&ctx.state==='running') try{ ctx.suspend(); }catch(e){} setUI(); return; }
     if(playing&&ctx&&ctx.state==='running'&&!sounding){
       clearTimeout(suspendTimer);
       master.gain.cancelScheduledValues(ctx.currentTime);
@@ -6868,7 +6870,7 @@ applyTimeWeather();
   var heard=false;
   setInterval(function(){
     if(audible()) heard=true;
-    if(!playing||userOff||!ctx||held||document.hidden) return;
+    if(!playing||userOff||!ctx||held) return;
     if(ctx.state!=='running'){
       sounding=false;
       try{ var p=ctx.resume(); if(p&&p.then) p.then(ensureSounding).catch(function(){}); }catch(e){}
@@ -6878,7 +6880,7 @@ applyTimeWeather();
   },1500);
   /* 돌아오면 바로: 소리 통로를 '음악 재생'으로 되돌리고, 무음 오디오를 다시 틀고, 컨텍스트를 깨운다 */
   function comeBack(){
-    if(!playing||userOff||held||document.hidden) return;
+    if(!playing||userOff||held) return;
     stale=true;
     try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
     if(silentEl){ try{ var sp=silentEl.play(); if(sp&&sp.catch) sp.catch(function(){}); }catch(e){} }
@@ -6894,10 +6896,9 @@ applyTimeWeather();
   /* 말하는 거울이 말할 때는 노래를 살짝 낮춘다 */
   window.__bgmDuck=function(on){ if(!master||!ctx||!audible()) return; master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(on?BGM_VOL*0.32:BGM_VOL,ctx.currentTime,on?0.25:0.8); };
   document.addEventListener('visibilitychange',function(){
-    if(!document.hidden) held=FRAMED&&!document.hasFocus();
+    held=false;
     if(!ctx){ if(!document.hidden&&!userOff) start(false); return; }
-    if(document.hidden&&playing){ sounding=false; ctx.suspend(); if(silentEl) try{ silentEl.pause(); }catch(e){} }
-    else if(!document.hidden&&playing&&!userOff){ comeBack(); setUI(); }
+    if(playing&&!userOff){ comeBack(); setUI(); } /* 숨은 창에서도 음악은 계속 */
   });
   window.__bgmPhaseChanged=function(){
     var ph=bgmPhase();
