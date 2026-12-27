@@ -176,7 +176,8 @@ if(typeof toggleWindow==='function'){
 /* ---------- 6. 말하는 거울 ---------- */
 var QS=['오늘은 어땠어요?','나를 보니 어떤 느낌이 드나요?','나를 보니까 어떤 생각이 드나요?','오늘 하루도 잘 지냈나요?','오늘 하루도 잘 살았나요?','아쉬웠다면 어떤 부분이 아쉬웠나요?',
   '거울 속 내 표정에는 어떤 마음이 보이나요?','오늘 나를 웃게 한 순간은 언제였나요?','지금의 나에게 해 주고 싶은 말이 있나요?','내 얼굴에서 오늘 가장 마음에 드는 곳은 어디인가요?'];
-var TALK={on:true,i:0,timer:0,live:false,voice:null,unlocked:false,saying:false};
+/* 거울 목소리는 처음엔 꺼 둔다. '거울 목소리 듣기'를 눌렀을 때만 소리 내어 말한다(글로는 늘 보인다) */
+var TALK={on:false,i:0,timer:0,live:false,voice:null,unlocked:false,saying:false};
 var SS=window.speechSynthesis||null;
 function pickVoice(){
   if(!SS) return null; var vs=SS.getVoices()||[], ko=vs.filter(function(v){ return /^ko/i.test(v.lang||''); });
@@ -201,27 +202,35 @@ function ui(){
     var acts=document.createElement('div'); acts.className='mirror-acts'; acts.hidden=true;
     acts.innerHTML='<button type="button" data-ma="snap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>사진 찍기</span></button>'+
       '<button type="button" data-ma="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/></svg><span>다른 질문</span></button>'+
-      '<button type="button" data-ma="voice" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10zM15 9c1.5 2 1.5 4 0 6"/></svg><span>거울 목소리 켜짐</span></button>';
+      '<button type="button" data-ma="voice" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 4V6L8 10zM15 9c1.5 2 1.5 4 0 6"/></svg><span>거울 목소리 듣기</span></button>';
     st.appendChild(acts);
     acts.querySelector('[data-ma="snap"]').onclick=snap;
     acts.querySelector('[data-ma="next"]').onclick=function(){ unlockVoice(); ask(true); };
-    acts.querySelector('[data-ma="voice"]').onclick=function(){ TALK.on=!TALK.on; if(!TALK.on&&SS){ SS.cancel(); duck(false); } this.classList.toggle('on',!TALK.on); this.setAttribute('aria-pressed',TALK.on?'true':'false'); this.querySelector('span').textContent=TALK.on?'거울 목소리 켜짐':'거울 목소리 꺼짐'; if(TALK.on){ unlockVoice(); ask(false,true); } };
+    acts.querySelector('[data-ma="voice"]').onclick=function(){ TALK.on=!TALK.on; if(!TALK.on&&SS){ SS.cancel(); duck(false); } voiceUI(); if(TALK.on){ unlockVoice(); ask(false,true); } };
     var ph=document.createElement('div'); ph.className='mirror-photo'; ph.hidden=true; ph.setAttribute('role','dialog'); ph.setAttribute('aria-label','찍은 내 얼굴 사진'); st.appendChild(ph);
   }
   return {say:say,acts:st.querySelector('.mirror-acts'),photo:st.querySelector('.mirror-photo')};
 }
+function voiceUI(){ var st=stageEl(), b=st&&st.querySelector('[data-ma="voice"]'); if(!b) return; b.classList.toggle('on',TALK.on); b.setAttribute('aria-pressed',TALK.on?'true':'false'); b.querySelector('span').textContent=TALK.on?'거울 목소리 끄기':'거울 목소리 듣기'; }
 function duck(on){ if(window.__bgmDuck) window.__bgmDuck(on); }
 function caption(t){ var u=ui(); if(!u) return; u.say.innerHTML='<small>거울이 묻습니다</small>'+t; u.say.hidden=false; }
 function speak(t,then){
   caption(t);
   if(!TALK.on||!SS){ TALK.timer=setTimeout(then||function(){},9000); return; }
   try{
-    SS.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; if(TALK.voice) u.voice=TALK.voice; u.rate=0.94; u.pitch=1.0; u.volume=1;
+    SS.cancel();
+    /* 차분하게: 조금 느리고 낮게, 문장마다 숨을 한 번 쉬듯 끊어서 말한다 */
+    var parts=(t.match(/[^.?!]+[.?!]*/g)||[t]).map(function(x){ return x.trim(); }).filter(Boolean), n=parts.length;
     var done=false; function fin(){ if(done) return; done=true; TALK.saying=false; duck(false); clearTimeout(TALK.timer); TALK.timer=setTimeout(then||function(){},8500); }
-    u.onstart=function(){ TALK.saying=true; duck(true); }; u.onend=fin; u.onerror=fin;
-    SS.speak(u);
+    parts.forEach(function(p,i){
+      var u=new SpeechSynthesisUtterance(p); u.lang='ko-KR'; if(TALK.voice) u.voice=TALK.voice; u.rate=0.84; u.pitch=0.95; u.volume=1;
+      if(i===0) u.onstart=function(){ TALK.saying=true; duck(true); };
+      if(i===n-1){ u.onend=fin; } u.onerror=fin;
+      if(i>0){ var gap=new SpeechSynthesisUtterance(' '); gap.lang='ko-KR'; gap.volume=0; gap.rate=0.5; SS.speak(gap); }
+      SS.speak(u);
+    });
     /* 말이 시작되지 않는 브라우저에서도 다음 질문으로 넘어가게 */
-    clearTimeout(TALK.timer); TALK.timer=setTimeout(fin,Math.max(5000,t.length*420));
+    clearTimeout(TALK.timer); TALK.timer=setTimeout(fin,Math.max(6000,t.length*480));
   }catch(e){ TALK.timer=setTimeout(then||function(){},9000); }
 }
 function ask(manual,again){

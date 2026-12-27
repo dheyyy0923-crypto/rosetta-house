@@ -1,5 +1,5 @@
 /* 로제타의 집 — 헬렌의 고양이
-   처음 시안 그림의 치즈 고양이를 그림책 그림(걷기 4장, 앉기, 눈 감기, 눕기, 잠자기)으로 그려
+   하얀 털에 순한 동그란 눈을 한 고양이를 그림책 그림(걷기 4장, 앉기, 눈 감기, 눕기, 잠자기)으로 그려
    집 안 바닥 위에 세워 둔다. 고양이는 집 안을 천천히 걷다가 창가 햇살 아래 앉거나 눕고,
    가까이 가면 이쪽을 보며 작게 야옹하고, 누르면 다가가 골골 소리를 들려준다.
    index.html 본문과 house.js 다음에 불러, 같은 이름의 함수를 감싸 끼운다. */
@@ -30,7 +30,7 @@ function blobTex(){
 function build(){
   if(!H.scene) return;
   if(!M.tex){
-    M.tex=new THREE.TextureLoader().load('assets/cat.webp?v=1224a');
+    M.tex=new THREE.TextureLoader().load('assets/cat.webp?v=1227w');
     M.tex.colorSpace=THREE.SRGBColorSpace; M.tex.repeat.set(0.25,0.5); M.tex.anisotropy=4;
     M.tex.generateMipmaps=true; M.tex.minFilter=THREE.LinearMipmapLinearFilter;
   }

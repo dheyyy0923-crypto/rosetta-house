@@ -1,12 +1,13 @@
 /* 로제타의 집 — 헬렌의 고양이 쓰다듬기
-   위에서 내려다본, 식빵 자세로 엎드린 치즈 고양이.
+   위에서 내려다본, 식빵 자세로 엎드린 하얀 고양이.
    털은 세 겹으로 그린다: 부드럽게 번지는 털 바탕(무늬와 빛), 그 위의 아주 가는 털결,
    몸 가장자리에서 살짝 삐져나온 솜털. 그래서 선이 아니라 보송한 털 뭉치처럼 보인다.
    손가락으로 쓸면 그 길을 따라 털결이 눕고 윤기가 남고, 거꾸로 쓸면 털이 일어서
    안쪽의 밝은 속털이 보이고, 꼬리를 바깥으로 쓸면 쭉 늘어난다. 쓰다듬는 동안 골골 소리가 커진다.
    집 안에서 고양이를 누르거나, 주소 끝에 ?pet=1 을 붙이면 열린다. */
 (function(){
-var PAL={cream:[246,214,164],ginger:[230,160,92],stripe:[190,110,52],deep:[160,86,38],white:[253,246,234],under:[252,232,198]};
+/* 하얀 고양이: 무늬 없이 눈처럼 하얀 털, 그늘만 아주 옅은 따뜻한 회색 */
+var PAL={cream:[252,250,246],ginger:[240,236,230],stripe:[232,227,220],deep:[222,216,208],white:[255,255,254],under:[255,253,249]};
 var LIGHT={x:-0.42,y:-0.55,z:0.72};
 var panel=null,cv=null,g=null,W=0,Hh=0,DPR=1,S=1,OX=0,OY=0,raf=0,open=false;
 var fr=0,last=0,stroke=0,purrG=null,AC=null,eyesOpen=1,touchT=99,ptr=null,breath=1,stretch=1,stretchV=0,built=false;
@@ -238,9 +239,9 @@ function draw(t){
     addStrand(k,x,y,q.len,q.jit,q.tone*NB+c);
   }
   g.lineCap='round'; g.lineWidth=Math.max(0.75,0.3*S);
-  g.globalCompositeOperation='multiply'; g.strokeStyle='rgb(176,128,92)';
+  g.globalCompositeOperation='multiply'; g.strokeStyle='rgb(206,200,196)';
   for(i=0;i<NB;i++){ g.globalAlpha=DARK_A[i]; g.stroke(B8[i]); }
-  g.globalCompositeOperation='source-over'; g.strokeStyle='rgb(255,236,204)';
+  g.globalCompositeOperation='source-over'; g.strokeStyle='rgb(255,255,253)';
   for(i=0;i<NB;i++){ g.globalAlpha=LIGHT_A[i]; g.stroke(B8[NB+i]); }
   g.globalAlpha=1;
   /* 3) 가장자리 솜털 */
@@ -275,17 +276,19 @@ function face(t){
   [-1,1].forEach(function(sd){
     var ex=sd*19, ey=-134;
     if(op>0.15){
-      g.fillStyle='rgba(74,48,32,.9)'; g.beginPath(); g.ellipse(ex,ey,9.6,6.3*op,0,0,7); g.fill();
-      var eg=g.createRadialGradient(ex-2,ey-2,1,ex,ey,8); eg.addColorStop(0,'#c8ea8e'); eg.addColorStop(0.6,'#6aa64a'); eg.addColorStop(1,'#2e5a28');
-      g.fillStyle=eg; g.beginPath(); g.ellipse(ex,ey,8.2,5.2*op,0,0,7); g.fill();
-      g.fillStyle='#16201a'; g.beginPath(); g.ellipse(ex,ey,1.8,4.6*op,0,0,7); g.fill();
-      g.fillStyle='rgba(255,255,255,.9)'; g.beginPath(); g.arc(ex+2.6,ey-1.8*op,1.4,0,7); g.fill();
+      /* 순한 동그란 눈: 짙은 갈색 눈동자에 반짝이 두 개(세로로 찢어진 동공 없이) */
+      var r=7.2;
+      g.fillStyle='#3a2c27'; g.beginPath(); g.ellipse(ex,ey,r,r*op,0,0,7); g.fill();
+      var eg=g.createRadialGradient(ex,ey+r*0.4*op,0.5,ex,ey,r); eg.addColorStop(0,'rgba(120,86,66,.55)'); eg.addColorStop(1,'rgba(120,86,66,0)');
+      g.fillStyle=eg; g.beginPath(); g.ellipse(ex,ey,r,r*op,0,0,7); g.fill();
+      g.fillStyle='rgba(255,255,255,.95)'; g.beginPath(); g.arc(ex+2.4,ey-2.4*op,2.3*Math.max(op,0.4),0,7); g.fill();
+      g.fillStyle='rgba(255,255,255,.75)'; g.beginPath(); g.arc(ex-2.2,ey+2.6*op,1*Math.max(op,0.4),0,7); g.fill();
     } else {
-      g.strokeStyle='#5a3a24'; g.lineWidth=1.8; g.lineCap='round'; g.beginPath(); g.moveTo(ex-8,ey-1); g.quadraticCurveTo(ex,ey+4,ex+8,ey-1); g.stroke();
+      g.strokeStyle='#7a6a62'; g.lineWidth=1.6; g.lineCap='round'; g.beginPath(); g.moveTo(ex-7,ey-1); g.quadraticCurveTo(ex,ey+4,ex+7,ey-1); g.stroke();
     }
   });
   g.fillStyle='#e58f86'; g.beginPath(); g.moveTo(-4.5,-152); g.lineTo(4.5,-152); g.lineTo(0,-146.5); g.closePath(); g.fill();
-  g.strokeStyle='rgba(255,250,240,.85)'; g.lineWidth=0.7;
+  g.strokeStyle='rgba(150,140,132,.55)'; g.lineWidth=0.6;
   [-1,1].forEach(function(sd){ for(var k=0;k<3;k++){ g.beginPath(); g.moveTo(sd*10,-146+k*3); g.quadraticCurveTo(sd*36,-156+k*5+Math.sin(t*2+k)*1.5,sd*60,-162+k*9); g.stroke(); } });
   g.restore();
 }
@@ -352,7 +355,7 @@ function size(){
 function make(){
   panel=document.createElement('div'); panel.className='pet-panel'; panel.hidden=true; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label','헬렌의 고양이 쓰다듬기');
   panel.innerHTML='<div class="pet-head"><b>헬렌의 고양이</b><button type="button" class="pet-close">집으로 돌아가기</button></div>'+
-    '<div class="pet-stage"><canvas aria-label="위에서 내려다본 치즈 고양이. 손가락으로 쓰다듬을 수 있어요"></canvas></div>'+
+    '<div class="pet-stage"><canvas aria-label="위에서 내려다본 하얀 고양이. 손가락으로 쓰다듬을 수 있어요"></canvas></div>'+
     '<p class="pet-hint">손가락으로 머리와 등을 쓰다듬어 보세요. 거꾸로 쓸면 털이 일어서고, 꼬리를 바깥으로 쓸면 쭉 늘어나요.</p>';
   document.body.appendChild(panel);
   var st=document.createElement('style'); st.textContent=
