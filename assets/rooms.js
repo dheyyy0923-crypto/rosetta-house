@@ -43,69 +43,90 @@ function rpBatchim(w){ if(!w) return false; var c=w.charCodeAt(w.length-1); retu
 function rpHead(title,sub){ return '<div class="play-head"><div><h4>'+title+'</h4><p>'+sub+'</p></div><button type="button" data-close-play>닫기</button></div>'; }
 
 /* ==================== 감각방: 오감 메모 ==================== */
+/* 고르는 낱말을 없애고 스스로 이름을 붙인다(12-28). 물음은 답을 주지 않고 떠올리게만 한다.
+   이름을 붙인 뒤에는 마음숲 '표제어'처럼 내 말에 움직이는 말을 이어 한 줄 제목을 짓는다 */
 var SENSES=[
- {id:'see',ic:'눈',k:'보았어요',c:'#c96f5e',ph:'무엇이 보였나요? (색, 모양, 반짝임)',chips:['반짝반짝','모래가 짙어졌어요','물웅덩이','별 모양 자국','손가락 길']},
- {id:'hear',ic:'귀',k:'들었어요',c:'#e0a04a',ph:'어떤 소리가 났나요?',chips:['사각사각','졸졸','철벅','스르르','조용했어요']},
- {id:'touch',ic:'손',k:'만졌어요',c:'#7ab86b',ph:'손끝에 어떤 느낌이었나요?',chips:['보들보들','까슬까슬','촉촉해요','차가워요','단단해요','말랑해요']},
- {id:'smell',ic:'코',k:'냄새 맡았어요',c:'#4a7fa5',ph:'어떤 냄새가 떠올랐나요?',chips:['비 온 뒤 냄새','바닷가 냄새','흙냄새','냄새가 없었어요']},
- {id:'taste',ic:'입',k:'맛보았어요',c:'#9a7ab8',ph:'떠오른 맛이 있나요? (상상해도 좋아요)',chips:['짭짤할 것 같아요','바다 맛','아이스크림 같아요','모르겠어요']}];
+ {id:'see',ic:'눈',k:'보았어요',c:'#c96f5e',qs:['눈을 감아도 남아 있는 모습은 무엇인가요?','그 빛깔을 처음 보는 사람에게 뭐라고 알려 줄까요?','모래에 남은 자국은 무엇을 닮았나요?']},
+ {id:'hear',ic:'귀',k:'들었어요',c:'#b9782a',qs:['그 소리를 입으로 흉내 내면 어떤 말이 될까요?','모래가 말을 했다면 뭐라고 했을까요?','소리가 멈추었을 때는 어땠나요?']},
+ {id:'touch',ic:'손',k:'만졌어요',c:'#558f47',qs:['손이 말을 할 수 있다면 뭐라고 했을까요?','그 느낌은 세상의 무엇과 닮았나요?','마른 모래와 젖은 모래는 어떻게 달랐나요?']},
+ {id:'smell',ic:'코',k:'냄새 맡았어요',c:'#4a7fa5',qs:['어떤 곳의 냄새가 떠올랐나요?','그 냄새에 이름을 붙인다면요?','냄새가 데려간 기억이 있나요?']},
+ {id:'taste',ic:'입',k:'맛보았어요',c:'#86649f',qs:['상상 속에서 맛본다면 어떤 맛일까요?','그 맛은 언제 먹어 본 것 같나요?','누구에게 나누어 주고 싶은 맛인가요?']}];
+var SENSE_MOVE=['걷다','웃다','숨다','녹다','자라다','기다리다','헤엄치다','두드리다','잠들다','흩어지다','노래하다','돌아오다','스며들다','반짝이다','안기다','미끄러지다','쌓이다','속삭이다','굴러가다','피어나다'];
 var SENSE_KEY='rosetta-house:sense-memo:v1';
-var SENSE={cur:{},best:'',played:false};
+var SENSE={cur:{},best:'touch',played:false,move:'',title:'',own:false,why:'',q:0};
+(function(){ var st=document.createElement('style'); st.textContent=
+'.sense-pick{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}.sense-pick .sense-ic{width:48px;height:48px;opacity:.55}.sense-pick .sense-ic.best{opacity:1}.sense-pick .sense-ic.has::after{content:"";position:absolute;margin:-36px 0 0 36px;width:11px;height:11px;border-radius:50%;background:#e9b45f;border:2px solid #fffdf6}'+
+'.senses-paper{padding:18px 18px 20px}.senses-paper label,.senses-paper .sq{display:block;font-family:var(--serif);font-weight:800;font-size:15.5px;line-height:1.5;color:#4a3420;margin:0 0 6px;word-break:keep-all}'+
+'.sq-row{display:flex;gap:10px;align-items:center;margin-bottom:8px}.sq-row .sq{flex:1;margin:0}.senses-paper .sp-btn{border:1.5px solid #c9a87a;background:#fff8ea;color:#5a3e22;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;min-height:44px;flex:none}'+
+'.senses-paper input.sense-word,.senses-paper input.sense-title{width:100%;box-sizing:border-box;border:0;border-bottom:2.5px solid #b98d5a;border-radius:0;background:#fffefa99;color:#2f4a7a;font:400 30px/1.3 "Nanum Pen Script",var(--serif);padding:6px 4px;min-height:52px}'+
+'@media (pointer:coarse){.senses-paper input.sense-word,.senses-paper input.sense-title{font-size:30px!important}}'+
+'.pyo{margin-top:22px;padding-top:16px;border-top:1px dashed #c9a87a}.pyo[hidden]{display:none}.pyo-cards{display:flex;align-items:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap}.pyo-card{background:#fff3c4;box-shadow:0 5px 12px #0003;border-radius:3px;padding:12px 16px;font:400 27px/1.2 "Nanum Pen Script",var(--serif);color:#4a3524;transform:rotate(-1.5deg);min-height:32px;overflow-wrap:anywhere}.pyo-card.mv{background:#e2efdc;transform:rotate(1.4deg)}'+
+'.sense-why{width:100%;box-sizing:border-box;border:1.5px solid #d6b98a;background:#fffefa;color:#2a2018;border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;min-height:44px;margin-top:14px}';
+document.head.appendChild(st); })();
+function senseBy(id){ return SENSES.filter(function(s){ return s.id===id; })[0]||SENSES[2]; }
 function sensesPanelHtml(){
   return '<div class="play-panel" data-play="senses" hidden role="dialog" aria-label="오감 메모">'+
-   rpHead('오감 메모','물모래 놀이에서 느낀 감각을 보고, 듣고, 만지고, 냄새 맡고, 맛본 것으로 짧게 적어 보세요')+
+   rpHead('오감 메모','몸이 느낀 것에 내 말로 이름을 붙여 보세요. 정해진 답은 없어요')+
    '<div class="play-stage"><div class="senses-pad"><div class="senses-paper">'+
-    '<h5 id="sensesDate"></h5><p class="sp-sub">짧게 한두 마디면 충분해요. 동그라미를 누르면 오늘 가장 또렷했던 감각에 표시가 돼요.</p>'+
-    SENSES.map(function(s){
-      return '<div class="sense-row" data-sense="'+s.id+'"><button type="button" class="sense-ic" style="background:'+s.c+'" data-sense-best="'+s.id+'" aria-label="'+s.k+' — 가장 또렷했던 감각으로 표시">'+s.ic+'</button>'+
-       '<div><div class="sense-k">'+s.k+'<small class="sense-star" data-star="'+s.id+'"></small></div>'+
-       '<div class="sense-chips">'+s.chips.map(function(c){ return '<button type="button" data-sense-chip="'+s.id+'">'+c+'</button>'; }).join('')+'</div></div>'+
-       '<input class="sense-in" type="text" maxlength="40" id="sense_'+s.id+'" placeholder="'+s.ph+'" aria-label="'+s.k+' 메모"></div>';
-    }).join('')+
+    '<h5 id="sensesDate"></h5>'+
+    '<div class="sense-pick" role="group" aria-label="이름 붙일 감각 고르기">'+SENSES.map(function(s){ return '<button type="button" class="sense-ic" style="background:'+s.c+'" data-sense-best="'+s.id+'" aria-label="'+s.k+'">'+s.ic+'</button>'; }).join('')+'</div>'+
+    '<div class="sq-row"><p class="sq" id="senseQ"></p><button type="button" class="sp-btn" id="senseQNext">다른 물음</button></div>'+
+    '<input class="sense-word" id="senseWord" type="text" maxlength="16" autocomplete="off" placeholder="내가 지은 이름" aria-label="이 느낌에 내가 붙인 이름">'+
+    '<div class="pyo" id="pyo" hidden><p class="sq">움직이는 말을 만나면 표제어가 돼요</p>'+
+     '<div class="pyo-cards"><span class="pyo-card" id="pyoWord"></span><span class="pyo-card mv" id="pyoMove"></span><button type="button" class="sp-btn" id="pyoMix">움직이는 말 섞기</button></div>'+
+     '<label for="senseTitle">나의 표제어 <small style="font-weight:600">눌러서 마음대로 고쳐도 좋아요</small></label><input class="sense-title" id="senseTitle" type="text" maxlength="24" autocomplete="off">'+
+     '<input class="sense-why" id="senseWhy" type="text" maxlength="60" autocomplete="off" placeholder="왜 이런 이름이 떠올랐나요? (쓰고 싶을 때만)" aria-label="이 이름이 떠오른 까닭"></div>'+
    '</div></div></div>'+
    '<div class="play-controls">'+
-    '<div class="play-row"><span class="play-hint" id="sensesHint">물모래 놀이를 하며 몸이 느낀 것을 적어 보세요</span></div>'+
+    '<div class="play-row"><span class="play-hint" id="sensesHint">가장 먼저 떠오르는 감각부터 골라 보세요</span></div>'+
     '<div class="play-row"><button type="button" id="sensesBack">모래로 돌아가기</button><button type="button" id="sensesNew">새 메모</button>'+
      '<button type="button" class="play-finish" id="sensesFinish">메모 남기기</button></div>'+
     '<div class="play-row diary-book" id="sensesBook"></div>'+
    '</div></div>';
 }
 function sensesHint(t){ var el=document.getElementById('sensesHint'); if(el) el.textContent=t; }
-function sensesSync(){
-  SENSES.forEach(function(s){ var i=document.getElementById('sense_'+s.id); if(i) i.value=SENSE.cur[s.id]||''; });
-  document.querySelectorAll('[data-sense-best]').forEach(function(b){ b.classList.toggle('best',b.dataset.senseBest===SENSE.best); });
-  document.querySelectorAll('[data-star]').forEach(function(e){ e.textContent=e.dataset.star===SENSE.best?'오늘 가장 또렷했어요':''; });
-  var d=document.getElementById('sensesDate'), n=new Date(); if(d) d.textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일, 물모래 놀이 오감 메모';
+function senseMix(){ var n; do{ n=SENSE_MOVE[Math.floor(Math.random()*SENSE_MOVE.length)]; }while(n===SENSE.move); SENSE.move=n; }
+function senseTitle(){ var w=(SENSE.cur[SENSE.best]||'').trim(); return w?w+(rpBatchim(w)?'이 ':'가 ')+SENSE.move:''; }
+function sensesSync(keep){
+  var s=senseBy(SENSE.best),w=(SENSE.cur[s.id]||'').trim(),g=function(i){ return document.getElementById(i); }; if(!g('senseWord')) return;
+  if(!SENSE.move) senseMix(); if(!SENSE.own) SENSE.title=senseTitle();
+  document.querySelectorAll('[data-sense-best]').forEach(function(b){ var on=b.dataset.senseBest===s.id; b.classList.toggle('best',on); b.classList.toggle('has',!!(SENSE.cur[b.dataset.senseBest]||'').trim()); b.setAttribute('aria-pressed',on?'true':'false'); });
+  g('senseQ').textContent=s.qs[SENSE.q%s.qs.length]; if(keep!=='word') g('senseWord').value=SENSE.cur[s.id]||'';
+  g('pyo').hidden=!w; g('pyoWord').textContent=w; g('pyoMove').textContent=SENSE.move; if(keep!=='title') g('senseTitle').value=SENSE.title; if(keep!=='why') g('senseWhy').value=SENSE.why;
+  var n=new Date(); g('sensesDate').textContent=(n.getMonth()+1)+'월 '+n.getDate()+'일, 물모래 놀이 오감 메모';
 }
 function renderSensesBook(){
   var box=document.getElementById('sensesBook'); if(!box) return; var L=rpLoad(SENSE_KEY);
   if(!L.length){ box.innerHTML='<span class="bk-k">지난 메모</span><span class="play-count">아직 남긴 메모가 없어요</span>'; return; }
   box.innerHTML='<span class="bk-k">지난 메모 '+L.length+'</span>'+L.slice(-3).reverse().map(function(m){
     var parts=SENSES.filter(function(s){ return m[s.id]; }).map(function(s){ return s.ic+' '+rpEsc(m[s.id]); });
-    return '<div class="bk-note">'+rpDate(m.d)+' · '+(parts.join(' · ')||'빈 메모')+'</div>';
+    return '<div class="bk-note">'+rpDate(m.d)+' · '+(m.t?'「'+rpEsc(m.t)+'」 ':'')+(parts.join(' · ')||'빈 메모')+(m.why?' — '+rpEsc(m.why):'')+'</div>';
   }).join('');
 }
+function senseBlank(){ SENSE.cur={}; SENSE.best='touch'; SENSE.move=''; SENSE.title=''; SENSE.own=false; SENSE.why=''; }
 function bindSenses(){
-  var fin=document.getElementById('sensesFinish'); if(!fin) return;
-  SENSES.forEach(function(s){ var i=document.getElementById('sense_'+s.id); i.addEventListener('input',function(){ SENSE.cur[s.id]=i.value.trim(); }); });
-  document.querySelectorAll('[data-sense-chip]').forEach(function(b){ b.onclick=function(){
-    var id=b.dataset.senseChip, i=document.getElementById('sense_'+id), v=i.value.trim(), w=b.textContent;
-    if(v.indexOf(w)>=0) return; i.value=(v?v+', ':'')+w; SENSE.cur[id]=i.value.slice(0,40); i.value=SENSE.cur[id];
-    sensesHint(SENSES.filter(function(s){return s.id===id;})[0].k.replace('어요','던 것')+'을 적었어요. 다른 감각도 떠올려 보세요');
-  }; });
-  document.querySelectorAll('[data-sense-best]').forEach(function(b){ b.onclick=function(){ SENSE.best=SENSE.best===b.dataset.senseBest?'':b.dataset.senseBest; sensesSync(); }; });
-  document.getElementById('sensesNew').onclick=function(){ SENSE.cur={}; SENSE.best=''; sensesSync(); sensesHint('새 메모를 펼쳤어요'); };
-  document.getElementById('sensesBack').onclick=function(){ closePlay(); };
+  var fin=document.getElementById('sensesFinish'); if(!fin) return; var g=function(i){ return document.getElementById(i); };
+  g('senseWord').addEventListener('input',function(){ SENSE.cur[SENSE.best]=this.value; SENSE.own=false; sensesSync('word'); });
+  g('senseTitle').addEventListener('input',function(){ SENSE.title=this.value; SENSE.own=true; });
+  g('senseWhy').addEventListener('input',function(){ SENSE.why=this.value; });
+  g('senseQNext').onclick=function(){ SENSE.q++; sensesSync(); };
+  g('pyoMix').onclick=function(){ senseMix(); SENSE.own=false; sensesSync(); sensesHint('마음이 멈추는 말이 나올 때까지 섞어 보세요'); };
+  document.querySelectorAll('[data-sense-best]').forEach(function(b){ b.onclick=function(){ SENSE.best=b.dataset.senseBest; SENSE.q=0; SENSE.own=false; sensesSync(); sensesHint(senseBy(SENSE.best).ic+'(으)로 만난 느낌에 이름을 붙여 보세요'); }; });
+  g('sensesNew').onclick=function(){ senseBlank(); sensesSync(); sensesHint('새 메모를 펼쳤어요'); };
+  g('sensesBack').onclick=function(){ closePlay(); };
+  sensesSync();
   fin.onclick=function(){
-    var any=SENSES.some(function(s){ return SENSE.cur[s.id]; });
-    if(!any){ sensesHint('한 가지 감각이라도 짧게 적어 보세요'); return; }
-    var m={d:Date.now(),best:SENSE.best}; SENSES.forEach(function(s){ m[s.id]=(SENSE.cur[s.id]||'').slice(0,40); });
+    var any=SENSES.some(function(s){ return (SENSE.cur[s.id]||'').trim(); });
+    if(!any){ sensesHint('느낌 하나에만 이름을 붙여도 좋아요'); return; }
+    if(!(SENSE.cur[SENSE.best]||'').trim()){ SENSE.best=SENSES.filter(function(s){ return (SENSE.cur[s.id]||'').trim(); })[0].id; if(!SENSE.own) SENSE.title=senseTitle(); }
+    var m={d:Date.now(),best:SENSE.best,t:SENSE.title.trim(),why:SENSE.why.trim()}; SENSES.forEach(function(s){ m[s.id]=(SENSE.cur[s.id]||'').trim().slice(0,40); });
     var L=rpLoad(SENSE_KEY); L.push(m); if(L.length>40) L=L.slice(-40); var kept=rpSave(SENSE_KEY,L);
-    var b=SENSES.filter(function(s){ return s.id===(SENSE.best||''); })[0]||SENSES.filter(function(s){ return m[s.id]; })[0];
-    var trace='오감 메모 · '+b.ic+' '+(m[b.id]||'').slice(0,14);
-    SENSE.cur={}; SENSE.best=''; SENSE.played=false;
+    var name=m.t||m[m.best], trace='오감 메모 · '+name.slice(0,16);
+    /* 내가 지은 말이 놀이 기록 메모지에도 붙는다 */
+    if(window.GUESTBOOK) GUESTBOOK.note('sense','「'+name+'」',name);
+    senseBlank(); SENSE.played=false; sensesSync(); renderSensesBook();
     var sp=document.getElementById('sandPanel'); if(sp&&!sp.hidden) closeSand();
-    finishPlay('sense',trace,'오감 메모를 물모래 탁자 옆에 붙여 두었어요'+(kept?' (이 폰에 남겨 두었어요)':'')+'. 이 감각에 마음이 움직였다면 감정방 그림일기에 이야기로 담아 보세요');
+    finishPlay('sense',trace,'「'+name+'」 메모를 물모래 탁자 옆에 붙여 두었어요'+(kept?' (이 폰에 남겨 두었어요)':'')+'. 이 감각에 마음이 움직였다면 감정방 그림일기에 이야기로 담아 보세요');
   };
   /* 물모래 놀이 머리에 '오감 메모' 단추, 놀고 나서 '방으로'를 누르면 메모장을 펼친다 */
   var head=document.querySelector('#sandPanel .sand-head-btns'), close=document.getElementById('sandClose');
@@ -113,7 +134,7 @@ function bindSenses(){
     var mb=document.createElement('button'); mb.type='button'; mb.id='sandMemo'; mb.className='sand-memo-btn'; mb.textContent='오감 메모';
     head.insertBefore(mb,close); mb.onclick=function(){ openPlay('senses'); };
   }
-  if(close){ close.onclick=function(){ var played=SENSE.played; closeSand(); if(played){ SENSE.played=false; openPlay('senses'); sensesHint('물모래 놀이, 어땠나요? 몸이 느낀 것을 짧게 적어 보세요. 적지 않으려면 닫기를 눌러요'); } }; }
+  if(close){ close.onclick=function(){ var played=SENSE.played; closeSand(); if(played){ SENSE.played=false; openPlay('senses'); sensesHint('물모래 놀이, 어땠나요? 몸이 느낀 것에 이름을 붙여 보세요. 적지 않으려면 닫기를 눌러요'); } }; }
   var sc=document.getElementById('sandWrap'); if(sc&&!sc.dataset.memo){ sc.dataset.memo='1'; sc.addEventListener('pointerdown',function(){ SENSE.played=true; },true); }
   renderSensesBook();
 }

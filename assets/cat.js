@@ -183,8 +183,24 @@ function follow(id){
   t=inRoomSpot(id,t);
   C.path=pathTo(t,id); C.speed=0.8; C.mode='walk'; C.comeIn=id;
 }
+/* 정원 밥그릇: 현관에서 걸어 나와 밥을 먹고, 잠시 앉아 있다가 집으로 돌아간다 */
+C.feed=function(bowl,from,onEat,onDone){
+  if(!M.mesh){ onEat(); setTimeout(onDone,3500); return; }
+  var d=Math.hypot(C.x-bowl.x,C.z-bowl.z); if(!C.eat||d>4){ C.x=from.x; C.z=from.z; } C.floor=1; C.room=null; C.path=[];
+  var ux=C.x-bowl.x,uz=C.z-bowl.z,l=Math.hypot(ux,uz)||1; C.eat={s:'go',x:bowl.x+ux/l*0.42,z:bowl.z+uz/l*0.42,bx:bowl.x,bz:bowl.z,t:0,on:onEat,off:onDone};
+};
+function eatStep(dt){
+  var E=C.eat,k='sit'; E.t+=dt;
+  if(H.zone!=='garden'&&E.s==='rest'||E.s==='rest'&&E.t>40){ C.eat=null; M.mesh.rotation.z=0; C.x=-4.2; C.z=1.7; C.mode='sit'; C.timer=4; return; }
+  if(E.s==='go'){ var dx=E.x-C.x,dz=E.z-C.z,d=Math.hypot(dx,dz); if(d<0.05||E.t>25){ E.s='eat'; E.t=0; E.on(); } else { var st=Math.min(d,0.85*dt); C.x+=dx/d*st; C.z+=dz/d*st; C.hx=dx/d; C.hz=dz/d; C.phase+=st/0.11; } k='walk'+(Math.floor(C.phase)%4); }
+  else if(E.s==='eat'){ k='walk0'; C.hx=E.bx-C.x; C.hz=E.bz-C.z; if(E.t>5){ E.s='rest'; E.t=0; C.purr=2.8; purr(); E.off(); } }
+  else { C.purr=Math.max(0,C.purr-dt); C.blink-=dt; if(C.blink<0){ C.blinkT=0.16; C.blink=rnd(2.5,6); } C.blinkT-=dt; k=(C.purr>0||C.blinkT>0)?'sitblink':'sit'; }
+  if(k!==C.frame) setFrame(k); place();
+  if(E.s==='eat') M.mesh.position.y-=0.015+0.02*Math.abs(Math.sin(E.t*6));
+}
 function step(dt){
   if(!M.mesh||!H.pos) return;
+  if(C.eat){ eatStep(dt); return; }
   if(C.spawn){ C.spawn=false; spawnNear(); C.lastZone=H.zone; }
   if(H.zone!==C.lastZone){ C.lastZone=H.zone; C.comeT=PLAN[H.zone]&&C.room!==H.zone?2.2:0; }
   if(C.comeT>0){ C.comeT-=dt; if(C.comeT<=0&&PLAN[H.zone]&&C.room!==H.zone) follow(H.zone); }

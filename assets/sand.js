@@ -16,7 +16,7 @@ var SAND_TONES=[
  {id:'rose',n:'노을 모래',a:[0.80,0.50,0.39],css:'#e0a48c'},
  {id:'moon',n:'달빛 모래',a:[0.42,0.46,0.54],css:'#9aa3b3'}];
 var SAND={tool:'finger',shape:'star',tone:'gold',sound:true,open:false,ready:false,
-  d:null,v:null,gw:0,gh:0,cell:3,frame:18,base:9,pt:{},drops:[],grains:[],rings:[],
+  d:null,v:null,gw:0,gh:0,cell:3,frame:18,base:9,pt:{},drops:[],grains:[],rings:[],dust:[],vig:0,feelT:0,
   act:null,raf:0,last:0,tick:0,dirty:true,sweep:null,press:null,hover:null,
   stick:{x:0,y:0,lift:1,ang:-0.95},busy:0};
 (function(){ try{
@@ -518,6 +518,7 @@ function sandOverlay(dt){
   var css='#e0b67c'; SAND_TONES.forEach(function(t){ if(t.id===S.tone) css=t.css; });
   for(i=S.grains.length-1;i>=0;i--){ var a=S.grains[i]; a.t+=dt/a.dur; if(a.t>=1){S.grains.splice(i,1);continue;}
     g.globalAlpha=0.9; g.fillStyle=a.c||css; var gx=a.x0+(a.x1-a.x0)*a.t, gy=a.y0+(a.y1-a.y0)*a.t-(a.arc||0)*4*a.t*(1-a.t); g.fillRect(gx,gy,a.r,a.r*(a.arc?1:1.9)); g.globalAlpha=1; }
+  sandDust(g,dt,css);
   if(S.tool==='water'&&H0) sandDrawCan(g,H0.x,H0.y,down);
   if(S.tool==='pour'&&H0) sandDrawScoop(g,H0.x,H0.y,css);
   if((S.tool==='mold'||S.tool==='stamp')){
@@ -557,6 +558,9 @@ function sandAudio(){
 function sandSfx(kind,vol){
   var S=SAND; if(!S.sound||!S.ac||S.ac.state!=='running') return; var t=S.ac.currentTime,g=S.ac.createGain(); g.connect(S.ac.destination);
   if(kind==='press'){ var s=S.ac.createBufferSource(); s.buffer=S.nb; var f=S.ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900; s.connect(f); f.connect(g); g.gain.setValueAtTime(0.22*vol,t); g.gain.exponentialRampToValueAtTime(0.0008,t+0.2); s.start(t,Math.random()); s.stop(t+0.22); return; }
+  /* 젖은 모래가 손에 붙었다 떨어지는 소리 */
+  if(kind==='squish'){ var q=S.ac.createBufferSource(),w=S.ac.createBiquadFilter(),D=0.10+Math.random()*0.07; q.buffer=S.nb; w.type='bandpass'; w.Q.value=5; var f0=360+Math.random()*180; w.frequency.setValueAtTime(f0,t); w.frequency.exponentialRampToValueAtTime(f0*(2+Math.random()*1.4),t+D); q.connect(w); w.connect(g);
+    g.gain.setValueAtTime(0.0008,t); g.gain.exponentialRampToValueAtTime(0.42*vol,t+D*0.45); g.gain.exponentialRampToValueAtTime(0.0008,t+D); q.start(t,Math.random()); q.stop(t+D+0.02); return; }
   var o=S.ac.createOscillator(); o.type='sine'; var b=kind==='plip'?760+Math.random()*700:300+Math.random()*160; o.frequency.setValueAtTime(b,t); o.frequency.exponentialRampToValueAtTime(b*(kind==='plip'?1.7:0.6),t+0.06);
   g.gain.setValueAtTime((kind==='plip'?0.035:0.02)*vol,t); g.gain.exponentialRampToValueAtTime(0.0005,t+0.09); o.connect(g); o.start(t); o.stop(t+0.1);
 }
@@ -588,16 +592,41 @@ function sandApply(dt){
       scr=Math.max(scr,Math.min(1,speed/700)*(stick?0.7:1)+(speed<30&&p.t<1.6?0.10:0)); wettish=sandWetAt(gx,gy);
     }else if(S.tool==='palm'){
       var R=38/S.cell, nn=Math.max(1,Math.ceil(dist/(R*0.4)));
-      for(var a=1;a<=nn;a++) sandPalm(lx+dx*a/nn,ly+dy*a/nn,R); scr=Math.max(scr,Math.min(1,speed/900)*0.8);
+      for(var a=1;a<=nn;a++) sandPalm(lx+dx*a/nn,ly+dy*a/nn,R); scr=Math.max(scr,Math.min(1,speed/900)*0.8); wettish=sandWetAt(gx,gy);
     }else if(S.tool==='water'){
       p.acc=(p.acc||0)+dt*190; while(p.acc>1){ p.acc--; var an=Math.random()*6.283, rr=Math.pow(Math.random(),0.6)*(22+Math.min(16,p.t*7)), ex=p.x+Math.cos(an)*rr, ey=p.y+Math.sin(an)*rr*0.86;
         S.drops.push({x0:p.x+13+Math.cos(an)*9,y0:p.y-88+Math.sin(an)*5,x1:ex,y1:ey,t:-Math.random()*0.2,dur:0.30+Math.random()*0.08,r:1.3+Math.random()*1.3}); }
     }else if(S.tool==='pour'){
       sandPour(gx,gy,dt); for(var z=0;z<5;z++) S.grains.push({x0:p.x+2+Math.random()*9,y0:p.y-74,x1:p.x+(Math.random()-0.5)*8,y1:p.y+(Math.random()-0.5)*5,t:-0,dur:0.2+Math.random()*0.08,r:1.1+Math.random()*0.8}); scr=Math.max(scr,0.22);
     }
+    if(S.tool==='finger'||S.tool==='stick'||S.tool==='palm') sandStir(PX,PY,dx,dy,dist,speed,sandWetAt(gx,gy),dt);
     p.gx=gx; p.gy=gy;
   }
-  if(S.ac&&S.sg){ var tg=S.sound?scr*0.13*(1-wettish*0.5):0; S.sg.gain.setTargetAtTime(tg,S.ac.currentTime,0.035); S.bp.frequency.setTargetAtTime(S.tool==='stick'?3300:(1500+scr*1500)*(1-wettish*0.45),S.ac.currentTime,0.05); }
+  S.vig*=Math.exp(-dt*1.5);
+  if(S.ac&&S.sg){ var tg=S.sound?scr*0.13*(1-Math.min(1,wettish)*0.72):0; S.sg.gain.setTargetAtTime(tg,S.ac.currentTime,0.035); S.bp.frequency.setTargetAtTime(S.tool==='stick'?3300:(1500+scr*1500)*(1-wettish*0.45),S.ac.currentTime,0.05); }
+}
+/* 마른 모래와 젖은 모래가 손에 다르게 닿는다: 마르면 사각사각 잘게, 젖으면 찔꺽하고 묵직하게.
+   마른 모래를 마구 휘저으면 힘(vig)이 쌓여 고운 모래가 바람에 실리듯 휘날린다 */
+function sandStir(px,py,dx,dy,dist,speed,wet,dt){
+  var S=SAND,now=performance.now(); if(dist<0.25) return; var damp=wet>0.35;
+  if(now>S.feelT&&speed>70){ S.feelT=now+(damp?170+Math.random()*90:75);
+    if(damp) sandSfx('squish',Math.min(1,0.45+speed/1400));
+    if(navigator.vibrate) try{ navigator.vibrate(damp?16:4); }catch(e){} }
+  if(damp) return;
+  S.vig=Math.min(1.6,S.vig+Math.max(0,speed-420)/1000*dt*2.2);
+  if(S.vig<0.22||speed<380) return;
+  var calm=typeof reducedMotion!=='undefined'&&reducedMotion, n=calm?0:Math.min(14,S.vig*dt*420+Math.random()), ux=dx/dist,uy=dy/dist,R=S.tool==='palm'?34:12;
+  for(var i=1;i<=n&&S.dust.length<260;i++){ var puff=Math.random()<0.14,sp=Math.min(260,speed*0.16)*(0.35+Math.random()),an=(Math.random()-0.5)*1.5,c=Math.cos(an),s=Math.sin(an);
+    S.dust.push({x:px+(Math.random()-0.5)*R*2,y:py+(Math.random()-0.5)*R*1.4,vx:(ux*c-uy*s)*sp,vy:(ux*s+uy*c)*sp-24-Math.random()*42,t:0,dur:(puff?0.9:0.55)+Math.random()*0.7,r:puff?12+Math.random()*18:1+Math.random()*1.5,p:puff,w:Math.random()*6.3}); }
+}
+function sandDust(g,dt,css){
+  var S=SAND,L=S.dust,i; if(!L.length) return; g.save(); g.fillStyle=css;
+  for(i=L.length-1;i>=0;i--){ var d=L[i]; d.t+=dt/d.dur; if(d.t>=1){ L.splice(i,1); continue; }
+    var k=Math.exp(-dt*(d.p?2.6:1.9)); d.vx=d.vx*k+(16+Math.sin(d.w+d.t*7)*20)*dt*(d.p?1:2.6); d.vy=d.vy*k+(d.p?-7:26*d.t)*dt; d.x+=d.vx*dt; d.y+=d.vy*dt;
+    var a=Math.min(1,d.t*9)*(1-d.t);
+    if(d.p){ var r=d.r*(1+d.t*1.7),q=g.createRadialGradient(d.x,d.y,0,d.x,d.y,r); q.addColorStop(0,css+'66'); q.addColorStop(1,css+'00'); g.globalAlpha=a*1.1; g.fillStyle=q; g.fillRect(d.x-r,d.y-r,r*2,r*2); g.fillStyle=css; }
+    else { g.globalAlpha=a*0.32; g.fillStyle='#5a3a1a'; g.fillRect(d.x+2.5,d.y+4+d.t*7,d.r,d.r); g.globalAlpha=Math.min(1,a*1.3); g.fillStyle=i%3?css:'#fff4dc'; g.fillRect(d.x,d.y,d.r+0.5,d.r+0.5); } }
+  g.restore();
 }
 function sandWetAt(x,y){ var S=SAND; x=clampNum(Math.round(x),0,S.gw-1); y=clampNum(Math.round(y),0,S.gh-1); return S.d[(y*S.gw+x)*4+1]; }
 function sandFling(x,y,ux,uy,r){
@@ -637,7 +666,7 @@ function sizeSandCanvas(){
 }
 function openSand(){
   var panel=document.getElementById('sandPanel'); if(!panel) return;
-  toggleDrawer(false); resetZoom(); panel.hidden=false; SAND.open=true; document.body.classList.add('sanding'); SAND.pt={}; SAND.hover=null; SAND.drops=[]; SAND.grains=[]; SAND.rings=[];
+  toggleDrawer(false); resetZoom(); panel.hidden=false; SAND.open=true; document.body.classList.add('sanding'); SAND.pt={}; SAND.hover=null; SAND.drops=[]; SAND.grains=[]; SAND.rings=[]; SAND.dust=[]; SAND.vig=0;
   setSandTool(SAND.tool); sizeSandCanvas(); SAND.texNew=true; SAND.last=performance.now(); cancelAnimationFrame(SAND.raf);
   /* 모래 놀이를 하는 동안 집 화면과 다른 놀이가 쓰던 메모리를 돌려준다. 방으로 돌아가면 저절로 다시 만든다 */
   if(typeof pxFree==='function') pxFree(); if(typeof H!=='undefined'&&H.gl&&!H.lost) try{ if(H.paintRT) H.paintRT.dispose(); }catch(e){}

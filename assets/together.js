@@ -153,6 +153,7 @@ function wallList(){
   [W.items,W.mine,W.all].forEach(function(src){ Object.keys(src).forEach(function(k){ m[k]=src[k]; }); });
   return Object.keys(m).sort().map(function(k){ var d=m[k]; d.id=k; return d; }).filter(function(d){
     if(!d||typeof d.img!=='string'||!IMG_RE.test(d.img)) return false;
+    if(String(d.emotion).indexOf('방명록')===0) return false; /* 우체통 방명록 메모는 guestbook.js 가 따로 보여 준다 */
     if(T.host) return true;
     if(d.uid===T.uid) return true;
     return d.hidden===false&&ME.hid.indexOf(d.id)<0;
@@ -466,6 +467,8 @@ if(document.getElementById('diaryFinish')) addHangButton();
 if(document.getElementById('gardenBar')) addGardenButtons();
 if(HOST_MODE) start();
 T.open={wall:openWall,people:openPeople,start:start};
+/* 우체통 방명록(guestbook.js)이 같은 별명·거르기·알림을 씁니다 */
+T.kit={clean:clean,srvTime:srvTime,report:report,me:ME,hostMode:HOST_MODE,hostSignIn:hostSignIn,imgRe:IMG_RE};
 /* 찻자리 채팅(teachat.js)이 같은 별명을 씁니다 */
 T.nick=myNick; T.newNick=function(){ ME.nick=randNick(); saveMe(); if(P.on) writePresence(true); refresh(); return ME.nick; };
 })();

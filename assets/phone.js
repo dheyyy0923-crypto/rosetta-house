@@ -37,11 +37,14 @@ if(typeof openPlay==='function'){ var _op=openPlay; openPlay=function(){ var r=_
    방이나 놀이를 열 때 기록을 한 칸 남겨, 휴대폰의 뒤로 가기가 서사분석실을 떠나지 않고
    놀이 → 방 → 복도 → 집 밖(첫 화면) 순서로 한 걸음씩 돌아오게 한다 */
 var HD=0, IGN=0, FROMPOP=false;
-function hpush(tag){ try{ history.pushState({rosetta:tag},''); HD++; }catch(e){} }
-function hdrop(n){ n=Math.min(n,HD); if(n<=0) return; HD-=n; IGN++; try{ history.go(-n); }catch(e){ IGN--; } }
+/* 닫자마자 다른 놀이를 열면(모래 → 오감 메모) 뒤로 가기와 새 기록이 엇갈려 사이트 밖으로 나가 버린다.
+   그래서 뒤로 가기는 잠깐 모아 두었다가 하고, 그 사이 새로 열면 서로 지운다 */
+var PEND=0,PT=0,WAITQ=[];
+function hpush(tag){ if(PEND>0){ PEND--; HD++; try{ history.replaceState({rosetta:tag},''); }catch(e){} return; } if(IGN>0){ HD++; WAITQ.push(tag); return; } try{ history.pushState({rosetta:tag},''); HD++; }catch(e){} }
+function hdrop(n){ n=Math.min(n,HD); if(n<=0) return; HD-=n; while(n>0&&WAITQ.length){ WAITQ.pop(); n--; } if(!n) return; PEND+=n; clearTimeout(PT); PT=setTimeout(function(){ var k=PEND; PEND=0; if(!k) return; IGN++; try{ history.go(-k); }catch(e){ IGN--; } },70); }
 function playOpen(){ var p=document.querySelector('.play-panel:not([hidden])'); if(p) return true; var sp=document.getElementById('sandPanel'); return !!(sp&&!sp.hidden); }
 window.addEventListener('popstate',function(){
-  if(IGN>0){ IGN--; return; }
+  if(IGN>0){ IGN--; if(!IGN) WAITQ.splice(0).forEach(function(t){ try{ history.pushState({rosetta:t},''); }catch(e){} }); return; }
   if(HD>0) HD--;
   var ov=document.getElementById('roomOverlay'); FROMPOP=true;
   try{
