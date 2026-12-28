@@ -55,7 +55,7 @@ function place(){
   /* 옆모습은 걷는 방향에 맞춰 좌우를 뒤집는다 */
   var flip=1;
   if(f[3]){ var rx=Math.cos(M.mesh.rotation.y), rz=-Math.sin(M.mesh.rotation.y); flip=(C.hx*rx+C.hz*rz)>=0?1:-1; }
-  M.mesh.scale.set(flip,1,1);
+  M.mesh.scale.set(flip*1.16,.93,1); /* 조금 통통하게 */
   var side=f[3]&&C.frame!=='sit';
   M.blob.position.set(C.x,y,C.z);
   var bw=side?0.52:0.34, bd=side?0.2:0.24;
