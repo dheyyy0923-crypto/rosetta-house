@@ -226,6 +226,7 @@ function rid(){ var n=String(9e12-Date.now()); while(n.length<13) n='0'+n; retur
 
 /* 감정방 그림일기 종이를 작은 그림으로 */
 function captureDiary(){
+  if(window.DIARY2) try{ var im2=DIARY2.image(); return IMG_RE.test(im2)&&im2.length<=100000?im2:null; }catch(e){ return null; }
   var c=document.getElementById('diaryCanvas'); if(!c||!c.width) return null;
   var w=c.width,h=c.height,L=typeof dxLayout==='function'?dxLayout(w,h):{px:w*0.07,py:h*0.035,pw:w*0.86,ph:h*0.93},px=L.px,py=L.py,pw=L.pw,ph=L.ph,OW=360,OH=Math.round(OW*ph/pw);
   if(OH>560){ OH=560; }

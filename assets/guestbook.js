@@ -88,6 +88,7 @@ var css=el('style'); css.textContent=[
 '.gb-pad.fold{width:auto;right:0}.gb-pad.fold .gb-sheet{display:none}.gb-pad.fold .gb-tab{display:block}',
 '.gb-pad.play{bottom:auto;top:60%;transform:translateY(-50%)}',
 '@media (min-width:900px){.gb-pad.side{right:348px}}',
+'@media (max-width:899px){body:has(.play-panel[data-play="emotion"]:not([hidden])) .gb-pad.play{top:26%}}',
 '@media (max-width:760px){.gb-pad{bottom:calc(150px + env(safe-area-inset-bottom,0px));width:196px}.gb-pad.fold{bottom:calc(168px + env(safe-area-inset-bottom,0px))}.gb-pad ol{max-height:130px}}',
 /* 집 앞 우체통 */
 '.hotspot.gb-post{left:60.5%;top:80%;width:9.5%;height:16.5%;overflow:visible}',

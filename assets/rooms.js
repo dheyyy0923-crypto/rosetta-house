@@ -144,7 +144,7 @@ var DIARY_BOOK_KEY='rosetta-house:diary-book:v1';
 function saveDiaryPage(){
   var img='', c=document.getElementById('diaryCanvas');
   try{ if(c&&c.width){ var t=document.createElement('canvas'),k=360/c.width; t.width=360; t.height=Math.round(c.height*k); t.getContext('2d').drawImage(c,0,0,t.width,t.height); img=t.toDataURL('image/jpeg',0.7); } }catch(e){}
-  var pg={d:DIARY.date||Date.now(),e:DIARY.emotion,t:DIARY.line,p:DIARY.place,w:DIARY.who,ev:DIARY.event,img:img};
+  var pg={d:DIARY.date||Date.now(),e:DIARY.emotion,t:DIARY.line,p:DIARY.place,me:DIARY.me||'',w:DIARY.who,ev:DIARY.event,c:window.DIARY2?DIARY2.ink():'',img:img};
   var L=rpLoad(DIARY_BOOK_KEY); L.push(pg); if(L.length>20) L=L.slice(-20);
   if(!rpSave(DIARY_BOOK_KEY,L)){ L.forEach(function(x,i){ if(i<L.length-1) x.img=''; }); if(!rpSave(DIARY_BOOK_KEY,L)){ pg.img=''; rpSave(DIARY_BOOK_KEY,L); } }
   renderDiaryBook();
