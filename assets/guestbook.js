@@ -67,7 +67,7 @@ function tick(){
 /* ---------- 오른쪽 메모지 ---------- */
 var css=el('style'); css.textContent=[
 /* 고서(오래된 책) 결: 누렇게 바랜 종이, 금박 이중선, 그을린 가장자리, 촛불빛. 만년필 글씨는 고운바탕 + 잉크 남색 */
-'.gb-pad,.gb-book,.gb-ask{--pen:"Gowun Batang","Noto Serif KR",serif;--inkpen:#232c52;--sepia:#5a3d22;--gold:#b98d3e;--gold2:#d9b96a;--wine:#6e2434;color:#3a2c1c;line-height:1.45;-webkit-user-select:none;user-select:none}',
+'.gb-pad,.gb-book,.gb-ask{--pen:"Nanum Myeongjo","Gowun Batang","Noto Serif KR",serif;--inkpen:#232c52;--sepia:#5a3d22;--gold:#b98d3e;--gold2:#d9b96a;--wine:#6e2434;color:#3a2c1c;line-height:1.45;-webkit-user-select:none;user-select:none}',
 '.gb-pad{position:fixed;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:150;width:198px;font-family:var(--pen);animation:gbFade .8s ease both;transition:transform .45s cubic-bezier(.3,.7,.3,1),opacity .45s}',
 '.gb-pad.out{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}',
 '.gb-pad .gb-sheet{cursor:pointer}',
@@ -110,12 +110,12 @@ var css=el('style'); css.textContent=[
 '@media (max-width:899px){body:has(.play-panel[data-play="emotion"]:not([hidden])) .gb-pad.play,body:has(.play-panel[data-play="concept"]:not([hidden])) .gb-pad.play,body:has(.play-panel[data-play="map"]:not([hidden])) .gb-pad.play{top:26%}}',
 '@media (max-width:760px){.gb-pad{bottom:calc(150px + env(safe-area-inset-bottom,0px));width:202px}.gb-pad.fold{bottom:calc(168px + env(safe-area-inset-bottom,0px))}.gb-pad ol{max-height:130px}}',
 /* 집 앞 우체통 */
-'.hotspot.gb-post{left:90.5%;top:83%;width:6%;height:11.5%;overflow:visible;opacity:.92}',
+'.hotspot.gb-post{position:fixed;left:auto;right:10px;top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:64px;height:76px;overflow:visible;opacity:1;z-index:60;border:1px solid #d9b96a99;border-radius:12px;background:radial-gradient(120% 120% at 50% 0%,#f2c97933,transparent 65%),linear-gradient(170deg,#1d4230e6,#122b1fe6);box-shadow:0 0 0 1px #00000055,0 10px 22px #000a,0 0 22px #e9c87a44;padding:6px 6px 20px}',
 '.gb-post svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 7px #000a)}',
 '.gb-post .flag{transform-box:fill-box;transform-origin:0% 100%;transition:transform .4s}.gb-post:hover .flag,.gb-post.sent .flag{transform:rotate(-14deg)}',
-'.hotspot.gb-post span{bottom:auto;top:-27px;background:#0e241bd9;color:#f0dfae}',
-'.hotspot.gb-bowl{left:2.5%;top:91%;width:6.5%;height:4%;overflow:visible;z-index:2;opacity:.92}.gb-bowl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 4px #000a)}.hotspot.gb-bowl span{bottom:auto;top:-30px;background:#5a3a22ee;color:#fff0d4}',
-'.gb-bowl .kib{opacity:0;transition:opacity .5s}.gb-bowl.full .kib{opacity:1}.gb-bowl .fall circle{opacity:0}.gb-bowl.pour .fall circle{animation:gbFall .5s ease-in calc(var(--i)*70ms) both}@keyframes gbFall{0%{transform:translateY(-70px);opacity:0}20%{opacity:1}90%{opacity:1}100%{transform:none;opacity:0}}',
+'.hotspot.gb-post span{bottom:3px;top:auto;left:50%;transform:translateX(-50%);background:none;color:#f0dfae;font:800 12.5px var(--pen);letter-spacing:.14em;text-shadow:0 1px 4px #000;white-space:nowrap}',
+'.hotspot.gb-bowl{position:fixed;left:10px;top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:64px;height:76px;overflow:visible;z-index:60;opacity:1;border:1px solid #d9b96a99;border-radius:12px;background:radial-gradient(120% 120% at 50% 0%,#f2c97933,transparent 65%),linear-gradient(170deg,#1d4230e6,#122b1fe6);box-shadow:0 0 0 1px #00000055,0 10px 22px #000a,0 0 22px #e9c87a44;padding:16px 6px 20px}.gb-bowl svg{position:absolute;left:6px;right:6px;top:16px;width:calc(100% - 12px);height:auto;overflow:visible;filter:drop-shadow(0 4px 4px #000a)}.hotspot.gb-bowl span{bottom:3px;top:auto;left:50%;transform:translateX(-50%);background:none;color:#f0dfae;font:800 12.5px var(--pen);letter-spacing:.1em;text-shadow:0 1px 4px #000;white-space:nowrap}',
+'.gb-bowl .kib{opacity:1;transition:opacity .5s}.gb-bowl.full .kib{opacity:1}.gb-bowl .fall circle{opacity:0}.gb-bowl.pour .fall circle{animation:gbFall .5s ease-in calc(var(--i)*70ms) both}@keyframes gbFall{0%{transform:translateY(-70px);opacity:0}20%{opacity:1}90%{opacity:1}100%{transform:none;opacity:0}}',
 '.gb-cat{position:absolute;left:112%;top:84%;width:11%;aspect-ratio:1;pointer-events:none;background:url(assets/cat.webp) 0 0/400% 200%;transform:translateZ(62px) scaleX(calc(var(--f,1)*1.16)) scaleY(.93);transform-origin:50% 100%;transition:left linear;filter:sepia(.28) saturate(1.15) contrast(1.03) drop-shadow(0 8px 6px #1a0f0888)}.gb-cat[hidden]{display:none}',
 '.gb-cat.eat{animation:gbEat .55s ease-in-out infinite alternate;transform-origin:22% 92%}@keyframes gbEat{from{transform:translateZ(62px) scaleX(calc(var(--f,1)*1.16)) scaleY(.93) rotate(-9deg)}to{transform:translateZ(62px) scaleX(calc(var(--f,1)*1.16)) scaleY(.93) rotate(-14deg)}}',
 '.gb-post.sent{animation:gbShake .6s}@keyframes gbShake{0%,100%{rotate:0deg}25%{rotate:-4deg}55%{rotate:4deg}80%{rotate:-2deg}}',
@@ -145,7 +145,7 @@ var css=el('style'); css.textContent=[
 /* 방명록 폼: 줄 쳐진 고서 페이지 + 만년필 */
 '.gb-form{position:relative;color:#3a2c1c;border:1px solid #8a6a34;border-radius:4px 12px 12px 4px;box-shadow:inset 20px 0 28px -18px #6b4a1fd9,inset 0 0 44px #8a5a2466,inset 0 0 5px #6b4a1f66,0 20px 44px #0009;padding:24px 24px 20px 38px}',
 '.gb-pen-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:6px}',
-'.gb-form label{display:block;font:700 18px var(--pen);letter-spacing:.14em;color:#4a2e16;margin-bottom:8px}',
+'.gb-form label{display:block;font:800 19px/1.3 var(--pen);letter-spacing:.02em;color:#4a2e16;margin-bottom:8px;white-space:nowrap;word-break:keep-all}.gb-pen-head{flex-wrap:nowrap}.gb-pen-head label{flex:none}',
 '.gb-pen-art{flex:none;line-height:0;filter:drop-shadow(0 5px 6px #6b4a1f55)}.gb-pen-art svg{width:168px;height:auto;display:block}@media (max-width:760px){.gb-pen-art svg{width:126px}}',
 '.gb-form textarea{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #a87c2e88;border-radius:0;color:var(--inkpen);caret-color:#6e2434;padding:0 4px;font:400 19px/36px var(--pen);letter-spacing:.01em;resize:none;outline:none;-webkit-user-select:text;user-select:text;text-shadow:0 0 .6px #232c5266;background:repeating-linear-gradient(transparent 0 35px,#a87c2e55 35px 36px);transition:box-shadow .45s,background-color .45s}',
 '.gb-form textarea::placeholder{color:#9a7c4c;font-style:italic}',
@@ -154,7 +154,7 @@ var css=el('style'); css.textContent=[
 '.gb-form .nk{font:700 18px/1 var(--pen);color:var(--inkpen);letter-spacing:.05em;text-shadow:0 0 .5px #232c5255}.gb-form .gb-swatch{width:44px;padding:0;border-radius:50%;border-width:2px;box-shadow:inset 0 0 12px #8a5a244d,0 4px 10px #6b4a1f44}.gb-form .gb-swatch.on{border-color:#6e2434;box-shadow:0 0 0 2px #f4e8c4,0 0 0 4px #6e2434}',
 '.gb-form small{display:block;font-size:13.5px;line-height:1.7;color:#7a5c30;margin-top:12px;word-break:keep-all}',
 'body.gb-open{overflow:hidden}body.gb-open .bgm-player{display:none}',
-'.gb-ta-wrap{position:relative}.gb-pen-cursor{position:absolute;left:0;top:0;width:74px;pointer-events:none;z-index:5;opacity:0;transition:opacity .35s;filter:drop-shadow(0 4px 4px #6b4a1f55);will-change:transform}.gb-pen-cursor svg{width:100%;display:block;overflow:visible}.gb-pen-cursor.on{opacity:1}',
+'.gb-ta-wrap{position:relative}.gb-pen-cursor{position:absolute;left:0;top:0;width:56px;transition:opacity .35s,transform .12s ease-out;pointer-events:none;z-index:5;opacity:0;transition:opacity .35s;filter:drop-shadow(0 4px 4px #6b4a1f55);will-change:transform}.gb-pen-cursor svg{width:100%;display:block;overflow:visible}.gb-pen-cursor.on{opacity:1}',
 '@media (prefers-reduced-motion:reduce){.gb-pad *,.gb-post,.gb-post *,.gb-memo{animation:none!important;transition:none!important}}'
 ].join('\n'); document.head.appendChild(css);
 
@@ -388,7 +388,7 @@ if(mz){
    '<path d="M8 104V52C8 22 27 6 50 6s42 16 42 46v52z" fill="url(#gbRed)" stroke="#4d1a13" stroke-width="2"/><path d="M16 98V54c0-24 15-39 34-39s34 15 34 39v44z" fill="none" stroke="#e58d6f" stroke-opacity=".45" stroke-width="2"/>'+
    '<rect x="24" y="43" width="52" height="10" rx="4" fill="#2a0f0a"/><path d="M30 47l7-15 36 5-3 12z" fill="#fff3c4"/><path d="M39 37l27 4M37 41l22 3" stroke="#a5502f" stroke-width="1.500"/><rect x="24" y="46" width="52" height="7" rx="3" fill="#4d1a13"/>'+
    '<rect x="27" y="65" width="46" height="26" rx="3" fill="#f2dfb8" stroke="#4d1a13" stroke-width="1.500"/><path d="M28 66l22 14 22-14" fill="none" stroke="#7c2b20" stroke-width="2"/><g class="flag"><path d="M90 60V30h4v30z" fill="#e9b45f"/><path d="M94 30h14l-4 6 4 6H94z" fill="#e9b45f"/></g></svg><span>방명록</span>';
-  post2.onclick=function(){ openBook(S.steps.length?'write':'wall'); }; mz.appendChild(post2);
+  post2.onclick=function(){ openBook(S.steps.length?'write':'wall'); }; document.body.appendChild(post2);
 }
 /* ---------- 헬렌의 고양이 밥 ---------- */
 var bowl=null,cat=null,feeding=false;
@@ -398,7 +398,7 @@ function crunch(n){ for(var i=0;i<n;i++) setTimeout(function(){ tone(210+Math.ra
 if(mz){
   bowl=el('button','hotspot gb-bowl'); bowl.type='button'; bowl.setAttribute('aria-label','헬렌의 고양이에게 밥 주기');
   bowl.innerHTML='<svg viewBox="0 0 100 46" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="gbBw" x1="0" x2="1"><stop offset="0" stop-color="#b9c8d4"/><stop offset=".4" stop-color="#f4f1e6"/><stop offset="1" stop-color="#8ba0b0"/></linearGradient></defs><path d="M8 14h84l-9 27c-1 3-3 4-6 4H23c-3 0-5-1-6-4z" fill="url(#gbBw)"/><path d="M12 26h76l-2 6H14z" fill="#4a7fa5"/><ellipse cx="50" cy="14" rx="42" ry="9" fill="#d9e1e6"/><ellipse cx="50" cy="15" rx="36" ry="6.500" fill="#5b6b76"/><g class="kib" fill="#a8703c"><ellipse cx="50" cy="13" rx="33" ry="7"/><g fill="#c98f4e"><circle cx="32" cy="12" r="4"/><circle cx="43" cy="9" r="4"/><circle cx="55" cy="10" r="4"/><circle cx="66" cy="12" r="4"/><circle cx="49" cy="14" r="4"/></g></g><g class="fall" fill="#c98f4e">'+[30,40,48,56,64,44,60,36,52].map(function(x,i){ return '<circle cx="'+x+'" cy="10" r="3.500" style="--i:'+i+'"/>'; }).join('')+'</g></svg><span>고양이 밥</span>';
-  cat=el('i','gb-cat'); cat.hidden=true; cat.setAttribute('aria-hidden','true'); mz.appendChild(cat); mz.appendChild(bowl);
+  cat=el('i','gb-cat'); cat.hidden=true; cat.setAttribute('aria-hidden','true'); mz.appendChild(cat); document.body.appendChild(bowl);
   bowl.onclick=function(){
     if(feeding) return; feeding=true; bowl.classList.remove('pour'); void bowl.offsetWidth; bowl.classList.add('pour','full'); crunch(3); buzz([10,60,10,60,10]); hideAsk();
     var fr=0,iv; cat.hidden=false; cat.style.setProperty('--f',1); cat.style.transitionDuration='0s'; cat.style.left='60%'; shot(0,0); void cat.offsetWidth;
