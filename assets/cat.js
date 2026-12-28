@@ -24,11 +24,11 @@ function angLerp(a,b,k){ var d=(b-a)%(Math.PI*2); if(d>Math.PI)d-=Math.PI*2; if(
    byy/bp2/bz2/bs: 뒷다리(높이·접힘·앞뒤·벌림), ty/tz/tx/tyw: 꼬리, eye: 눈 뜬 정도,
    bw/bd: 바닥 그림자 크기. 자세 사이는 매 장면 부드럽게 이어진다. */
 var POSES={
-  stand:{by:0,bz:0,bp:0,bsy:1,hy:0.46,hz:0.235,hp:0.02,fy:0.27,fp:0,fz:0.145,byy:0.28,bp2:0,bz2:-0.155,bs:0,ty:0.33,tz:-0.21,tx:-0.12,tyw:0,eye:1,bw:0.62,bd:0.34},
-  sit:{by:-0.095,bz:-0.03,bp:-0.42,bsy:1.02,hy:0.475,hz:0.10,hp:0.12,fy:0.27,fp:0.05,fz:0.12,byy:0.13,bp2:-1.2,bz2:-0.10,bs:0.42,ty:0.17,tz:-0.15,tx:1.12,tyw:2.05,eye:0.92,bw:0.46,bd:0.42},
+  stand:{by:0,bz:0,bp:0,bsy:1,hy:0.42,hz:0.235,hp:0.02,fy:0.205,fp:0,fz:0.145,byy:0.215,bp2:0,bz2:-0.155,bs:0,ty:0.30,tz:-0.21,tx:-0.12,tyw:0,eye:1,bw:0.66,bd:0.38},
+  sit:{by:-0.08,bz:-0.03,bp:-0.42,bsy:1.02,hy:0.44,hz:0.10,hp:0.12,fy:0.205,fp:0.05,fz:0.12,byy:0.11,bp2:-1.2,bz2:-0.10,bs:0.42,ty:0.16,tz:-0.15,tx:1.12,tyw:2.05,eye:0.92,bw:0.5,bd:0.46},
   lie:{by:-0.115,bz:0,bp:0.05,bsy:0.9,hy:0.33,hz:0.25,hp:0.08,fy:0.095,fp:-1.42,fz:0.15,byy:0.11,bp2:-1.05,bz2:-0.14,bs:0.55,ty:0.15,tz:-0.20,tx:1.0,tyw:1.25,eye:0.85,bw:0.68,bd:0.44},
   sleep:{by:-0.12,bz:0,bp:0.07,bsy:0.88,hy:0.28,hz:0.27,hp:0.5,fy:0.10,fp:-1.15,fz:0.15,byy:0.11,bp2:-1.15,bz2:-0.14,bs:0.5,ty:0.14,tz:-0.20,tx:1.15,tyw:1.9,eye:0.07,bw:0.68,bd:0.44},
-  eat:{by:-0.01,bz:0,bp:0.16,bsy:1,hy:0.30,hz:0.315,hp:0.8,fy:0.27,fp:-0.08,fz:0.15,byy:0.28,bp2:0.06,bz2:-0.155,bs:0,ty:0.34,tz:-0.21,tx:-0.3,tyw:0,eye:0.65,bw:0.62,bd:0.36}
+  eat:{by:-0.01,bz:0,bp:0.16,bsy:1,hy:0.28,hz:0.315,hp:0.8,fy:0.205,fp:-0.08,fz:0.15,byy:0.215,bp2:0.06,bz2:-0.155,bs:0,ty:0.31,tz:-0.21,tx:-0.3,tyw:0,eye:0.65,bw:0.66,bd:0.4}
 };
 C.p={}; for(var pk in POSES.stand) C.p[pk]=POSES.stand[pk];
 
@@ -41,7 +41,13 @@ function blobTex(){
 }
 function build(){
   if(!H.scene) return;
-  var fur=new THREE.MeshStandardMaterial({color:0xfdf8f0,roughness:0.92});
+  var furC=document.createElement('canvas'); furC.width=furC.height=256; var fg=furC.getContext('2d');
+  fg.fillStyle='#fdf8f0'; fg.fillRect(0,0,256,256);
+  for(var fi=0;fi<5200;fi++){ var fx=Math.random()*256,fy=Math.random()*256,fl=5+Math.random()*9,fa=1.25+(Math.random()-.5)*.5;
+    fg.strokeStyle=Math.random()<.5?'rgba(214,196,168,.5)':'rgba(255,255,252,.75)'; fg.lineWidth=1;
+    fg.beginPath(); fg.moveTo(fx,fy); fg.lineTo(fx+Math.cos(fa)*fl,fy+Math.sin(fa)*fl); fg.stroke(); }
+  var furTex=new THREE.CanvasTexture(furC); furTex.wrapS=furTex.wrapT=THREE.RepeatWrapping; furTex.repeat.set(3,2); furTex.colorSpace=THREE.SRGBColorSpace;
+  var fur=new THREE.MeshStandardMaterial({color:0xffffff,map:furTex,bumpMap:furTex,bumpScale:0.6,roughness:1});
   var cream=new THREE.MeshStandardMaterial({color:0xf7e8d2,roughness:0.95});
   var pink=new THREE.MeshStandardMaterial({color:0xf2a7b8,roughness:0.6});
   var dark=new THREE.MeshStandardMaterial({color:0x2b1d16,roughness:0.25});
@@ -60,17 +66,20 @@ function build(){
   /* 고양이는 +Z 쪽을 바라본다. 그룹 원점은 발밑 바닥 */
   var root=new THREE.Group(); root.userData.cat=true;
   var bodyG=new THREE.Group(); root.add(bodyG);
-  sph(fur,0.32,0.29,0.44,0,0.30,-0.03,bodyG);            /* 통통한 몸통 */
-  sph(cream,0.25,0.22,0.36,0,0.235,0.0,bodyG);           /* 연한 크림 배 */
-  sph(fur,0.24,0.25,0.22,0,0.31,0.145,bodyG);            /* 가슴 */
-  sph(fur,0.17,0.22,0.26,0.105,0.27,-0.15,bodyG);        /* 뒷다리 위 통통한 엉덩이 */
-  sph(fur,0.17,0.22,0.26,-0.105,0.27,-0.15,bodyG);
+  sph(fur,0.37,0.32,0.46,0,0.255,-0.03,bodyG);           /* 낮고 통통한 몸통 */
+  sph(cream,0.29,0.24,0.38,0,0.20,0.0,bodyG);            /* 연한 크림 배 */
+  sph(fur,0.28,0.27,0.24,0,0.27,0.145,bodyG);            /* 가슴 */
+  sph(fur,0.20,0.24,0.28,0.115,0.235,-0.15,bodyG);       /* 뒷다리 위 통통한 엉덩이 */
+  sph(fur,0.20,0.24,0.28,-0.115,0.235,-0.15,bodyG);
+  /* 복슬복슬한 털 뭉치: 몸 둘레에 작은 털 공을 둘러 실루엣을 부드럽게 */
+  for(var ti=0;ti<26;ti++){ var ta=ti/26*Math.PI*2; sph(fur,0.11,0.10,0.11,Math.cos(ta)*0.155,0.255+Math.sin(ta)*0.135,-0.03+((ti%5)-2)*0.075,bodyG); }
 
   var headG=new THREE.Group(); root.add(headG);
-  sph(fur,0.275,0.245,0.255,0,0,0,headG);                /* 머리 */
-  sph(fur,0.14,0.12,0.13,0.082,-0.05,0.055,headG);       /* 볼 */
-  sph(fur,0.14,0.12,0.13,-0.082,-0.05,0.055,headG);
-  sph(cream,0.115,0.085,0.095,0,-0.055,0.10,headG);      /* 주둥이 */
+  sph(fur,0.33,0.29,0.30,0,0,0,headG);                   /* 큰 머리 */
+  for(var hi2=0;hi2<14;hi2++){ var ha=hi2/14*Math.PI*2; sph(fur,0.10,0.09,0.09,Math.cos(ha)*0.145,Math.sin(ha)*0.125,-0.02,headG); }
+  sph(fur,0.17,0.14,0.15,0.095,-0.055,0.06,headG);       /* 볼 */
+  sph(fur,0.17,0.14,0.15,-0.095,-0.055,0.06,headG);
+  sph(cream,0.13,0.095,0.10,0,-0.06,0.115,headG);        /* 주둥이 */
   var tuft=new THREE.Mesh(new THREE.ConeGeometry(0.03,0.07,12),fur);
   tuft.position.set(0,0.125,0.02); tuft.rotation.x=-0.4; tuft.scale.z=0.6; tuft.castShadow=true; headG.add(tuft);
   var ears=[],eyes=[];
@@ -81,7 +90,7 @@ function build(){
     outer.position.y=0.05; outer.scale.z=0.62; outer.castShadow=true; ear.add(outer);
     var inner=new THREE.Mesh(new THREE.ConeGeometry(0.034,0.09,14),pink);
     inner.position.set(0,0.038,0.022); inner.scale.z=0.4; ear.add(inner);
-    var eye=sph(dark,0.042,0.052,0.03,s*0.064,0.018,0.112,headG);
+    var eye=sph(dark,0.05,0.06,0.034,s*0.074,0.022,0.13,headG);
     eye.castShadow=false; eyes.push(eye);
     var hi=new THREE.Mesh(sphGeo,hiM); hi.scale.set(0.32,0.32,0.32); hi.position.set(-0.2,0.32,0.42); eye.add(hi);
     var bl=sph(blushM,0.045,0.028,0.012,s*0.108,-0.045,0.082,headG);
@@ -95,14 +104,14 @@ function build(){
       w.rotation.set(0,s*0.35,s*(Math.PI/2+(i-1)*0.16)); headG.add(w);
     }
   });
-  sph(pink,0.034,0.02,0.018,0,-0.038,0.148,headG);       /* 코 */
+  sph(pink,0.038,0.022,0.02,0,-0.04,0.168,headG);        /* 코 */
 
   function leg(front,x){
     var g=new THREE.Group(); g.position.x=x; root.add(g);
-    if(!front) sph(fur,0.13,0.19,0.20,0,-0.07,-0.015,g); /* 뒷다리 허벅지 */
-    var c=new THREE.Mesh(capsule(front?0.045:0.042,front?0.15:0.13),fur);
-    c.position.y=front?-0.125:-0.14; c.castShadow=true; g.add(c);
-    sph(fur,0.08,0.055,0.105,0,-0.24,0.018,g);           /* 발 */
+    if(!front) sph(fur,0.16,0.20,0.22,0,-0.05,-0.015,g); /* 뒷다리 허벅지 */
+    var c=new THREE.Mesh(capsule(0.062,0.07),fur);
+    c.position.y=-0.10; c.castShadow=true; g.add(c);
+    sph(fur,0.10,0.06,0.13,0,-0.175,0.022,g);            /* 통통한 발 */
     return g;
   }
   var legFL=leg(true,0.095),legFR=leg(true,-0.095),legBL=leg(false,0.11),legBR=leg(false,-0.11);
@@ -111,7 +120,7 @@ function build(){
   var curve=new THREE.CatmullRomCurve3([
     new THREE.Vector3(0,0,0),new THREE.Vector3(0,0.02,-0.13),new THREE.Vector3(0.01,0.10,-0.21),
     new THREE.Vector3(0.03,0.22,-0.235),new THREE.Vector3(0.05,0.31,-0.20)]);
-  var tail=new THREE.Mesh(new THREE.TubeGeometry(curve,24,0.04,10),fur);
+  var tail=new THREE.Mesh(new THREE.TubeGeometry(curve,24,0.058,12),fur);
   tail.castShadow=true; tailG.add(tail);
   sph(fur,0.09,0.09,0.09,0,0,0,tailG);
   sph(fur,0.085,0.085,0.085,0.05,0.31,-0.20,tailG);      /* 꼬리 끝 */
@@ -162,7 +171,7 @@ function animate(dt){
     p.tyw+Math.sin(t*1.7)*0.08,Math.sin(t*(walking?2.6:1.9))*(walking?0.17:0.11));
   /* 눈: 깜빡임, 골골댈 때 가늘게, 잘 때 감기 */
   var eye=p.eye*(C.blinkT>0?0.08:1)*(C.purr>0?0.4:1);
-  P.eyes.forEach(function(e){ e.scale.y=0.052*Math.max(0.05,eye); });
+  P.eyes.forEach(function(e){ e.scale.y=0.06*Math.max(0.05,eye); });
   /* 방향: 걸을 땐 가는 쪽, 앉았을 땐 가까이 있는 나를 천천히 바라본다 */
   var want=null,rate=6;
   if(walking) want=Math.atan2(C.hx,C.hz);
