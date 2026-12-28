@@ -60,6 +60,7 @@ window.addEventListener('popstate',function(){
   FROMPOP=false;
 });
 ['openPlay','openSand'].forEach(function(n){ if(typeof window[n]!=='function') return; var f=window[n]; window[n]=function(){ var was=playOpen(), r=f.apply(this,arguments); if(!was&&playOpen()) hpush('play'); return r; }; });
+window.houseHistory=hpush; /* 나중에 불러온 놀이도 뒤로 가기에 잇는다 */
 ['closePlay','closeSand'].forEach(function(n){ if(typeof window[n]!=='function') return; var f=window[n]; window[n]=function(){ var was=playOpen(), r=f.apply(this,arguments); if(!FROMPOP&&was&&!playOpen()&&HD>1) hdrop(1); return r; }; });
 
 /* ---------- 3. 첫 화면: 집 안으로, 정원으로 ---------- */

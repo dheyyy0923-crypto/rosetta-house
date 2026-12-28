@@ -9,7 +9,7 @@ if(window.GUESTBOOK) return;
 var T=window.TOGETHER, K=T&&T.kit, KIND='방명록', TKEY='rosetta-house:trail:v1', LKEY='rosetta-house:guestbook:v1', PAGE=24;
 if(!K||typeof H==='undefined') return;
 var Z={sense:{n:'감각방',c:'#c96f5e'},emotion:{n:'감정방',c:'#8a62a3'},understand:{n:'이해방',c:'#2f8a5e'},idea:{n:'관념방',c:'#4a7fa5'},awareness:{n:'인식방',c:'#b07d2b'},garden:{n:'정원',c:'#6d9a3f'},front:{n:'집 앞',c:'#b5483a'}};
-var PLAY={sand:['sense','물모래 놀이'],senses:['sense','-'],emotion:['emotion','그림일기 쓰기'],understand:['understand','차 따르고 마시기'],idea:['idea','가베 놀이'],awareness:['awareness','거울 놀이'],concept:['idea',''],plates:['idea','']};
+var PLAY={sand:['sense','물모래 놀이'],senses:['sense','-'],emotion:['emotion','그림일기 쓰기'],understand:['understand','차 따르고 마시기'],idea:['idea','가베 놀이'],awareness:['awareness','거울 놀이'],concept:['idea','-'],plates:['idea',''],map:['awareness','지도 놀이']};
 var GPLAY={walk:'산책길 걷기',can:'꽃밭에 물 주기',watch:'새 보기',sky:'누워서 하늘 보기'};
 var PAPERS=['#fff3c4','#fde3dc','#e2efdc','#dfeaf3'];
 var calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,7 +28,10 @@ function tint(hex){ return parseInt(hex.slice(1),16); }
 var S=read(sessionStorage,TKEY,null);
 if(!S||!Array.isArray(S.steps)||Date.now()-S.at>3*3600e3) S={steps:[],at:Date.now(),asked:0};
 S.steps=S.steps.filter(function(s){ return s&&Z[s.z]&&Array.isArray(s.p); });
-function saveTrail(){ S.at=Date.now(); write(sessionStorage,TKEY,S); }
+if(!S.id) S.id=Date.now();
+function saveTrail(){ S.at=Date.now(); write(sessionStorage,TKEY,S); if(S.steps.length) keepLog(); }
+/* 지난 걸음: 인식방 지도 놀이에서 여러 날의 발자국을 겹쳐 본다. 이 기기에만 남는다 */
+var LOGK='rosetta-house:walks:v1'; function keepLog(){ var L=read(localStorage,LOGK,[]); if(!Array.isArray(L)) L=[]; L=L.filter(function(x){ return x&&x.id!==S.id; }); L.push({id:S.id,steps:S.steps.map(function(x){ return {z:x.z,p:x.p,t:Math.round(x.t||0)}; })}); write(localStorage,LOGK,L.slice(-30)); }
 function last(){ return S.steps[S.steps.length-1]; }
 function enter(z){ var l=last(); if(l&&l.z===z) return; S.steps.push({z:z,p:[]}); if(S.steps.length>40) S.steps.shift(); wrote(); }
 function played(z,name){ if(!name) return; enter(z); var l=last(); if(l.p.indexOf(name)>=0) return; l.p.push(name); wrote(); }
@@ -52,7 +55,7 @@ function inHouse(){ var o=document.getElementById('roomOverlay'); return !!o&&!o
 function tick(){
   var on=inHouse();
   if(on){
-    var np=nowPlay();
+    var np=nowPlay(), lz=last(); if(lz&&!document.hidden&&(H.zone===lz.z||np&&np[0]===lz.z)){ lz.t=(lz.t||0)+.4; if(Math.floor(lz.t/10)!==Math.floor((lz.t-.4)/10)) saveTrail(); }
     if(np&&Z[np[0]]){ played(np[0],np[1]); zc.n=0; }
     else if(H.zone===zc.z) { if(++zc.n===2&&Z[zc.z]) enter(zc.z); } else zc={z:H.zone,n:0};
   }
@@ -86,9 +89,9 @@ var css=el('style'); css.textContent=[
 '.gb-pad .gb-tab.new svg{animation:gbStep .5s ease-out}',
 '@keyframes gbStep{0%{transform:translateY(-12px) scale(1.7);opacity:0}100%{transform:none;opacity:1}}',
 '.gb-pad.fold{width:auto;right:0}.gb-pad.fold .gb-sheet{display:none}.gb-pad.fold .gb-tab{display:block}',
-'.gb-pad.play{bottom:auto;top:60%;transform:translateY(-50%)}',
+'.gb-pad.play{bottom:auto!important;top:60%;transform:translateY(-50%)}',
 '@media (min-width:900px){.gb-pad.side{right:348px}}',
-'@media (max-width:899px){body:has(.play-panel[data-play="emotion"]:not([hidden])) .gb-pad.play{top:26%}}',
+'@media (max-width:899px){body:has(.play-panel[data-play="emotion"]:not([hidden])) .gb-pad.play,body:has(.play-panel[data-play="concept"]:not([hidden])) .gb-pad.play,body:has(.play-panel[data-play="map"]:not([hidden])) .gb-pad.play{top:26%}}',
 '@media (max-width:760px){.gb-pad{bottom:calc(150px + env(safe-area-inset-bottom,0px));width:196px}.gb-pad.fold{bottom:calc(168px + env(safe-area-inset-bottom,0px))}.gb-pad ol{max-height:130px}}',
 /* 집 앞 우체통 */
 '.hotspot.gb-post{left:60.5%;top:80%;width:9.5%;height:16.5%;overflow:visible}',
@@ -226,7 +229,7 @@ function viewWrite(){
     if(B.draft.trim()&&!K.clean(B.draft.replace(/\s+/g,' '),60)){ note.hidden=false; note.textContent='다른 손님도 함께 보는 방명록이에요. 고운 말로 바꿔 주세요.'; return; }
     b.disabled=true; b.textContent='넣는 중…'; var o=pack();
     fontReady(o.nick+o.line).then(function(){ var m={id:newId(),fed:fedIn(o.steps),nick:o.nick,line:o.line,img:memoUrl(o),at:at}; return post(m).then(function(){ return true; },function(){ LOCAL.unshift(m); saveLocal(); return false; }); }).then(function(ok){
-      S={steps:[],at:Date.now(),asked:1}; saveTrail(); drawPad(); B.draft=''; buzz([18,50,34]); tone(392,.12,.04); setTimeout(function(){ tone(587,.2,.035); },120); knock();
+      S={steps:[],at:Date.now(),asked:1,id:Date.now()}; saveTrail(); drawPad(); B.draft=''; buzz([18,50,34]); tone(392,.12,.04); setTimeout(function(){ tone(587,.2,.035); },120); knock();
       if(book.hidden) return; viewWall(true); B.msg=ok?'메모를 우체통에 넣었어요. 고마워요, 또 놀러 오세요!':'지금은 우체통에 넣지 못해서 이 기기에 간직해 두었어요. 아래에서 다시 부칠 수 있어요.'; renderWall();
     });
   })); r3.appendChild(btn('다른 메모 구경하기','',function(){ B.msg=''; viewWall(true); })); F.appendChild(r3);
@@ -356,6 +359,6 @@ function mailbox3d(){
 }
 if(typeof projectLabels==='function'){ var _p=projectLabels; projectLabels=function(){ var r=_p.apply(this,arguments); if(!FT.bad) try{ steps3d(); mailbox3d(); }catch(e){ FT.bad=true; try{ console.warn('[guestbook]',e); }catch(x){} } return r; }; }
 
-window.GUESTBOOK={open:openBook,close:closeBook,note:note,steps:function(){ return S.steps; },memo:memo};
+window.GUESTBOOK={walks:function(){ if(S.steps.length) keepLog(); return read(localStorage,LOGK,[]); },foot:FOOT,rooms:Z,open:openBook,close:closeBook,note:note,steps:function(){ return S.steps; },memo:memo};
 drawPad(); setInterval(tick,400);
 })();

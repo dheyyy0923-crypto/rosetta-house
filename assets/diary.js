@@ -2,22 +2,20 @@
    감정은 서사 안에 담긴다: 공간과 인물(나·타인)과 사건이 서사를 만들고, 감정은 그 안에 담긴다.
    1. 색과 선: 이름을 붙이기 전에 먼저 손으로. 여섯 가지 도구와 누르는 힘으로 진하고 흐린 마음을 그린다
    2. 서사: 공간 · 인물(나, 타인) · 사건을 내 말로 적으면 그림 위에서 두 사람과 사건이 선으로 이어진다
-   3. 감정의 수레바퀴: 플루칙(R. Plutchik, 1980)의 기본 감정 8가지와 세기, 이웃한 두 감정이 만나 생기는 파생 감정.
-      '가까운 마음말'은 이 집에서 고른 우리말이라 언제든 바꿀 수 있다
+   3. 감정의 수레바퀴: 가운데 기본 감정 여섯에서 바깥으로 갈수록 파생 감정으로 잘게 나뉜다.
+      낱말은 이 집에서 고른 우리말이라 BASE 만 고치면 언제든 바뀐다
    4. 한 장: 그림과 서사와 감정이 한 장에 모인다
    그림은 감정에 따라 움직인다(번지고, 흘러내리고, 떨린다). WebGL 이 안 되면 멈춘 그림으로 보인다.
    감정 이름과 이야기는 DIARY 에 그대로 담아 이해방·관념방·정원 벽이 이어 쓴다. */
 (function(){
 var BASE=[
- {n:'기쁨',lo:'평온',hi:'황홀',c:'#d8a531',near:['뿌듯함','반가움','후련함','설렘']},
- {n:'신뢰',lo:'수용',hi:'감탄',c:'#93a044',near:['고마움','든든함','다정함','편안함']},
- {n:'두려움',lo:'걱정',hi:'공포',c:'#3f7f5e',near:['불안함','조마조마함','막막함','부끄러움']},
- {n:'놀람',lo:'산만함',hi:'경악',c:'#3b8b96',near:['신기함','어리둥절함','얼떨떨함','당황스러움']},
- {n:'슬픔',lo:'수심',hi:'비탄',c:'#41689a',near:['서운함','그리움','외로움','허전함']},
- {n:'혐오',lo:'지루함',hi:'증오',c:'#7b5b93',near:['불편함','거북함','싫증','꺼림칙함']},
- {n:'분노',lo:'짜증',hi:'격노',c:'#b1432f',near:['억울함','답답함','분함','속상함']},
- {n:'기대',lo:'관심',hi:'경계',c:'#cf7532',near:['궁금함','두근거림','간절함','초조함']}];
-var MIX=['사랑','순종','경외','실망','후회','경멸','공격성','낙관'];   /* i 와 i+1 사이 */
+ {n:'기쁨',c:'#d8a531',m:1,sub:[['평온',['편안함','고마움']],['설렘',['기대','두근거림']],['뿌듯함',['자랑스러움','후련함']]]},
+ {n:'놀람',c:'#3b8b96',m:4,sub:[['신기함',['호기심','감탄']],['당황',['어리둥절함','얼떨떨함']],['벅참',['감동','경이로움']]]},
+ {n:'두려움',c:'#3f7f5e',m:3,sub:[['불안',['걱정','초조함']],['위축',['부끄러움','주눅']],['막막함',['무력함','겁']]]},
+ {n:'슬픔',c:'#41689a',m:5,sub:[['외로움',['그리움','허전함']],['서운함',['실망','소외감']],['후회',['미안함','자책']]]},
+ {n:'혐오',c:'#7b5b93',m:6,sub:[['싫증',['지루함','질림']],['불편함',['거북함','꺼림칙함']],['미움',['경멸','거부감']]]},
+ {n:'분노',c:'#b1432f',m:7,sub:[['짜증',['답답함','성가심']],['억울함',['분함','배신감']],['시기',['질투','원망']]]}];
+var N=BASE.length;
 var COLORS=['#1f2430','#8f2f2a','#c4553f','#d98a4a','#dcb54c','#8a9a4b','#3f7a63','#3f8590','#3d5f91','#6b5590','#c08a95','#8b7a68'];
 var TOOLS=[['ink','먹'],['wash','수채'],['charcoal','목탄'],['pencil','색연필'],['smudge','문지르기'],['scratch','긁어내기']];
 var STEPS=['색과 선','서사','그때 마음','한 장'];
@@ -26,16 +24,17 @@ var SLOGAN='감정은 서사 안에 담긴다';
 var D={step:0,tool:'ink',force:.55,layer:null,lg:null,undo:[],wet:[],rot:0,vr:0,sel:null,glow:0,intro:0,text:0,down:null,gl:null,mv:0,mix:0};
 ['me','own'].forEach(function(k){ if(DIARY[k]==null) DIARY[k]=''; });
 DIARY.color=COLORS[8]; DIARY.stamps=[]; DIARY.strokes=[];
-window.EMO={BASE:BASE,MIX:MIX,find:find};
+window.EMO={BASE:BASE,find:find};
 
-/* 감정 이름 → 수레바퀴 자리. s: 0 여린 1 기본 2 센 3 파생 */
+/* 감정 이름 → 수레바퀴 자리. s: 1 기본, 2 파생(가운데 고리), 3 더 나뉜 파생(바깥 고리) */
 function find(n){
-  if(!n) return null;
-  for(var i=0;i<8;i++){ var b=BASE[i]; if(b.n===n) return {i:i,s:1}; if(b.lo===n) return {i:i,s:0}; if(b.hi===n) return {i:i,s:2}; if(MIX[i]===n) return {i:i,s:3}; if(b.near.indexOf(n)>=0) return {i:i,s:1}; }
-  return {'설렘':{i:7,s:1},'화남':{i:6,s:1},'서운함':{i:4,s:0},'부끄러움':{i:2,s:0}}[n]||null;
+  if(!n) return null; for(var i=0;i<N;i++){ var b=BASE[i]; if(b.n===n) return {i:i,s:1}; for(var j=0;j<b.sub.length;j++){ if(b.sub[j][0]===n) return {i:i,s:2,j:j}; var k=b.sub[j][1].indexOf(n); if(k>=0) return {i:i,s:3,j:j,k:k}; } }
+  return {'화남':{i:5,s:1},'신뢰':{i:0,s:1}}[n]||null;
 }
-function emoColor(){ var f=D.sel; return f?(f.s===3?mixc(BASE[f.i].c,BASE[(f.i+1)%8].c,.5):BASE[f.i].c):'#9a8468'; }
-EMO.color=function(n){ var f=find(n); return f?(f.s===3?mixc(BASE[f.i].c,BASE[(f.i+1)%8].c,.5):BASE[f.i].c):'#9a8468'; };
+function word(f){ var b=BASE[f.i]; return f.s===1?b.n:f.s===2?b.sub[f.j][0]:b.sub[f.j][1][f.k]; }
+function ofc(f){ return f?(f.s===1?BASE[f.i].c:mixc(BASE[f.i].c,f.j===0?'#e9d9b6':f.j===2?'#3a2b3c':BASE[f.i].c,f.j===1?0:.18)):'#9a8468'; }
+function emoColor(){ return ofc(D.sel); }
+EMO.color=function(n){ return ofc(find(n)); };
 function rgb(h){ var n=parseInt(h.slice(1),16); return [n>>16,n>>8&255,n&255]; }
 function mixc(a,b,t){ a=rgb(a); b=rgb(b); return '#'+a.map(function(v,i){ return ('0'+Math.round(v+(b[i]-v)*t).toString(16)).slice(-2); }).join(''); }
 function rgba(h,a){ var c=rgb(h); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
@@ -77,7 +76,7 @@ window.diaryPanelHtml=function(){
      '<div class="dy-cols" role="group" aria-label="색">'+COLORS.map(function(c,i){ return '<button type="button" data-dy-color="'+c+'" style="background:'+c+'" aria-label="'+(i+1)+'번째 색"></button>'; }).join('')+'</div>'+
      '<div class="dy-go"><button type="button" id="diaryUndo">한 획 되돌리기</button><button type="button" id="diaryClear">새 종이</button><button type="button" class="dy-main" data-dy-next="1">서사 담기</button></div></div>'+
     '<div class="dy-pane" data-dy-pane="1" hidden>'+field('dyPlace','공간','어디에서','비 오는 버스 정류장',24)+field('dyMe','인물 · 나','그때의 나는','서두르던 나',24)+field('dyWho','인물 · 타인','누구와','오래된 친구',24)+field('dyEvent','사건','무슨 일이','인사를 못 하고 헤어졌다',44)+go(1,'그때 마음으로')+'</div>'+
-    '<div class="dy-pane" data-dy-pane="2" hidden><div><div class="dy-emo" id="dyEmo"></div><p class="dy-sub" id="dyEmoSub"></p></div><div class="dy-near" id="dyNear"></div><label class="dy-f"><b>내 말로</b><input id="dyOwn" type="text" autocomplete="off" maxlength="12" placeholder="수레바퀴에 없는 마음이라면"></label>'+go(1,'한 장으로 모으기')+'<p class="dy-src">플루칙의 감정의 수레바퀴(기본 감정 8가지와 파생 감정)를 바탕으로 그렸어요.</p></div>'+
+    '<div class="dy-pane" data-dy-pane="2" hidden><div><div class="dy-emo" id="dyEmo"></div><p class="dy-sub" id="dyEmoSub"></p></div><div class="dy-near" id="dyNear"></div><label class="dy-f"><b>내 말로</b><input id="dyOwn" type="text" autocomplete="off" maxlength="12" placeholder="수레바퀴에 없는 마음이라면"></label>'+go(1,'한 장으로 모으기')+'<p class="dy-src">눌러서 고르고, 끌어서 돌릴 수 있어요.</p></div>'+
     '<div class="dy-pane" data-dy-pane="3" hidden><textarea id="diaryLine" rows="4" maxlength="120" aria-label="오늘의 서사" placeholder="오늘의 서사를 적어 보세요"></textarea><div class="dy-go"><button type="button" data-dy-next="-1" style="margin-left:0">이전</button><button type="button" class="play-finish" id="diaryFinish">일기장에 남기기</button></div><div class="play-row diary-book" id="diaryBook"></div></div>'+
    '</div></div>';
 };
@@ -93,12 +92,12 @@ function compose(force){
   if(p) t+=p+(/에서$|에$/.test(p)?', ':'에서, '); if(me) t+=me+(/나$|내가$|나는$/.test(me)?'':(batchim(me)?'은':'는'))+(w?'':'')+(w?', ':' '); if(w) t+=w+(batchim(w)?'과 ':'와 ')+(e?'':'함께 있었다'); if(e) t+=e; t=t.trim().replace(/[, ]+$/,''); if(t) t+='.';
   if(m) t+=(t?' ':'')+'그 안에 '+m+(batchim(m)?'이':'가')+' 담겨 있었다.'; DIARY.line=t.slice(0,120); DIARY.auto=true; var l=$('diaryLine'); if(l) l.value=DIARY.line;
 }
-function choose(n,quiet){ DIARY.emotion=n; D.sel=find(n)||D.sel; D.glow=0; if(!quiet){ compose(); emoUi(); tone([392,440,349,494,294,330,262,466][D.sel?D.sel.i:0],1.1,.05); if(navigator.vibrate) try{ navigator.vibrate(10); }catch(e){} } }
+function choose(n,quiet){ DIARY.emotion=n; D.sel=find(n)||D.sel; D.glow=0; if(!quiet){ compose(); emoUi(); tone([392,494,349,294,330,262][D.sel?D.sel.i:0],1.1,.05); if(navigator.vibrate) try{ navigator.vibrate(10); }catch(e){} } }
 function emoUi(){
   var e=$('dyEmo'); if(!e) return; var f=D.sel,n=DIARY.emotion; e.textContent=n||'아직 고르지 않았어요'; e.style.color=n?mixc(emoColor(),'#ffffff',.45):'#ffffff8c'; e.style.fontSize=n?'':'19px';
-  var s='',near=[]; if(f){ var b=BASE[f.i],b2=BASE[(f.i+1)%8]; near=f.s===3?b.near.slice(0,2).concat(b2.near.slice(0,2)):b.near;
-    s=f.s===3?b.n+(batchim(b.n)?'과 ':'와 ')+b2.n+(batchim(b2.n)?'이':'가')+' 만나 생긴 파생 감정이에요.':n===b.n?'여덟 가지 기본 감정 가운데 하나예요.':f.s===2&&n===b.hi?b.n+'의 가장 센 자리예요.':f.s===0&&n===b.lo?b.n+'의 가장 여린 자리예요.':b.n+' 곁에 있는 마음이에요.'; }
-  else s='안쪽일수록 세고 바깥쪽일수록 여려요. 바퀴 테에는 두 감정이 만난 파생 감정이 있어요.';
+  var s='',near=[]; if(f){ var b=BASE[f.i]; near=f.s===1?b.sub.map(function(q){ return q[0]; }):[b.n,b.sub[f.j][0]].concat(b.sub[f.j][1]);
+    s=n===b.n?'기본 감정이에요. 조금 더 들여다보면 어떤 마음에 가까운가요?':n===b.sub[f.j||0][0]?b.n+'에서 나온 파생 감정이에요. 더 잘게 나누어 볼 수도 있어요.':b.n+'에서 나와 '+b.sub[f.j||0][0]+' 곁에 있는 마음이에요.'; }
+  else s='가운데가 기본 감정이고, 바깥으로 갈수록 파생 감정으로 잘게 나뉘어요.';
   $('dyEmoSub').textContent=s; var x=$('dyNear'); x.innerHTML=''; near.forEach(function(w){ var b=document.createElement('button'); b.type='button'; b.textContent=w; if(w===n) b.className='on'; b.onclick=function(){ choose(w); }; x.appendChild(b); });
   $('dyOwn').value=n&&!find(n)?n:'';
 }
@@ -159,41 +158,34 @@ dxDown=function(p,e){ var c=$('diaryCanvas'); D.intro=9;
   if(D.step===2){ var W=wheelBox(c.width,c.height); D.down={a:Math.atan2(p.y*c.height-W.y,p.x*c.width-W.x),x:p.x*c.width,y:p.y*c.height,m:0,t:performance.now()}; D.vr=0; return; }
   if(D.step!==0) return; snap(); var q=toLayer(p,c); D.down={x:q.x,y:q.y}; D.w=null; DIARY.strokes.push({}); dab(q.x,q.y,.1,.1,.2,press(e)); };
 dxMove=function(p,e){ var c=$('diaryCanvas'); D.px=p.x; D.py=p.y; if(!D.down) return;
-  if(D.step===2){ var W=wheelBox(c.width,c.height),X=p.x*c.width,Y=p.y*c.height,a=Math.atan2(Y-W.y,X-W.x),d=a-D.down.a; if(d>Math.PI) d-=6.2832; if(d<-Math.PI) d+=6.2832; D.down.m=Math.max(D.down.m,Math.hypot(X-D.down.x,Y-D.down.y)); if(D.down.m>8*(W.d||1)){ D.rot+=d; D.vr=D.vr*.6+d*24; var tk=Math.floor(D.rot/(Math.PI/4)); if(tk!==D.tk){ D.tk=tk; tone(180,.05,.03); if(navigator.vibrate) try{ navigator.vibrate(4); }catch(x){} } } D.down.a=a; return; }
+  if(D.step===2){ var W=wheelBox(c.width,c.height),X=p.x*c.width,Y=p.y*c.height,a=Math.atan2(Y-W.y,X-W.x),d=a-D.down.a; if(d>Math.PI) d-=6.2832; if(d<-Math.PI) d+=6.2832; D.down.m=Math.max(D.down.m,Math.hypot(X-D.down.x,Y-D.down.y)); if(D.down.m>8*(W.d||1)){ D.rot+=d; D.vr=D.vr*.6+d*24; var tk=Math.floor(D.rot/(Math.PI/9)); if(tk!==D.tk){ D.tk=tk; tone(180,.05,.03); if(navigator.vibrate) try{ navigator.vibrate(4); }catch(x){} } } D.down.a=a; return; }
   if(D.step!==0) return; var q=toLayer(p,c),dx=q.x-D.down.x,dy=q.y-D.down.y,len=Math.hypot(dx,dy),u=Math.min(D.layer.width,D.layer.height)/100; if(len<u*.25) return; var n=Math.min(24,Math.max(1,Math.ceil(len/(u*1.6)))),f=press(e); for(var i=1;i<=n;i++) dab(D.down.x+dx*i/n,D.down.y+dy*i/n,dx/n,dy/n,len/n,f); D.down.x=q.x; D.down.y=q.y; D.mv=1; };
-dxUp=function(p){ var c=$('diaryCanvas'),d=D.down; D.down=null; if(D.step===2&&d&&d.m<=8*(devicePixelRatio||1)){ var h=hit(d.x,d.y,c.width,c.height); if(h){ D.sel=h; choose(h.s===3?MIX[h.i]:h.s===2?BASE[h.i].hi:h.s===0?BASE[h.i].lo:BASE[h.i].n); } } };
+dxUp=function(p){ var c=$('diaryCanvas'),d=D.down; D.down=null; if(D.step===2&&d&&d.m<=8*(devicePixelRatio||1)){ var h=hit(d.x,d.y,c.width,c.height); if(h){ D.sel=h; choose(word(h)); } } };
 
 /* ---------- 감정의 수레바퀴 ---------- */
-var R0=.15,R1=.385,R2=.625,R3=.80;
+var R0=.13,R1=.37,R2=.615,R3=.885;
 function wheelBox(w,h){ var r=Math.min(w,h)*.475; return {x:w/2,y:h/2,r:r,d:Math.min(window.devicePixelRatio||1,2)}; }
-function hit(x,y,w,h){ var W=wheelBox(w,h),q=Math.hypot(x-W.x,y-W.y)/W.r,a=Math.atan2(y-W.y,x-W.x)+Math.PI/2-D.rot,k=((a/(Math.PI/4))%8+8)%8; if(q<R0||q>1.02) return null; if(q>R3) return {i:Math.floor(k)%8,s:3}; return {i:Math.round(k)%8,s:q<R1?2:q<R2?1:0}; }
+function hit(x,y,w,h){ var W=wheelBox(w,h),q=Math.hypot(x-W.x,y-W.y)/W.r,S=6.2832/N,a=((Math.atan2(y-W.y,x-W.x)+Math.PI/2-D.rot+S/2)%6.2832+6.2832*2)%6.2832,i=Math.floor(a/S)%N,u=(a/S)%1,j=Math.min(2,Math.floor(u*3)); if(q<R0||q>R3) return null; return q<R1?{i:i,s:1}:q<R2?{i:i,s:2,j:j}:{i:i,s:3,j:j,k:(u*3)%1<.5?0:1}; }
 var WT={};
 function wood(g,r){ var k='w'+Math.round(r); if(WT.k===k) return WT.c; WT.k=k; var s=Math.ceil(r*2.1),c=WT.c=document.createElement('canvas'); c.width=c.height=s; var q=c.getContext('2d'),i,m=s/2; q.translate(m,m);
   var b=q.createRadialGradient(0,0,r*R3,0,0,r); b.addColorStop(0,'#3a2415'); b.addColorStop(.12,'#7a5332'); b.addColorStop(.5,'#946a42'); b.addColorStop(.88,'#6d4829'); b.addColorStop(1,'#2e1c10'); q.fillStyle=b; q.beginPath(); q.arc(0,0,r,0,7); q.arc(0,0,r*R3,6.2832,0,true); q.fill('evenodd');
   q.save(); q.beginPath(); q.arc(0,0,r*.985,0,7); q.arc(0,0,r*(R3+.012),6.2832,0,true); q.clip('evenodd'); for(i=0;i<46;i++){ var rr=r*(R3+Math.random()*(1-R3)),a=Math.random()*6.3; q.strokeStyle=i%3?'rgba(40,20,8,.22)':'rgba(255,220,170,.13)'; q.lineWidth=r*(.002+Math.random()*.006); q.beginPath(); q.arc(Math.random()*3,Math.random()*3,rr,a,a+.5+Math.random()*1.6); q.stroke(); }
-  for(i=0;i<8;i++){ q.save(); q.rotate(i*Math.PI/4); q.strokeStyle='rgba(28,14,6,.75)'; q.lineWidth=r*.008; q.beginPath(); q.moveTo(0,-r*R3); q.lineTo(0,-r); q.stroke(); [R3+.03,.97].forEach(function(z){ q.fillStyle='#2a2320'; q.beginPath(); q.arc(r*.028,-r*z,r*.0085,0,7); q.arc(-r*.028,-r*z,r*.0085,0,7); q.fill(); }); q.restore(); } q.restore();
+  for(i=0;i<N;i++){ q.save(); q.rotate((i+.5)*6.2832/N); q.strokeStyle='rgba(28,14,6,.75)'; q.lineWidth=r*.008; q.beginPath(); q.moveTo(0,-r*R3); q.lineTo(0,-r); q.stroke(); [R3+.028,.965].forEach(function(z){ q.fillStyle='#2a2320'; q.beginPath(); q.arc(r*.028,-r*z,r*.0085,0,7); q.arc(-r*.028,-r*z,r*.0085,0,7); q.fill(); }); q.restore(); } q.restore();
   q.strokeStyle='#2b2725'; q.lineWidth=r*.022; q.beginPath(); q.arc(0,0,r*.992,0,7); q.stroke(); q.strokeStyle='rgba(255,240,220,.22)'; q.lineWidth=r*.004; q.beginPath(); q.arc(0,0,r*.985,0,7); q.stroke(); return c; }
 function wheel(g,w,h,t,on){
-  var W=wheelBox(w,h),r=W.r*(.9+.1*on),q=g,i,s,seg=Math.PI/4,sel=D.sel,F='"Noto Serif KR",serif'; g.save(); g.globalAlpha=on; g.translate(W.x,W.y);
+  var W=wheelBox(w,h),r=W.r*(.9+.1*on),i,j,k,seg=6.2832/N,sel=D.sel,F='"Noto Serif KR",serif'; g.save(); g.globalAlpha=on; g.translate(W.x,W.y);
   g.save(); g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=r*.12; g.shadowOffsetY=r*.05; g.fillStyle='#efe4cf'; g.beginPath(); g.arc(0,0,r*.97,0,7); g.fill(); g.restore();
-  g.save(); g.rotate(D.rot);
-  for(i=0;i<8;i++){ var b=BASE[i],me=sel&&(sel.i===i||(sel.s===3&&(sel.i+1)%8===i)); g.save(); g.rotate(i*seg);
-    [[R2,R3,0,.62],[R1,R2,1,.2],[R0,R1,2,-.24]].forEach(function(o){ var hot=me&&(sel.s===o[2]||sel.s===3&&o[2]===1),br=hot?.5+.5*Math.sin(t*2.4):0,p=o[3]>0?mixc(b.c,'#f8efdc',o[3]):mixc(b.c,'#1a1210',-o[3]); g.beginPath(); g.arc(0,0,r*o[1],-Math.PI/2-seg/2,-Math.PI/2+seg/2); g.arc(0,0,r*o[0],-Math.PI/2+seg/2,-Math.PI/2-seg/2,true); g.closePath();
-      var gr=g.createRadialGradient(0,0,r*o[0],0,0,r*o[1]); gr.addColorStop(0,mixc(p,'#1a1210',.12)); gr.addColorStop(.35,p); gr.addColorStop(1,mixc(p,'#fff6e2',.10)); g.globalAlpha=on*(sel&&!me?.62:1); g.fillStyle=gr; g.fill(); if(hot){ g.globalAlpha=on; g.lineWidth=r*.012; g.strokeStyle='rgba(255,250,236,'+(.65+.35*br)+')'; g.stroke(); } });
-    /* 물감 얼룩 */
-    g.globalAlpha=on*.16; g.save(); g.beginPath(); g.arc(0,0,r*R3,-Math.PI/2-seg/2,-Math.PI/2+seg/2); g.lineTo(0,0); g.clip(); for(s=0;s<5;s++){ var bx=Math.sin(i*7+s*2.4)*r*.2,by=-r*(.3+.1*s),bw=r*(.05+.03*((i+s)%4)),bg=g.createRadialGradient(bx,by,0,bx,by,bw); bg.addColorStop(0,'rgba(255,248,230,0)'); bg.addColorStop(.8,'rgba(255,248,230,.9)'); bg.addColorStop(1,'rgba(255,248,230,0)'); g.fillStyle=bg; g.beginPath(); g.arc(bx,by,bw,0,7); g.fill(); } g.restore(); g.restore(); }
-  /* 바퀴살 */
-  for(i=0;i<8;i++){ g.save(); g.rotate(i*seg+seg/2); var sw=r*.026,l=g.createLinearGradient(-sw,0,sw,0); l.addColorStop(0,'#3f2817'); l.addColorStop(.35,'#b08556'); l.addColorStop(1,'#4a2f1b'); g.shadowColor='rgba(20,10,4,.5)'; g.shadowBlur=r*.02; g.fillStyle=l; g.beginPath(); g.moveTo(-sw*.62,-r*R0*.8); g.lineTo(-sw*.42,-r*(R3+.01)); g.lineTo(sw*.42,-r*(R3+.01)); g.lineTo(sw*.62,-r*R0*.8); g.fill(); g.restore(); }
-  var wd=wood(g,r); g.drawImage(wd,-wd.width/2,-wd.height/2);
-  /* 굴대 */
-  var hb=g.createRadialGradient(-r*.04,-r*.05,0,0,0,r*R0); hb.addColorStop(0,'#b98f60'); hb.addColorStop(.6,'#7d5533'); hb.addColorStop(1,'#392314'); g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=r*.04; g.fillStyle=hb; g.beginPath(); g.arc(0,0,r*R0,0,7); g.fill(); g.shadowBlur=0; g.strokeStyle='#2b2725'; g.lineWidth=r*.016; g.stroke(); g.fillStyle=sel?emoColor():'#2b2725'; g.beginPath(); g.arc(0,0,r*.06,0,7); g.fill(); g.strokeStyle='rgba(255,236,205,.5)'; g.lineWidth=r*.006; g.stroke();
-  g.restore();
-  /* 글자는 바퀴가 돌아도 바로 읽히게 */
-  g.textAlign='center'; g.textBaseline='middle';
-  function lab(tx,ang,rad,px,col,wt,a){ var x=Math.cos(ang)*rad*r,y=Math.sin(ang)*rad*r; g.globalAlpha=on*(a==null?1:a); g.font=wt+' '+px+'px '+F; g.fillStyle=col; g.fillText(tx,x,y); }
-  for(i=0;i<8;i++){ var A=D.rot+i*seg-Math.PI/2,b3=BASE[i],me2=sel&&(sel.i===i||(sel.s===3&&(sel.i+1)%8===i)),k=sel&&!me2?.72:1; lab(b3.hi,A,.292,r*.056,'#fff8ea',700,k); lab(b3.n,A,.505,r*(b3.n.length>2?.07:.083),'#fffaf0',900,k); lab(b3.lo,A,.712,r*.056,mixc(b3.c,'#1a1210',.62),700,k);
-    var M=A+seg/2,on3=sel&&sel.s===3&&sel.i===i; /* 테 위의 파생 감정 */
-    var tw,px=r*.058; g.font='700 '+px+'px '+F; tw=g.measureText(MIX[i]).width; var mx=Math.cos(M)*r*.897,my=Math.sin(M)*r*.897; g.globalAlpha=on; g.fillStyle=on3?'#fff3cf':'rgba(34,20,10,.72)'; roundRectPath(g,mx-tw/2-px*.5,my-px*.8,tw+px,px*1.6,px*.8); g.fill(); g.fillStyle=on3?'#3a2415':'#fbe9c8'; g.fillText(MIX[i],mx,my+px*.03); }
+  function sec(a0,a1,q0,q1,col,al){ g.beginPath(); g.arc(0,0,r*q1,a0-Math.PI/2,a1-Math.PI/2); g.arc(0,0,r*q0,a1-Math.PI/2,a0-Math.PI/2,true); g.closePath(); var gr=g.createRadialGradient(0,0,r*q0,0,0,r*q1); gr.addColorStop(0,mixc(col,'#1a1210',.10)); gr.addColorStop(.3,col); gr.addColorStop(1,mixc(col,'#fff6e2',.08)); g.globalAlpha=on*al; g.fillStyle=gr; g.fill(); }
+  function txt(s,a,q,px,wt,col,al,rad){ g.save(); g.globalAlpha=on*al; var x=Math.sin(a)*q*r,y=-Math.cos(a)*q*r; g.translate(x,y); if(rad){ var z=a-Math.PI/2; if(Math.sin(a)<0) z+=Math.PI; g.rotate(z); } g.font=wt+' '+px+'px '+F; g.textAlign='center'; g.textBaseline='middle'; var tw=g.measureText(s).width,mx=(R3-R2)*r*.9; if(rad&&tw>mx) g.scale(mx/tw,mx/tw); g.fillStyle=col; g.fillText(s,0,0); g.restore(); }
+  var pulse=.6+.4*Math.sin(t*2.4);
+  for(i=0;i<N;i++){ var b=BASE[i],A=D.rot+i*seg,me=sel&&sel.i===i,al=sel&&!me?.6:1; sec(A-seg/2,A+seg/2,R0,R1,mixc(b.c,'#1a1210',.06),al);
+    for(j=0;j<3;j++){ var s0=A-seg/2+j*seg/3; sec(s0,s0+seg/3,R1,R2,mixc(b.c,'#f8efdc',.22+.07*j),al); for(k=0;k<2;k++){ var o0=s0+k*seg/6; sec(o0,o0+seg/6,R2,R3,mixc(b.c,'#f8efdc',.56+.05*((j+k)%3)),al); } }
+    /* 얇은 결: 고리와 칸을 가르는 줄 */
+    g.globalAlpha=on*.5; g.strokeStyle='rgba(255,250,236,.55)'; g.lineWidth=Math.max(.8,r*.003); for(j=1;j<6;j++){ var q5=A-seg/2+j*seg/6,q0=j%2?R2:R1; g.beginPath(); g.moveTo(Math.sin(q5)*q0*r,-Math.cos(q5)*q0*r); g.lineTo(Math.sin(q5)*R3*r,-Math.cos(q5)*R3*r); g.stroke(); } }
+  g.globalAlpha=on; if(sel&&DIARY.emotion&&find(DIARY.emotion)){ var S0=D.rot+sel.i*seg-seg/2,a0=S0,a1=S0+seg,qa=R0,qb=R1; if(sel.s>1){ a0=S0+sel.j*seg/3; a1=a0+seg/3; qa=R1; qb=R2; } if(sel.s===3){ a0+=sel.k*seg/6; a1=a0+seg/6; qa=R2; qb=R3; } sec(a0,a1,qa,qb,mixc(BASE[sel.i].c,'#ffffff',.08),1); g.strokeStyle='rgba(255,250,236,'+pulse+')'; g.lineWidth=r*.012; g.stroke(); }
+  g.save(); g.rotate(D.rot); for(i=0;i<N;i++){ g.save(); g.rotate(i*seg+seg/2); var sw=r*.022,l=g.createLinearGradient(-sw,0,sw,0); l.addColorStop(0,'#3f2817'); l.addColorStop(.35,'#b08556'); l.addColorStop(1,'#4a2f1b'); g.shadowColor='rgba(20,10,4,.5)'; g.shadowBlur=r*.02; g.fillStyle=l; g.beginPath(); g.moveTo(-sw*.7,-r*R0*.8); g.lineTo(-sw*.42,-r*(R3+.01)); g.lineTo(sw*.42,-r*(R3+.01)); g.lineTo(sw*.7,-r*R0*.8); g.fill(); g.restore(); }
+  var wd=wood(g,r); g.drawImage(wd,-wd.width/2,-wd.height/2); var hb=g.createRadialGradient(-r*.04,-r*.05,0,0,0,r*R0); hb.addColorStop(0,'#b98f60'); hb.addColorStop(.6,'#7d5533'); hb.addColorStop(1,'#392314'); g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=r*.04; g.fillStyle=hb; g.beginPath(); g.arc(0,0,r*R0,0,7); g.fill(); g.shadowBlur=0; g.strokeStyle='#2b2725'; g.lineWidth=r*.016; g.stroke(); g.fillStyle=sel?emoColor():'#2b2725'; g.beginPath(); g.arc(0,0,r*.055,0,7); g.fill(); g.strokeStyle='rgba(255,236,205,.5)'; g.lineWidth=r*.006; g.stroke(); g.restore();
+  for(i=0;i<N;i++){ var b2=BASE[i],A2=D.rot+i*seg,m2=sel&&sel.i!==i?.7:1; txt(b2.n,A2,.262,r*(b2.n.length>2?.072:.084),900,'#fffaf0',m2); b2.sub.forEach(function(q,j){ var a3=A2-seg/2+(j+.5)*seg/3; txt(q[0],a3,.495,r*.056,900,mixc(b2.c,'#1a1210',.74),m2,true); q[1].forEach(function(z,k){ txt(z,a3+(k-.5)*seg/6,.75,r*.051,700,mixc(b2.c,'#1a1210',.66),m2,true); }); }); }
   g.restore();
 }
 window.drawEmotionWheel=wheel;
@@ -233,8 +225,8 @@ function paper(w,h,t,dim){
   if(!G){ var c=D.flat||(D.flat=document.createElement('canvas')); c.width=w; c.height=h; var q=c.getContext('2d'); q.fillStyle='#f8f2e6'; q.fillRect(0,0,w,h); if(DIARY.emotion){ q.fillStyle=rgba(emoColor(),.16); q.fillRect(0,0,w,h); } q.drawImage(D.layer,0,0,w,h); q.fillStyle='rgba(19,18,24,'+dim+')'; q.fillRect(0,0,w,h); return c; }
   var g=G.g,U=G.U,s=Math.min(1,1000/Math.max(w,h)),W=Math.round(w*s),H2=Math.round(h*s); if(G.c.width!==W||G.c.height!==H2){ G.c.width=W; G.c.height=H2; g.viewport(0,0,W,H2); }
   if(D.dirty){ g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,D.layer); D.dirty=false; }
-  var f=D.sel&&DIARY.emotion?D.sel:null,a=rgb(f?BASE[f.i].c:'#c9b48f'),b=rgb(f&&f.s===3?BASE[(f.i+1)%8].c:f?mixc(BASE[f.i].c,'#f6ead2',.4):'#c9b48f'),k=f?(f.s===2?1.35:f.s===0?.6:1)*D.glow*(calm?.25:1):0;
-  g.uniform2f(U.a,W/Math.max(W,H2)*1.2,H2/Math.max(W,H2)*1.2); g.uniform1f(U.t,(calm?0:t)%900); g.uniform1f(U.m,f?f.i+1:0); g.uniform1f(U.k,k); g.uniform3f(U.c,a[0]/255,a[1]/255,a[2]/255); g.uniform3f(U.c2,b[0]/255,b[1]/255,b[2]/255); g.uniform1f(U.dim,dim); g.drawArrays(g.TRIANGLES,0,3); return G.c;
+  var f=D.sel&&DIARY.emotion?D.sel:null,a=rgb(f?BASE[f.i].c:'#c9b48f'),b=rgb(f?mixc(ofc(f),'#f6ead2',.4):'#c9b48f'),k=f?(f.s===1?1.2:1)*D.glow*(calm?.25:1):0,md=f?(f.i===0&&f.j===0&&f.s>1?2:f.i===0&&f.j===1?8:BASE[f.i].m):0;
+  g.uniform2f(U.a,W/Math.max(W,H2)*1.2,H2/Math.max(W,H2)*1.2); g.uniform1f(U.t,(calm?0:t)%900); g.uniform1f(U.m,md); g.uniform1f(U.k,k); g.uniform3f(U.c,a[0]/255,a[1]/255,a[2]/255); g.uniform3f(U.c2,b[0]/255,b[1]/255,b[2]/255); g.uniform1f(U.dim,dim); g.drawArrays(g.TRIANGLES,0,3); return G.c;
 }
 function ease(x){ x=Math.max(0,Math.min(1,x)); return 1-Math.pow(1-x,3); }
 /* 글자가 한 자씩 떠오른다 */
