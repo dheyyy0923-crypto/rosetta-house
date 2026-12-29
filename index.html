@@ -4614,6 +4614,65 @@ function cushionAt(x,y,z,ry,color,s){
   c.rotation.y=ry||0; c.rotation.x=-0.18;
   return c;
 }
+/* 글자 모양 쿠션 — 낱말의 테두리를 따라 재단한 폭신한 쿠션. 크림색 천에 테라코타 글자, 가장자리는 금빛 파이핑.
+   글꼴이 내려받아진 뒤에 만들어진다(방이 지어질 때는 빈 자리만 둔다). */
+function wordCushion(word,x,fy,z,ry,width,lean){
+  var g=new THREE.Group(); g.position.set(x,fy,z); g.rotation.y=ry; H.scene.add(g);
+  var made=false;
+  function blur(a,w,h,r){
+    var t=new Float32Array(a.length),k,x,y,s,n=2*r+1;
+    for(k=0;k<3;k++){
+      for(y=0;y<h;y++){ s=0; var o=y*w; for(x=-r;x<=r;x++) s+=a[o+Math.min(w-1,Math.max(0,x))];
+        for(x=0;x<w;x++){ t[o+x]=s/n; s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]; } }
+      for(x=0;x<w;x++){ s=0; for(y=-r;y<=r;y++) s+=t[Math.min(h-1,Math.max(0,y))*w+x];
+        for(y=0;y<h;y++){ a[y*w+x]=s/n; s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]; } }
+    }
+    return a;
+  }
+  function make(){
+    if(made) return; made=true;
+    var fam='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    var CW=1024, m0=document.createElement('canvas').getContext('2d'); m0.font='900 200px '+fam;
+    var tw=m0.measureText(word).width||800, fs=Math.floor(200*Math.min(1.2,(CW-60)/(tw*1.0+0.3*200)));
+    var font='900 '+fs+'px '+fam, lw=Math.round(fs*0.3), CH=Math.round(fs*1.5);
+    function cv(){ var c=document.createElement('canvas'); c.width=CW; c.height=CH; return c; }
+    function shape(c,w,col){ var q=c.getContext('2d'); q.font=font; q.textAlign='center'; q.textBaseline='alphabetic';
+      var mm=q.measureText(word),as=mm.actualBoundingBoxAscent||fs*0.8,ds=mm.actualBoundingBoxDescent||fs*0.1,yy=CH/2+(as-ds)/2;
+      q.lineJoin='round'; q.lineCap='round'; q.fillStyle=col; q.strokeStyle=col; q.fillText(word,CW/2,yy);
+      if(w>0){ q.lineWidth=w; q.strokeText(word,CW/2,yy); } }
+    function grab(c){ var d=c.getContext('2d').getImageData(0,0,CW,CH).data,a=new Float32Array(CW*CH); for(var i=0;i<a.length;i++) a[i]=d[i*4+3]/255; return a; }
+    var mask=cv(); shape(mask,lw,'#fff');
+    var inside=grab(mask), puff=blur(inside.slice(),CW,CH,Math.round(fs*0.07)), big=blur(inside.slice(),CW,CH,Math.round(fs*0.22));
+    var lm=cv(); shape(lm,Math.round(fs*0.03),'#fff'); var lt=blur(grab(lm),CW,CH,Math.max(2,Math.round(fs*0.02)));
+    var hgt=new Float32Array(CW*CH),bigMax=0,i;
+    for(i=0;i<big.length;i++) if(big[i]>bigMax) bigMax=big[i];
+    for(i=0;i<hgt.length;i++){ var e=Math.max(0,Math.min(1,(puff[i]-0.5)/0.5)); hgt[i]=inside[i]>0.5?Math.sqrt(e)*(0.5+0.5*big[i]/(bigMax||1))+0.12*lt[i]*e:0; }
+    /* 천 그림 */
+    var tx=cv(), q=tx.getContext('2d');
+    q.fillStyle='#f2e3c4'; q.fillRect(0,0,CW,CH);
+    shape(tx,lw,'#c9944e'); shape(tx,lw-Math.round(fs*0.075),'#f2e3c4');
+    shape(tx,Math.round(fs*0.055),'#8f3f2c'); shape(tx,Math.round(fs*0.015),'#bd5d42');
+    var img=q.getImageData(0,0,CW,CH),d=img.data;
+    for(var y=0;y<CH;y++) for(var x=0;x<CW;x++){ i=y*CW+x; var sh=0.8+0.2*Math.min(1,hgt[i]*1.6)+(((x+y)%4<2)?0.018:-0.018)+((x*7+y*13)%11===0?-0.03:0);
+      d[i*4]=Math.min(255,d[i*4]*sh); d[i*4+1]=Math.min(255,d[i*4+1]*sh); d[i*4+2]=Math.min(255,d[i*4+2]*sh); }
+    q.putImageData(img,0,0);
+    var map=new THREE.CanvasTexture(tx); if('colorSpace' in map) map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4;
+    var am=new THREE.CanvasTexture(mask);
+    var mt=new THREE.MeshStandardMaterial({map:map,alphaMap:am,alphaTest:0.5,roughness:0.96,metalness:0});
+    var Wd=width, Ht=width*CH/CW, sx=200, sy=Math.round(sx*CH/CW), geo=new THREE.PlaneGeometry(Wd,Ht,sx,sy), pos=geo.attributes.position, uv=geo.attributes.uv, T=width*0.075, low=CH;
+    for(i=0;i<pos.count;i++){ var px=Math.round(uv.getX(i)*(CW-1)), py=Math.round((1-uv.getY(i))*(CH-1)); pos.setZ(i,T*hgt[py*CW+px]); }
+    for(i=0;i<CW*CH;i++) if(inside[i]>0.5) low=Math.min(low,CH-1-Math.floor(i/CW));
+    geo.computeVertexNormals();
+    var pivot=new THREE.Group(); pivot.rotation.x=-(lean||0); g.add(pivot);
+    var yOff=Ht/2-(low/CH)*Ht+0.01;
+    [1,-1].forEach(function(sz){ var m=new THREE.Mesh(geo,mt); m.position.y=yOff; m.scale.z=sz*(sz<0?0.8:1); m.castShadow=true; m.receiveShadow=true; pivot.add(m); });
+    if(H.shadowDirty!=null) H.shadowDirty=3;
+  }
+  var go=function(){ try{ make(); }catch(e){ if(window.console) console.warn('word cushion',e); } };
+  if(document.fonts&&document.fonts.load){ document.fonts.load('900 100px "Noto Sans KR"',word).then(go,go); setTimeout(go,4000); }
+  else go();
+  return g;
+}
 function throwOver(x,y,z,ry,w,l,color){
   var t=box(w,0.055,l,x,y,z,mat(color,0.98));
   t.rotation.y=ry||0;
@@ -5066,6 +5125,8 @@ function buildRoomProps(r){
     });
     box(1.35,0.09,0.42,0,0.05,0,mat(0x4a3420,0.65),bigMir);
     sph(0.07,0,2.68,0,mat(0xc9a24a,0.32),bigMir);
+    /* 「정언명령」 글자 쿠션 — 책장 아래에 기대 놓인 폭신한 낱말 (2026-12-29 로제타 부탁) */
+    wordCushion('정언명령',cx-1.35,fy,9.72,Math.PI,1.5,0.2);
     plant(cx-p.half+0.6,6.4,fy,1.15);
   }
 }

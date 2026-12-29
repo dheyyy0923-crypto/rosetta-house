@@ -2,7 +2,7 @@
    감정은 서사 안에 담긴다: 공간과 인물(나·타인)과 사건이 서사를 만들고, 감정은 그 안에 담긴다.
    1. 색과 선: 이름을 붙이기 전에 먼저 손으로. 여섯 가지 도구와 누르는 힘으로 진하고 흐린 마음을 그린다
    2. 서사: 공간 · 인물(나, 타인) · 사건을 내 말로 적으면 그림 위에서 두 사람과 사건이 선으로 이어진다
-   3. 감정의 수레바퀴: 가운데 기본 감정 여섯에서 바깥으로 갈수록 파생 감정으로 잘게 나뉜다.
+   3. 마음속 감정 수레바퀴: 가운데 기본 감정 여섯에서 바깥으로 갈수록 파생 감정으로 잘게 나뉜다.
       낱말은 이 집에서 고른 우리말이라 BASE 만 고치면 언제든 바뀐다
    4. 한 장: 그림과 서사와 감정이 한 장에 모인다
    그림은 감정에 따라 움직인다(번지고, 흘러내리고, 떨린다). WebGL 이 안 되면 멈춘 그림으로 보인다.
@@ -78,7 +78,7 @@ window.diaryPanelHtml=function(){
   function go(prev,next){ return '<div class="dy-go">'+(prev?'<button type="button" data-dy-next="-1" style="margin-left:0">이전</button>':'')+(next?'<button type="button" class="dy-main" data-dy-next="1">'+next+'</button>':'')+'</div>'; }
   return '<div class="play-panel" data-play="emotion" data-step="0" hidden role="dialog" aria-label="감정 그림일기">'+
    '<div class="play-head"><div><h4>감정 그림일기</h4><p>'+SLOGAN+'</p></div><button type="button" data-close-play>닫기</button></div>'+
-   '<div class="play-stage"><canvas id="diaryCanvas" aria-label="그림일기 종이. 손가락이나 펜으로 그리고, 감정의 수레바퀴를 돌려 고릅니다"></canvas><div class="diary-view" id="diaryView" hidden role="dialog" aria-label="지난 일기 보기"></div></div>'+
+   '<div class="play-stage"><canvas id="diaryCanvas" aria-label="그림일기 종이. 손가락이나 펜으로 그리고, 마음속 감정 수레바퀴를 돌려 고릅니다"></canvas><div class="diary-view" id="diaryView" hidden role="dialog" aria-label="지난 일기 보기"></div></div>'+
    '<div class="play-controls dy">'+
     '<div class="dy-steps" role="tablist">'+STEPS.map(function(t,i){ return '<button type="button" role="tab" data-dy-step="'+i+'">'+t+'</button>'; }).join('')+'</div>'+
     '<span class="play-hint" id="diaryHint" aria-live="polite"></span>'+
@@ -87,11 +87,11 @@ window.diaryPanelHtml=function(){
      '<div class="dy-pal" role="group" aria-label="팔레트에서 색 고르기"><svg viewBox="0 0 430 190" aria-hidden="true"><defs><radialGradient id="dyWood" cx="38%" cy="30%"><stop offset="0" stop-color="#c79a63"/><stop offset=".55" stop-color="#a87a48"/><stop offset="1" stop-color="#7d5630"/></radialGradient></defs><path d="M52 96C40 40 120 8 205 10c92 2 176 34 178 84 2 44-52 66-104 62-38-3-52-22-86-20-30 2-44 20-78 18C74 152 60 128 52 96z" fill="url(#dyWood)"/><path d="M70 88c30-44 96-62 150-58M84 132c44 12 84-16 128-12" stroke="#8a6238" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/><ellipse cx="118" cy="118" rx="25" ry="17" fill="#17161c" opacity=".88"/><ellipse cx="118" cy="118" rx="25" ry="17" fill="none" stroke="#e8cf9f" stroke-width="3" opacity=".5"/></svg>'+COLORS.map(function(c,i){ var P=[[13,30],[27,19],[42,15],[57,16],[72,21],[85,32],[90,52],[82,72],[68,82],[52,80],[37,72],[24,52]][i]; return '<button type="button" data-dy-color="'+c+'" style="background:'+c+';left:'+P[0]+'%;top:'+P[1]+'%;--r:'+((i*37)%50-25)+'deg" aria-label="'+(i+1)+'번째 색"></button>'; }).join('')+'</div>'+
      '<div class="dy-go"><button type="button" id="diaryUndo">한 획 되돌리기</button><button type="button" id="diaryClear">새 종이</button><button type="button" class="dy-main" data-dy-next="1">서사 담기</button></div></div>'+
     '<div class="dy-pane" data-dy-pane="1" hidden>'+field('dyPlace','공간','어디에서','비 오는 버스 정류장',24)+field('dyMe','인물 · 나','그때의 나는','서두르던 나',24)+field('dyWho','인물 · 타인','누구와','오래된 친구',24)+field('dyEvent','사건','무슨 일이','인사를 못 하고 헤어졌다',44)+go(1,'그때 마음으로')+'</div>'+
-    '<div class="dy-pane" data-dy-pane="2" hidden><div><div class="dy-emo" id="dyEmo"></div><p class="dy-sub" id="dyEmoSub"></p></div><div class="dy-near" id="dyNear"></div><label class="dy-f"><b>내 말로</b><input id="dyOwn" type="text" autocomplete="off" maxlength="12" placeholder="수레바퀴에 없는 마음이라면"></label>'+go(1,'한 장으로 모으기')+'<p class="dy-src">눌러서 고르고, 끌어서 돌릴 수 있어요.</p></div>'+
+    '<div class="dy-pane" data-dy-pane="2" hidden><div><div class="dy-emo" id="dyEmo"></div><p class="dy-sub" id="dyEmoSub"></p></div><div class="dy-near" id="dyNear"></div><label class="dy-f"><b>내 말로</b><input id="dyOwn" type="text" autocomplete="off" maxlength="12" placeholder="마음속 감정 수레바퀴에 없는 마음이라면"></label>'+go(1,'한 장으로 모으기')+'<p class="dy-src">눌러서 고르고, 끌어서 돌릴 수 있어요.</p></div>'+
     '<div class="dy-pane" data-dy-pane="3" hidden><textarea id="diaryLine" rows="4" maxlength="120" aria-label="오늘의 서사" placeholder="오늘의 서사를 적어 보세요"></textarea><div class="dy-go"><button type="button" data-dy-next="-1" style="margin-left:0">이전</button><button type="button" class="play-finish" id="diaryFinish">일기장에 남기기</button></div><div class="play-row diary-book" id="diaryBook"></div></div>'+
    '</div></div>';
 };
-var HINT=['아직 이름 붙이지 않아도 괜찮아요. 손이 먼저 가는 색으로 시작해 보세요','공간과 인물과 사건이 서사를 만들어요','그때 마음이 어땠나요? 수레바퀴를 돌려 보세요','그림과 서사와 마음이 한 장에 모였어요'];
+var HINT=['아직 이름 붙이지 않아도 괜찮아요. 손이 먼저 가는 색으로 시작해 보세요','공간과 인물과 사건이 서사를 만들어요','그때 마음이 어땠나요? 마음속 감정 수레바퀴를 돌려 보세요','그림과 서사와 마음이 한 장에 모였어요'];
 function show(n){
   n=Math.max(0,Math.min(3,n)); D.step=n; D.text=0; D.skStep=0; D.wt=0; var p=document.querySelector('.play-panel[data-play="emotion"]'); if(!p) return; p.dataset.step=n;
   p.querySelectorAll('[data-dy-step]').forEach(function(b){ var on=+b.dataset.dyStep===n; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
@@ -192,7 +192,7 @@ dxMove=function(p,e){ var c=$('diaryCanvas'); D.px=p.x; D.py=p.y; if(!D.down) re
   if(D.step!==0) return; var q=toLayer(p,c),dx=q.x-D.down.x,dy=q.y-D.down.y,len=Math.hypot(dx,dy),u=Math.min(D.layer.width,D.layer.height)/100; if(len<u*.25) return; var n=Math.min(24,Math.max(1,Math.ceil(len/(u*1.6)))),f=press(e); toolSound(f,Math.min(1,len/(u*14))); if(navigator.vibrate&&(D.tool==='charcoal'||D.tool==='scratch')) try{ navigator.vibrate(3); }catch(x){} for(var i=1;i<=n;i++) dab(D.down.x+dx*i/n,D.down.y+dy*i/n,dx/n,dy/n,len/n,f); D.down.x=q.x; D.down.y=q.y; D.mv=1; };
 dxUp=function(p){ var c=$('diaryCanvas'),d=D.down; D.down=null; if(D.step===2&&d&&d.m<=8*(devicePixelRatio||1)){ var h=hit(d.x,d.y,c.width,c.height); if(h){ D.sel=h; choose(word(h)); } } };
 
-/* ---------- 감정의 수레바퀴 ---------- */
+/* ---------- 마음속 감정 수레바퀴 ---------- */
 var R0=.13,R1=.37,R2=.615,R3=.885;
 function wheelBox(w,h){ var r=Math.min(w,h)*.475; return {x:w/2,y:h/2,r:r,d:Math.min(window.devicePixelRatio||1,2)}; }
 function hit(x,y,w,h){ var W=wheelBox(w,h),q=Math.hypot(x-W.x,y-W.y)/W.r,S=6.2832/N,a=((Math.atan2(y-W.y,x-W.x)+Math.PI/2-D.rot+S/2)%6.2832+6.2832*2)%6.2832,i=Math.floor(a/S)%N,u=(a/S)%1,j=Math.min(2,Math.floor(u*3)); if(q<R0||q>R3) return null; return q<R1?{i:i,s:1}:q<R2?{i:i,s:2,j:j}:{i:i,s:3,j:j,k:(u*3)%1<.5?0:1}; }
