@@ -4642,18 +4642,25 @@ function wordCushion(word,x,fy,z,ry,width,lean){
       if(w>0){ q.lineWidth=w; q.strokeText(word,CW/2,yy); } }
     function grab(c){ var d=c.getContext('2d').getImageData(0,0,CW,CH).data,a=new Float32Array(CW*CH); for(var i=0;i<a.length;i++) a[i]=d[i*4+3]/255; return a; }
     var mask=cv(); shape(mask,lw,'#fff');
-    var inside=grab(mask), puff=blur(inside.slice(),CW,CH,Math.round(fs*0.07)), big=blur(inside.slice(),CW,CH,Math.round(fs*0.22));
+    var inside=grab(mask), i;
+    /* 글자 속 작은 구멍(ㅇ 안쪽 등)은 메워 한 장의 쿠션으로 */
+    var seen=new Uint8Array(CW*CH),stk=[],mc=mask.getContext('2d'),mi=mc.getImageData(0,0,CW,CH);
+    for(i=0;i<CW;i++){ stk.push(i,(CH-1)*CW+i); } for(i=0;i<CH;i++){ stk.push(i*CW,i*CW+CW-1); }
+    while(stk.length){ var k=stk.pop(); if(seen[k]||inside[k]>0.5) continue; seen[k]=1; var kx=k%CW;
+      if(kx>0) stk.push(k-1); if(kx<CW-1) stk.push(k+1); if(k>=CW) stk.push(k-CW); if(k<CW*(CH-1)) stk.push(k+CW); }
+    for(i=0;i<CW*CH;i++) if(!seen[i]&&inside[i]<=0.5){ inside[i]=1; mi.data[i*4]=mi.data[i*4+1]=mi.data[i*4+2]=mi.data[i*4+3]=255; }
+    mc.putImageData(mi,0,0);
+    var edge=blur(inside.slice(),CW,CH,Math.max(2,Math.round(fs*0.035))), puff=blur(inside.slice(),CW,CH,Math.round(fs*0.07)), big=blur(inside.slice(),CW,CH,Math.round(fs*0.22));
     var lm=cv(); shape(lm,Math.round(fs*0.03),'#fff'); var lt=blur(grab(lm),CW,CH,Math.max(2,Math.round(fs*0.02)));
-    var hgt=new Float32Array(CW*CH),bigMax=0,i;
+    var hgt=new Float32Array(CW*CH),bigMax=0;
     for(i=0;i<big.length;i++) if(big[i]>bigMax) bigMax=big[i];
     for(i=0;i<hgt.length;i++){ var e=Math.max(0,Math.min(1,(puff[i]-0.5)/0.5)); hgt[i]=inside[i]>0.5?Math.sqrt(e)*(0.5+0.5*big[i]/(bigMax||1))+0.12*lt[i]*e:0; }
     /* 천 그림 */
     var tx=cv(), q=tx.getContext('2d');
     q.fillStyle='#f2e3c4'; q.fillRect(0,0,CW,CH);
-    shape(tx,lw,'#c9944e'); shape(tx,lw-Math.round(fs*0.075),'#f2e3c4');
     shape(tx,Math.round(fs*0.055),'#8f3f2c'); shape(tx,Math.round(fs*0.015),'#bd5d42');
     var img=q.getImageData(0,0,CW,CH),d=img.data;
-    for(var y=0;y<CH;y++) for(var x=0;x<CW;x++){ i=y*CW+x; var sh=0.8+0.2*Math.min(1,hgt[i]*1.6)+(((x+y)%4<2)?0.018:-0.018)+((x*7+y*13)%11===0?-0.03:0);
+    for(var y=0;y<CH;y++) for(var x=0;x<CW;x++){ i=y*CW+x; if(inside[i]>0.5&&edge[i]<0.8){ d[i*4]=201; d[i*4+1]=148; d[i*4+2]=78; } var sh=0.8+0.2*Math.min(1,hgt[i]*1.6)+(((x+y)%4<2)?0.018:-0.018)+((x*7+y*13)%11===0?-0.03:0);
       d[i*4]=Math.min(255,d[i*4]*sh); d[i*4+1]=Math.min(255,d[i*4+1]*sh); d[i*4+2]=Math.min(255,d[i*4+2]*sh); }
     q.putImageData(img,0,0);
     var map=new THREE.CanvasTexture(tx); if('colorSpace' in map) map.colorSpace=THREE.SRGBColorSpace; map.anisotropy=4;
