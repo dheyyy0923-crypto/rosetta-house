@@ -1,7 +1,7 @@
 /* 로제타의 집 — 헬렌의 고양이
    니들펠트 양모 인형 고양이(AI로 만든 펠트 질감 그림)를 빌보드 스프라이트로
    집 안 바닥 위에 세워 둔다. 고양이는 집 안을 천천히 걷다가 창가 햇살 아래
-   앉거나 자고, 가까이 가면 작게 야옹하고, 누르면 다가가 골골 소리를 들려준다.
+   앉거나 자고, 가까이 가면 작게 야옹하고, 누르면 다가가 골골 말풍선을 보여준다.
    index.html 본문과 house.js 다음에 불러, 같은 이름의 함수를 감싸 끼운다. */
 (function(){
 if(typeof THREE==='undefined'||typeof H==='undefined') return;
@@ -194,15 +194,6 @@ function meow(){
   o.connect(f1); o.connect(f2); f1.connect(mix); f2.connect(mix); mix.connect(g); g.connect(a.destination); mix.gain.value=0.9;
   o.start(t); o.stop(t+0.7);
 }
-function purr(){
-  var a=AC; if(!a||a.state!=='running') return; var t=a.currentTime, d=2.6;
-  var b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate), x=b.getChannelData(0);
-  for(var i=0;i<x.length;i++){ var s=i/a.sampleRate, am=Math.pow(0.5+0.5*Math.sin(2*Math.PI*24*s),2.2); x[i]=(Math.random()*2-1)*am; }
-  var src=a.createBufferSource(), lp=a.createBiquadFilter(), g=a.createGain();
-  src.buffer=b; lp.type='lowpass'; lp.frequency.value=260; lp.Q.value=0.8;
-  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.16,t+0.35); g.gain.setValueAtTime(0.16,t+d-0.6); g.gain.linearRampToValueAtTime(0.0001,t+d);
-  src.connect(lp); lp.connect(g); g.connect(a.destination); src.start(t);
-}
 
 /* ---------- 매 장면 ---------- */
 function cue(t){ var c=document.getElementById('sceneCue'); if(c) c.textContent=t; }
@@ -232,7 +223,7 @@ function eatStep(dt){
   var E=C.eat; E.t+=dt;
   if(H.zone!=='garden'&&E.s==='rest'||E.s==='rest'&&E.t>40){ C.eat=null; C.x=-4.2; C.z=1.7; C.mode='sit'; C.timer=4; return; }
   if(E.s==='go'){ var dx=E.x-C.x,dz=E.z-C.z,d=Math.hypot(dx,dz); if(d<0.05||E.t>25){ E.s='eat'; E.t=0; E.on(); } else { var st=Math.min(d,0.85*dt); C.x+=dx/d*st; C.z+=dz/d*st; C.hx=dx/d; C.hz=dz/d; C.phase+=st/0.11; } }
-  else if(E.s==='eat'){ C.hx=E.bx-C.x; C.hz=E.bz-C.z; if(E.t>5){ E.s='rest'; E.t=0; C.purr=2.8; purr(); E.off(); } }
+  else if(E.s==='eat'){ C.hx=E.bx-C.x; C.hz=E.bz-C.z; if(E.t>5){ E.s='rest'; E.t=0; C.purr=2.8; E.off(); } }
   else { C.purr=Math.max(0,C.purr-dt); }
   animate(dt);
 }
@@ -288,7 +279,7 @@ document.addEventListener('pointerup',function(e){
     if(C.room){ t.x=Math.max(PLAN[C.room].cx-PLAN[C.room].half+0.45,Math.min(PLAN[C.room].cx+PLAN[C.room].half-0.45,t.x)); }
     if(dp>1.1&&typeof setPath==='function'){ H.tapWalk=true; setPath([t],Math.atan2(C.x-t.x,C.z-t.z),-0.5); if(H.marker) H.markerT=0; }
     else { H.finalYaw=Math.atan2(C.x-H.pos.x,C.z-H.pos.z); H.finalPitch=-0.5; }
-    C.path=[]; C.mode='sit'; C.purr=2.8; C.timer=rnd(8,14); purr(); say('골골골…'); if(navigator.vibrate) try{ navigator.vibrate([12,60,12,60,12]); }catch(e){}
+    C.path=[]; C.mode='sit'; C.purr=2.8; C.timer=rnd(8,14); say('골골골…'); if(navigator.vibrate) try{ navigator.vibrate([12,60,12,60,12]); }catch(e){}
     var cue=document.getElementById('sceneCue'); if(cue) cue.textContent='헬렌의 고양이 곁에 쪼그려 앉아요…';
     /* 곁에 다가가면 위에서 내려다보며 직접 쓰다듬는 화면이 열린다 */
     if(window.openPetCat) setTimeout(function(){ if(!document.querySelector('.play-panel:not([hidden])')) window.openPetCat(); },dp>1.1?Math.min(2600,700+dp*520):650);
